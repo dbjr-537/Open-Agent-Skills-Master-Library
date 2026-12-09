@@ -1,0 +1,89 @@
+{
+  "source": "NASA Technical Reports Server",
+  "batch": "06",
+  "imported_at": "2026-12-09",
+  "import_type": "metadata_and_source_links_only",
+  "records": [
+    [
+      "20260005089",
+      "Multi-Agent Swarm State of the Art Report",
+      "NASA/TP-20260005089",
+      "Cybernetics, Artificial Intelligence and Robotics; Spacecraft Design, Testing and Performance",
+      "Public Use Permitted",
+      "https://ntrs.nasa.gov/citations/20260005089",
+      "MASSotAv5.pdf"
+    ],
+    [
+      "20260001665",
+      "The Role of AI in JSC Engineering",
+      null,
+      "Cybernetics, Artificial Intelligence and Robotics",
+      "Public Use Permitted",
+      "https://ntrs.nasa.gov/citations/20260001665",
+      "AI projects in JSC Engineering.pdf"
+    ],
+    [
+      "20260005852",
+      "Artificial Intelligence at NASA",
+      null,
+      "Cybernetics, Artificial Intelligence and Robotics",
+      "Public Use Permitted",
+      "https://ntrs.nasa.gov/citations/20260005852",
+      "2026_07_06_Murphy_Kevin_Spacetide.pdf"
+    ],
+    [
+      "20260003388",
+      "Autonomy for Lunar Surface Infrastructure Construction",
+      null,
+      "Cybernetics, Artificial Intelligence and Robotics",
+      "Public Use Permitted",
+      "https://ntrs.nasa.gov/citations/20260003388",
+      "Autonomy_for_Lunar_Surface_final_v3.pdf"
+    ],
+    [
+      "20260002623",
+      "A Distributed Intelligence Architecture for Responsive Command Handling in Edge Robotics (REACH)",
+      null,
+      "Cybernetics, Artificial Intelligence and Robotics",
+      "Public Use Permitted",
+      "https://ntrs.nasa.gov/citations/20260002623",
+      null
+    ],
+    [
+      "20260005696",
+      "Results from NASA’s Distributed Spacecraft Autonomy Project’s Extended Mission on Starling",
+      null,
+      "Space Processing; Computer Programming and Software; Cybernetics, Artificial Intelligence and Robotics",
+      "Public Use Permitted",
+      "https://ntrs.nasa.gov/citations/20260005696",
+      "SmallSat2026-DSA-Results-Adams.pdf"
+    ],
+    [
+      "20250000516",
+      "LLMs and GenAI Tools to Depict Contributions of Human Systems to Spaceflight Tasks Execution",
+      null,
+      "Cybernetics, Artificial Intelligence and Robotics",
+      "Public Use Permitted",
+      "https://ntrs.nasa.gov/citations/20250000516",
+      "Mona IWS GenAI _ Pictures.pdf"
+    ],
+    [
+      "20250008395",
+      "Chat GSFC: Logic Design, Verification, and Documentation",
+      "NASA/TM-20250008395",
+      "Documentation and Information Science",
+      "Public Use Permitted",
+      "https://ntrs.nasa.gov/citations/20250008395",
+      "NASA_TM-20250008395_Aug_2026_b.pdf"
+    ]
+  ],
+  "fields": [
+    "ntrs_id",
+    "title",
+    "report_number",
+    "subject",
+    "copyright_status",
+    "official_record",
+    "download_filename"
+  ]
+}

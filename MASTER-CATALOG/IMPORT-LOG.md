@@ -16,3 +16,6 @@
 
 | 2026-12-09 | AI automation library build | Added master index, skill/agent/workflow/OCR/MCP guidance and reusable workflow/code templates | Local documentation and templates committed; upstream projects remain catalogued only, not imported |
 | 2026-12-09 | Second expansion pass | Added skill-ingestion pipeline, skill evaluation framework, agentic RAG workflow, OCR benchmark plan, and inspected additional upstream skill/workflow/document projects | Templates committed; upstream sources catalogued with observed license notes; no third-party source trees copied in this pass |
+
+
+| 2026-12-09 | Autonomous coding agent expansion | Added coding-agent research catalog, sandbox architecture, repository repair template, and local coding model evaluation; registered 11 source candidates | Four new documentation files committed on branch; no upstream source trees copied |

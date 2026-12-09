@@ -105,3 +105,22 @@ Searches also surfaced Microsoft MarkItDown, PaddleOCR, Tesseract, Docling, Unst
 ## AI agents, electromagnetics and aerospace simulation — December 9, 2026
 
 See [AI Agent Frameworks, Electromagnetics & Aerospace Simulation — Research Pass 5](AI-AGENTS-ELECTROMAGNETICS-AEROSPACE-PASS-5.md) for agent framework candidates, Meep/openEMS/CSXCAD, OpenMagnetics discovery, RocketPy and spacecraft simulation leads. All are catalogued candidates; no third-party source trees were imported in this pass.
+
+
+## Third expansion — AI coding, orchestration, and computer use
+
+| Source project | Upstream | Import status | Notes |
+|---|---|---|---|
+| OpenAI Agents SDK (Python) | https://github.com/openai/openai-agents-python | Discovered; not imported | Verify current license, dependency terms, runtime |
+| Pydantic AI | https://github.com/pydantic/pydantic-ai | Discovered; not imported | Typed agent framework candidate |
+| Google Agent Development Kit | https://github.com/google/adk-python | Discovered; not imported | Verify license and provider/runtime coupling |
+| OpenAI Agents SDK (TypeScript) | https://github.com/openai/openai-agents-js | Discovered; not imported | Verify repository status and license |
+| Playwright MCP | https://github.com/microsoft/playwright-mcp | Discovered; not imported | Browser-control MCP candidate |
+| Stagehand | https://github.com/browserbase/stagehand | Discovered; not imported | Review hosted-service dependencies |
+| DeepEval | https://github.com/confident-ai/deepeval | Discovered; not imported | LLM evaluation candidate |
+| Inspect AI | https://github.com/UKGovernmentBEIS/inspect_ai | Discovered; not imported | Evaluation framework candidate |
+| lm-evaluation-harness | https://github.com/EleutherAI/lm-evaluation-harness | Discovered; not imported | Inspect benchmark task/data licenses |
+| Awesome AI Agents | https://github.com/awesome-llms-labs/awesome-ai-agents | Discovered; index only | Ecosystem directory; inspect linked projects individually |
+| AI Agent Frameworks | https://github.com/aglio-lab/ai-agent-frameworks | Discovered; index only | Framework/orchestration discovery directory |
+| Awesome Agent Infrastructure | https://github.com/backblaze-labs/awesome-agent-infrastructure | Discovered; index only | Infrastructure discovery directory |
+| Awesome AI DevTools | https://github.com/yeaight7/awesome-ai-devtools | Discovered; index only | Developer-tool discovery directory |

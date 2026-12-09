@@ -98,3 +98,31 @@ Before copying any project into the master library:
 - No third-party source trees copied.
 - No external code executed.
 - Licenses and current release status remain subject to per-repository verification.
+
+
+## 7. License and upstream verification notes — December 9, 2026
+
+This section records a deeper spot-check of selected upstream files. It does not replace a full dependency and security review.
+
+| Project | Verified evidence | Practical conclusion |
+|---|---|---|
+| Google ADK Python | Upstream repository identifies Apache-2.0 and describes code-first agent building, evaluation, deployment, workflow runtime and tool confirmation | Strong candidate for the agent framework comparison set. Preserve Apache license and notices; check each dependency and optional Google service separately. |
+| VoltAgent | Upstream repository contains a MIT license file and describes an open-source TypeScript framework with tools, MCP, memory, RAG, workflows and guardrails; it distinguishes the framework from VoltOps hosted/self-hosted platform components | Candidate for source review. Do not assume every VoltOps feature or managed service is part of the MIT-licensed framework. |
+| TEN Framework | Its root license text starts from Apache-2.0 but adds conditions limiting end-user-device hosting and deployment that competes with Agora or enables third parties to compete; it also imposes restrictions on deployment purpose | **Do not label it an unrestricted Apache-2.0 project or assume OSI-approved open source.** Treat it as source-available with additional commercial/use restrictions until legal review confirms suitability. |
+| openEMS | Upstream README identifies GPLv3; repository provides COPYING. README documents FDTD, scripting interfaces, build dependencies and smoke/unit tests | License is verified at repository level. If redistributing modifications or combined derivative works, assess GPLv3 obligations. Preserve COPYING and notices. |
+| RocketPy | Upstream repository's LICENSE file is MIT. README includes documentation, package distribution, code coverage and contributor references | License verified at repository level. Before import, inspect model validation, test suite, version, dependency tree and report limitations. |
+| Meep | Upstream README states GNU GPL and describes FDTD simulation with Python/Scheme/C++ interfaces, multidimensional and cylindrical support, MPI parallelism and CI workflows | GPL family confirmed by README; exact GPL version and root license file should be checked from the pinned source revision before copying. |
+
+### Important correction to candidate classification
+
+TEN Framework must remain a restricted-license review item, not grouped with permissively licensed frameworks. A license that includes additional commercial or deployment limitations may not meet the library's definition of open-source software even if its marketing describes it as open source. Store the complete license text and a plain-language restriction note with any future catalog entry.
+
+### Source evidence links
+
+- Google ADK: https://github.com/google/adk-python and https://github.com/google/adk-python/blob/main/LICENSE
+- VoltAgent: https://github.com/VoltAgent/voltagent and https://github.com/VoltAgent/voltagent/blob/main/LICENCE
+- TEN Framework: https://github.com/TEN-framework/ten-framework and https://github.com/TEN-framework/ten-framework/blob/main/LICENSE
+- openEMS: https://github.com/thliebig/openEMS and https://github.com/thliebig/openEMS/blob/master/COPYING
+- RocketPy: https://github.com/RocketPy-Team/RocketPy and https://github.com/RocketPy-Team/RocketPy/blob/master/LICENSE
+- Meep: https://github.com/NanoComp/meep
+

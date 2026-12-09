@@ -577,12 +577,6 @@
       "import_status": "pending_license_check"
     },
     {
-      "repository": "JanAI/ jan",
-      "category": "local-ai-interface",
-      "platform": "GitHub",
-      "import_status": "pending_license_check"
-    },
-    {
       "repository": "nomic-ai/gpt4all",
       "category": "local-llm-runtime",
       "platform": "GitHub",

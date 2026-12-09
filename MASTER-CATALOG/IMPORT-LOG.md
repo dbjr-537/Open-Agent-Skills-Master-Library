@@ -18,3 +18,5 @@
 | 2026-12-09 | Second expansion pass | Added skill-ingestion pipeline, skill evaluation framework, agentic RAG workflow, OCR benchmark plan, and inspected additional upstream skill/workflow/document projects | Templates committed; upstream sources catalogued with observed license notes; no third-party source trees copied in this pass |
 
 | 2026-12-09 | Coder / coder/coder | Added renamed project folder metadata and import scope | Catalogued only; AGPL-3.0 root license recorded; full upstream repository tree not copied yet |
+
+| 2026-12-09 | 3D AI, modeling, CAD and animation expansion | Added generative 3D, reconstruction/mesh, CAD/procedural modeling, rigging/motion catalogs; local asset pipeline and dataset/evaluation register; updated README, master index and source register | Six original documentation/template files added; candidate projects catalogued only; no upstream source trees, checkpoints, datasets or 3D assets copied |

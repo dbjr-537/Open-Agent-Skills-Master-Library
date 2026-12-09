@@ -138,3 +138,38 @@ These are original starter templates, not imported or production-validated third
 - [Kestra](https://github.com/kestra-io/kestra)
 - [Microsoft MarkItDown](https://github.com/microsoft/markitdown)
 - [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF)
+
+
+## 10. 3D AI, modeling, CAD and animation
+
+### Generative 3D
+- TRELLIS.2: https://github.com/microsoft/TRELLIS.2
+- TRELLIS: https://github.com/microsoft/TRELLIS
+- Hunyuan3D-2.1: https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1
+- TripoSR: https://github.com/VAST-AI-Research/TripoSR
+- Stable Fast 3D: https://github.com/Stability-AI/stable-fast-3d
+- TripoSG: https://github.com/VAST-AI-Research/TripoSG
+- InstantMesh: https://github.com/TencentARC/InstantMesh
+- Shap-E: https://github.com/openai/shap-e
+
+### Reconstruction, geometry and CAD
+- Open3D: https://github.com/isl-org/Open3D
+- COLMAP: https://github.com/colmap/colmap
+- Nerfstudio: https://github.com/nerfstudio-project/nerfstudio
+- Blender: https://github.com/blender/blender
+- FreeCAD: https://github.com/FreeCAD/FreeCAD
+- OpenSCAD: https://github.com/openscad/openscad
+- build123d: https://github.com/gumyr/build123d
+- CadQuery: https://github.com/CadQuery/cadquery
+- OpenUSD: https://github.com/PixarAnimationStudios/OpenUSD
+
+### Rigging and motion
+- UniRig: https://github.com/VAST-AI-Research/UniRig
+- MediaPipe: https://github.com/google-ai-edge/mediapipe
+- MMPose: https://github.com/open-mmlab/mmpose
+- SMPL-X: https://github.com/vchoutas/smplx
+- HY-Motion: https://github.com/Tencent-Hunyuan/HY-Motion-1.0
+
+See the [generative model catalog](../AI-3D/GENERATIVE-3D-MODEL-CATALOG.md), [geometry toolkit](../AI-3D/3D-RECONSTRUCTION-MESH-AND-GEOMETRY-TOOLKIT.md), [CAD catalog](../AI-3D/CAD-PROCEDURAL-MODELING-AND-ENGINEERING-CATALOG.md), [rigging and motion catalog](../AI-3D/RIGGING-MOTION-CAPTURE-AND-CHARACTER-ANIMATION-CATALOG.md), [local production pipeline](../AI-3D/LOCAL-3D-ASSET-PRODUCTION-PIPELINE.md), and [dataset/evaluation register](../Research-and-Science/3D-MODEL-DATASET-PROVENANCE-AND-EVALUATION.md).
+
+Record source, code, weights, model assets, datasets and dependencies separately. Do not infer commercial rights from an open repository.

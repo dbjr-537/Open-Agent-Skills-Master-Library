@@ -120,3 +120,21 @@ This index and the local templates are original catalog/engineering material. Th
 - [Document processing and OCR guide](../Research-and-Science/Document-Processing-OCR/README.md)
 
 These are original starter templates, not imported or production-validated third-party code.
+
+## Additional research and engineering templates
+
+- [Skill ingestion and catalog pipeline](../AI-Agents/SKILL-INGESTION-AND-CATALOG-PIPELINE.md)
+- [AI skill evaluation framework](../Research-and-Science/AI-SKILL-EVALUATION/README.md)
+- [Agentic RAG workflow template](../Automation/Templates/AGENTIC-RAG-WORKFLOW.md)
+- [OCR benchmark and test plan](../Research-and-Science/Document-Processing-OCR/BENCHMARK-AND-TEST-PLAN.md)
+
+## New upstream discovery collections
+
+- [VoltAgent Awesome Agent Skills](https://github.com/VoltAgent/awesome-agent-skills)
+- [Apify Awesome Skills](https://github.com/apify/awesome-skills)
+- [Skill Seekers](https://github.com/yusufkaraaslan/Skill_Seekers)
+- [RAGFlow](https://github.com/ragflow/ragflow)
+- [Trigger.dev](https://github.com/triggerdotdev/trigger.dev)
+- [Kestra](https://github.com/kestra-io/kestra)
+- [Microsoft MarkItDown](https://github.com/microsoft/markitdown)
+- [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF)

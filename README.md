@@ -64,3 +64,11 @@ The new catalog and templates are local documentation and original starter mater
 - [AI skill evaluation framework](Research-and-Science/AI-SKILL-EVALUATION/README.md)
 - [Agentic RAG workflow template](Automation/Templates/AGENTIC-RAG-WORKFLOW.md)
 - [OCR benchmark and test plan](Research-and-Science/Document-Processing-OCR/BENCHMARK-AND-TEST-PLAN.md)
+
+
+## Software engineering benchmarks and evaluation
+
+- [Software engineering benchmark catalog](Research-and-Science/SOFTWARE-ENGINEERING-BENCHMARK-CATALOG.md)
+- [Benchmark execution runbook](Research-and-Science/SOFTWARE-ENGINEERING-BENCHMARK-RUNBOOK.md)
+- [AI-assisted code review checklist](Developer-Tools/Coding-Templates/AI-CODE-REVIEW-CHECKLIST.md)
+- [Agent benchmark task specification](AI-Agents/AGENT-BENCHMARK-TASK-SPECIFICATION.md)

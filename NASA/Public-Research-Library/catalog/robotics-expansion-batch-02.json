@@ -1,0 +1,142 @@
+{
+  "source": "NASA STI / NTRS",
+  "generated_on": "2026-12-09",
+  "collection": "NASA/Public-Research-Library",
+  "records": [
+    {
+      "id": "20260007230",
+      "title": "Ground Demonstration of Autonomous Robotic Laser Beam Welding for In-Space Servicing, Assembly, and Manufacturing",
+      "url": "https://ntrs.nasa.gov/citations/20260007230",
+      "topics": [
+        "robotics",
+        "laser welding",
+        "visual servoing",
+        "additive manufacturing",
+        "autonomy"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "PUBLIC_USE_PERMITTED",
+      "download": "IROS_2026_LASAR.pdf",
+      "copy_status": "not downloaded; rights metadata indicates public use; inspect for third-party content"
+    },
+    {
+      "id": "20260009198",
+      "title": "Lunar Assembly and Service by Autonomous Robotics (LASAR)",
+      "url": "https://ntrs.nasa.gov/citations/20260009198",
+      "topics": [
+        "robotics",
+        "laser welding",
+        "additive manufacturing",
+        "manufacturing"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "third-party portions may be present",
+      "download": "IROS_Lightning_Talk_LASAR_Emily_Authors_TM_Master.pptx",
+      "copy_status": "link only; inspect third-party material"
+    },
+    {
+      "id": "20250004041",
+      "title": "ABDOM-N: Astrobee Rigid-Soft Manipulator for Compliant Free-Flying Manipulation on the International Space Station",
+      "url": "https://ntrs.nasa.gov/citations/20250004041",
+      "topics": [
+        "robotics",
+        "soft robotics",
+        "grippers",
+        "tendon actuation"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "PUBLIC_USE_PERMITTED",
+      "download": "ISSRDC25_Kam25.pdf",
+      "copy_status": "not downloaded"
+    },
+    {
+      "id": "20250004023",
+      "title": "An Underactuated Rigid-Soft Hybrid Gripper Prototype for Conforming Free-Flying Manipulation",
+      "url": "https://ntrs.nasa.gov/citations/20250004023",
+      "topics": [
+        "robotics",
+        "soft robotics",
+        "grippers",
+        "microgravity"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "PUBLIC_USE_PERMITTED",
+      "download": "Kam_ICRA_Astrobee.pdf",
+      "copy_status": "not downloaded"
+    },
+    {
+      "id": "20250001907",
+      "title": "A Koopman-based residual modeling approach for the control of a soft robot arm",
+      "url": "https://ntrs.nasa.gov/citations/20250001907",
+      "topics": [
+        "robotics",
+        "soft robotics",
+        "Koopman modeling",
+        "model predictive control"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "USE_BY_OR_ON_BEHALF_OF_US_GOV_PERMITTED",
+      "download": "ResidualKoopmanModel_IJRR.pdf",
+      "copy_status": "link only pending redistribution review"
+    },
+    {
+      "id": "20250002417",
+      "title": "Multi-Agent Collective Construction of General Modular Structures",
+      "url": "https://ntrs.nasa.gov/citations/20250002417",
+      "topics": [
+        "multi-robot systems",
+        "robotic construction",
+        "path planning",
+        "collision avoidance"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "PUBLIC_USE_PERMITTED",
+      "download": "Centralized_path_planning.pdf",
+      "copy_status": "not downloaded"
+    },
+    {
+      "id": "20250002467",
+      "title": "Assembly Order Planning for Modular Structures By Autonomous Multi-Robot Systems",
+      "url": "https://ntrs.nasa.gov/citations/20250002467",
+      "topics": [
+        "multi-robot systems",
+        "robotic assembly",
+        "planning"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "third-party portions may be present",
+      "download": "Armadas_Scheduling.pdf",
+      "copy_status": "link only pending rights review"
+    },
+    {
+      "id": "20240010697",
+      "title": "Valkyrie Robot Capability Demonstration: Autonomous Grab of Body Stored Hand-Tool",
+      "url": "https://ntrs.nasa.gov/citations/20240010697",
+      "topics": [
+        "humanoid",
+        "dexterous manipulation",
+        "tool use",
+        "autonomy"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "PUBLIC_USE_PERMITTED",
+      "download": "ToolGrabOnly.mp4",
+      "copy_status": "not downloaded"
+    },
+    {
+      "id": "20240002748",
+      "title": "Valkyrie Robot Capability Demonstration: Thermal Camera and Body Stored Hand-Tool Usage",
+      "url": "https://ntrs.nasa.gov/citations/20240002748",
+      "topics": [
+        "humanoid",
+        "sensors",
+        "thermal camera",
+        "tool use"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "PUBLIC_USE_PERMITTED",
+      "download": "Nasavalkyrierobotautotoolgraspscenario 720p.m4v",
+      "copy_status": "not downloaded"
+    }
+  ]
+}

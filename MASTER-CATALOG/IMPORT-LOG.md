@@ -12,3 +12,6 @@
 - **Rights checked:** license and redistribution terms reviewed.
 - **Imported:** source files are present in this repository.
 - **Reviewed:** technical, security, quality, and compatibility checks completed.
+
+
+| 2026-12-09 | AI automation library build | Added master index, skill/agent/workflow/OCR/MCP guidance and reusable workflow/code templates | Local documentation and templates committed; upstream projects remain catalogued only, not imported |

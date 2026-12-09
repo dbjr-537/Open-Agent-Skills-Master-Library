@@ -475,7 +475,7 @@
       "import_status": "pending_license_check"
     },
     {
-      "repository": "openai/agents-python",
+      "repository": "openai/openai-agents-python",
       "category": "agent-framework",
       "platform": "GitHub",
       "import_status": "pending_license_check"
@@ -746,12 +746,6 @@
     },
     {
       "repository": "invoke-ai/InvokeAI",
-      "category": "image-generation",
-      "platform": "GitHub",
-      "import_status": "pending_license_check"
-    },
-    {
-      "repository": "Stability-AI/stablediffusion",
       "category": "image-generation",
       "platform": "GitHub",
       "import_status": "pending_license_check"

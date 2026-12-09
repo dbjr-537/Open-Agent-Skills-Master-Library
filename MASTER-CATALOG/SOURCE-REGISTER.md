@@ -135,3 +135,33 @@ See [Nanotechnology, Superconductivity, AI Materials Discovery & Robotics Simula
 ## Battery systems, semiconductor design, humanoid control & scientific agents — December 9, 2026
 
 See [Battery Systems, Semiconductor Design, Humanoid Control & Scientific Agents — Research Pass 11](BATTERY-SEMICONDUCTOR-HUMANOID-CONTROL-SCIENTIFIC-AGENTS-PASS-11.md). Adds BattMo, PyBOP and liionpack battery simulation; OpenROAD and OpenLane semiconductor design; ROS 2 control, OCS2, Pinocchio and Drake robotics; and scientific-agent discovery leads. Exact upstream licenses fetched for PyBOP (BSD-3-Clause), liionpack (MIT), OpenROAD (BSD-3-Clause), OpenLane (Apache-2.0), OCS2 (BSD-3-Clause), Pinocchio (BSD-2-Clause), Drake (BSD-3-Clause), and BattMo's GitHub listing (GPL-3.0). ROS 2 control README advertises Apache-2.0. PDKs, model weights, datasets, robot assets and third-party dependencies remain separate rights checks. No third-party source trees, PDKs, datasets, weights or robot assets imported.
+
+
+## 3D AI, geometry, CAD and animation candidates — December 9, 2026
+
+| Source project | Upstream | Import status | Rights / review note |
+|---|---|---|---|
+| TRELLIS.2 | https://github.com/microsoft/TRELLIS.2 | Catalogued; not imported | MIT code/model release stated upstream; dependencies have separate terms |
+| TRELLIS | https://github.com/microsoft/TRELLIS | Catalogued; not imported | Verify exact version, checkpoint and dependencies |
+| Hunyuan3D-2.1 | https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1 | Catalogued; not imported | Tencent community license; excludes EU, UK and South Korea; not OSI license |
+| TripoSR | https://github.com/VAST-AI-Research/TripoSR | Catalogued; not imported | MIT root license observed; check model assets and dependencies |
+| Stable Fast 3D | https://github.com/Stability-AI/stable-fast-3d | Catalogued; not imported | Stability AI Community License; commercial registration and revenue conditions apply |
+| TripoSG | https://github.com/VAST-AI-Research/TripoSG | Catalogued; not imported | Verify exact code/checkpoint terms |
+| InstantMesh | https://github.com/TencentARC/InstantMesh | Catalogued; not imported | Apache-2.0 listing reported; verify assets and dependencies |
+| Shap-E | https://github.com/openai/shap-e | Catalogued; not imported | MIT code; older research project; verify weights and datasets |
+| Open3D | https://github.com/isl-org/Open3D | Catalogued; not imported | Apache-2.0 project; inspect optional dependencies |
+| COLMAP | https://github.com/colmap/colmap | Catalogued; not imported | Check current license and bundled components |
+| Nerfstudio | https://github.com/nerfstudio-project/nerfstudio | Catalogued; not imported | Check methods, plugins, checkpoints and data rights |
+| Blender | https://github.com/blender/blender | Catalogued; not imported | GPL; add-ons, fonts and content assets have separate terms |
+| FreeCAD | https://github.com/FreeCAD/FreeCAD | Catalogued; not imported | LGPL/GPL components and add-ons; review exact release |
+| OpenSCAD | https://github.com/openscad/openscad | Catalogued; not imported | GPL; libraries and exported assets separate |
+| build123d | https://github.com/gumyr/build123d | Catalogued; not imported | Apache-2.0 listing reported; inspect dependencies |
+| CadQuery | https://github.com/CadQuery/cadquery | Catalogued; not imported | Apache-2.0 listing reported; geometry kernel terms separate |
+| OpenUSD | https://github.com/PixarAnimationStudios/OpenUSD | Catalogued; not imported | Apache-2.0; plug-ins and assets separate |
+| UniRig | https://github.com/VAST-AI-Research/UniRig | Catalogued; not imported | Verify model, checkpoint and training-data terms |
+| MediaPipe | https://github.com/google-ai-edge/mediapipe | Catalogued; not imported | Review model bundles and components separately |
+| MMPose | https://github.com/open-mmlab/mmpose | Catalogued; not imported | Check checkpoints and datasets separately |
+| SMPL-X | https://github.com/vchoutas/smplx | Catalogued; not imported | Model assets and access terms are separate |
+| HY-Motion | https://github.com/Tencent-Hunyuan/HY-Motion-1.0 | Catalogued; not imported | Verify current code and weight license |
+
+See [3D dataset provenance and evaluation](3D-MODEL-DATASET-PROVENANCE-AND-EVALUATION.md) for Objaverse, ShapeNet, ScanNet, motion-capture datasets and per-asset rights checks. No upstream source trees, checkpoints, datasets or 3D assets were imported in this pass.

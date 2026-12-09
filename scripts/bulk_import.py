@@ -27,9 +27,13 @@ def main():
     for item in data["sources"]:
         repo=item["repository"]
         folder=DEST/(repo.replace("/","--"))
-        if folder.exists():
-            skipped.append({"repository":repo,"reason":"destination already exists"})
+        # A prior interrupted copy can leave a directory without provenance.
+        # Only treat a folder as complete when the importer wrote its metadata.
+        if folder.exists() and (folder/"SOURCE-METADATA.json").is_file():
+            skipped.append({"repository":repo,"reason":"destination already exists and has source metadata"})
             continue
+        if folder.exists():
+            shutil.rmtree(folder)
         try:
             meta=api(repo)
             lic=(meta.get("license") or {}).get("spdx_id") or "NOASSERTION"

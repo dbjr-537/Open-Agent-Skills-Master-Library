@@ -105,3 +105,11 @@ These are research indexes and citations. No new binaries were downloaded in thi
 - Added `18_Earth_System_Science_Geophysics_and_Motion/EXPANSION-BATCH-17.md` with mission-level Earthdata entry points for GRACE/GRACE-FO, SWOT, ICESat-2, radar deformation and geospatial data ingestion.
 - The NASA Public Research Library now has nineteen subject collections.
 - These are research indexes/source links, not raw dataset or binary imports. No new PDFs, CAD, HDF5, netCDF, GeoTIFF or sensor files were copied. Check rights and collection metadata before mirroring or automated downloads.
+
+
+## NASA 3D asset source integration
+
+- Added `NASA/Upstream-Assets/README.md` and `.gitmodules`.
+- Pinned `NASA/Upstream-Assets/NASA-3D-Resources` to the official `nasa/NASA-3D-Resources` repository at upstream revision `11ebb4ee043715aefbba6aeec8a61746fad67fa7`.
+- The Git submodule retains upstream history and asset structure. Clone with `git clone --recurse-submodules` to retrieve the models.
+- This is a source integration, not a claim that the model binaries have been copied into the main repository. Review NASA usage guidance and asset-specific notices before commercial redistribution.

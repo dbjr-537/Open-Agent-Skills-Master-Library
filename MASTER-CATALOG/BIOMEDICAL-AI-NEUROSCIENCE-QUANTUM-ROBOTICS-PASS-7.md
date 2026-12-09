@@ -9,9 +9,6 @@
 |---|---|---|---|
 | Biomni | https://github.com/snap-stanford/Biomni | General-purpose biomedical research AI agent | Root Apache-2.0 LICENSE fetched. Catalogued; inspect data, model, API, and tool dependencies separately. |
 | ToolUniverse | https://github.com/mims-harvard/ToolUniverse | Tool ecosystem for AI scientists, with scientific tools and MCP integration | Root Apache-2.0 LICENSE fetched. Catalogued; inspect each integrated external service/tool's own terms. |
-| OpenBioMed | https://github.com/ OpenBioMed / OpenBioMed | Biomedical AI platform lead | Exact canonical repository path and license require confirmation; discovery lead only. |
-| ClawBio | https://github.com/ClawBio/ClawBio | Bioinformatics agent skills lead | Canonical upstream identity and current license need direct confirmation; discovery lead only. |
-| BRAD | https://github.com/ brad / BRAD | Biomedical research assistant lead | Exact canonical repository path requires confirmation; discovery lead only. |
 
 Curated landscape reference: https://github.com/TaufiaHussain/open-source-computational-biology-agents  
 Treat this as a discovery index, not as proof that each linked project is maintained, safe, or scientifically validated. Its own README warns that public code does not establish biological correctness, reproducibility, clinical suitability, or safe autonomous operation.

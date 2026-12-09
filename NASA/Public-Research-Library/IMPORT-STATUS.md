@@ -49,3 +49,13 @@ These are catalog/index additions. No new PDF, PPTX or video binaries were copie
 - Machine-readable index: `catalog/materials-optics-expansion-batch-05.json`.
 
 These are research indexes and citations. No new binaries were downloaded in this batch. Metadata-only rights screening is conservative; full document inspection remains necessary before reuse.
+
+
+## Expansion batches 06–07 — 2026 AI/autonomy and propulsion
+
+- Added `11_AI_ML_Agents_LLMs_and_Autonomy/EXPANSION-BATCH-06.md` with eight NASA NTRS records covering multi-agent swarms, NASA engineering AI, lunar construction autonomy, locally hosted LLM/edge robotics (REACH), distributed spacecraft autonomy, GenAI, and AI-assisted verification.
+- Added `catalog/ai-autonomy-expansion-batch-06.json` with machine-readable records for the AI/autonomy batch.
+- Added `02_Engines_Combustion_and_Propulsion/EXPANSION-BATCH-07.md` with five NASA NTRS records covering nuclear propulsion readiness, high-power nuclear electric propulsion, Hall thrusters, and electrified aircraft thrust allocation.
+- All items in these two batches were indexed with official NTRS source links and checked for Public Use Permitted in the NTRS record metadata at time of review.
+- These are metadata/source-link imports only. No PDF binaries were downloaded or mirrored in these batches.
+- The new AI/autonomy folder expands the collection from ten to eleven subject collections.

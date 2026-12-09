@@ -1,0 +1,165 @@
+{
+  "source": "NASA STI / NTRS",
+  "generated_on": "2026-12-09",
+  "records": [
+    {
+      "id": "20260006946",
+      "title": "Mechanical Properties of Carbon Fiber Reinforced Composites Exposed to Cryogenic Conditions and Space Radiation via Simulation and Testing",
+      "url": "https://ntrs.nasa.gov/citations/20260006946",
+      "topics": [
+        "CFRP",
+        "cryogenic",
+        "space radiation",
+        "composite durability"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "US_GOVERNMENT_USE_ONLY",
+      "download": "OSU SAMPE Accepted Manuscript.pdf",
+      "copy_status": "link-only; check publication rights"
+    },
+    {
+      "id": "20260002192",
+      "title": "Mechanics Leading to Stress Rupture Failure in Carbon Fiber Composite Overwrapped Pressure Vessels",
+      "url": "https://ntrs.nasa.gov/citations/20260002192",
+      "topics": [
+        "carbon fiber",
+        "COPV",
+        "stress rupture",
+        "fracture mechanics"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "US_GOVERNMENT_PUBLIC_USE_PERMITTED",
+      "download": "20260002192.pdf",
+      "copy_status": "metadata permits; not downloaded"
+    },
+    {
+      "id": "20260002156",
+      "title": "Proof Test Screening as a Mitigation Against Stress Rupture Failure of Carbon Fiber Composite Overwrapped Pressure Vessels",
+      "url": "https://ntrs.nasa.gov/citations/20260002156",
+      "topics": [
+        "COPV",
+        "carbon fiber",
+        "proof testing",
+        "structural safety"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "US_GOVERNMENT_PUBLIC_USE_PERMITTED",
+      "download": "20260002156.pdf",
+      "copy_status": "metadata permits; not downloaded"
+    },
+    {
+      "id": "20260005315",
+      "title": "Cryogenic Mixed Mode I – Mode II Fracture Toughness of Various Polymer Composite Materials",
+      "url": "https://ntrs.nasa.gov/citations/20260005315",
+      "topics": [
+        "polymer composites",
+        "cryogenic",
+        "fracture toughness"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "verify",
+      "download": "NASA-TM-20260005315.pdf",
+      "copy_status": "link-only pending review"
+    },
+    {
+      "id": "20260003187",
+      "title": "A Study of Space Environment Effect on Highly Thermally Conductive Hybrid Carbon Fiber Polymer Composites",
+      "url": "https://ntrs.nasa.gov/citations/20260003187",
+      "topics": [
+        "carbon fiber",
+        "thermal conductivity",
+        "space environment"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "verify",
+      "download": "NASA-TM-20260003187.pdf",
+      "copy_status": "link-only pending review"
+    },
+    {
+      "id": "20260001601",
+      "title": "Fatigue Life of Flow-Formed Aluminum 2195 and 6061 Alloys",
+      "url": "https://ntrs.nasa.gov/citations/20260001601",
+      "topics": [
+        "aluminum lithium",
+        "6061 aluminum",
+        "fatigue",
+        "flow forming"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "PUBLIC_USE_PERMITTED",
+      "download": "NASA-TP-20260001601.pdf",
+      "copy_status": "metadata permits; not downloaded"
+    },
+    {
+      "id": "20260007877",
+      "title": "A Dispersion-Strengthened Low-Density Niobium Alloy and Its Elevated Temperature Mechanical Performance",
+      "url": "https://ntrs.nasa.gov/citations/20260007877",
+      "topics": [
+        "niobium alloy",
+        "high temperature",
+        "additive manufacturing",
+        "superalloy alternative"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "verify",
+      "download": "TM-20260007877.pdf",
+      "copy_status": "link-only pending review"
+    },
+    {
+      "id": "20260003255",
+      "title": "Framework for Additive Manufacturing Material Readiness Levels in Aerospace Applications",
+      "url": "https://ntrs.nasa.gov/citations/20260003255",
+      "topics": [
+        "additive manufacturing",
+        "alloy qualification",
+        "materials readiness"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "US_GOVERNMENT_PUBLIC_USE_PERMITTED",
+      "download": "AMRL Framework for AM Alloy Readiness.pdf",
+      "copy_status": "metadata permits; not downloaded"
+    },
+    {
+      "id": "20260000779",
+      "title": "Instrument Design and Test Results of a Small All-range Lidar for Altimetric Mapping and Navigation",
+      "url": "https://ntrs.nasa.gov/citations/20260000779",
+      "topics": [
+        "lidar",
+        "laser modulation",
+        "fiber laser",
+        "infrared photodetector"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "PUBLIC_USE_PERMITTED",
+      "copy_status": "metadata permits; not downloaded"
+    },
+    {
+      "id": "20250000987",
+      "title": "Multi-Gbps Fiber-Optic Wavefront Sensing Coherent Optical Receiver",
+      "url": "https://ntrs.nasa.gov/citations/20250000987",
+      "topics": [
+        "fiber optics",
+        "photonic lantern",
+        "coherent optical communications",
+        "wavefront sensing"
+      ],
+      "distribution": "verify",
+      "copyright": "verify",
+      "copy_status": "link-only pending rights review"
+    },
+    {
+      "id": "20250000977",
+      "title": "First Demonstration of Simultaneous Ranging and Velocimetry With Coherent Lidar on the Moon With NASA's Navigation Doppler Lidar",
+      "url": "https://ntrs.nasa.gov/citations/20250000977",
+      "topics": [
+        "coherent lidar",
+        "FMCW",
+        "laser",
+        "lunar navigation"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "third-party portions may be present",
+      "copy_status": "link-only pending rights review"
+    }
+  ]
+}

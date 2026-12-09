@@ -64,3 +64,15 @@ The new catalog and templates are local documentation and original starter mater
 - [AI skill evaluation framework](Research-and-Science/AI-SKILL-EVALUATION/README.md)
 - [Agentic RAG workflow template](Automation/Templates/AGENTIC-RAG-WORKFLOW.md)
 - [OCR benchmark and test plan](Research-and-Science/Document-Processing-OCR/BENCHMARK-AND-TEST-PLAN.md)
+
+
+### Voice, speech, audio and music AI library
+
+- [Speech and voice model catalog](Audio-AI/SPEECH-AND-VOICE-MODEL-CATALOG.md)
+- [Audio and music generation catalog](Audio-AI/AUDIO-MUSIC-GENERATION-CATALOG.md)
+- [Audio processing and source separation catalog](Audio-AI/AUDIO-PROCESSING-AND-SEPARATION-CATALOG.md)
+- [Audio dataset provenance checklist](Research-and-Science/AUDIO-DATASET-PROVENANCE.md)
+- [Local audio pipeline template](Audio-AI/LOCAL-AUDIO-PIPELINE-TEMPLATE.md)
+- [Audio model evaluation runbook](Research-and-Science/AUDIO-MODEL-EVALUATION-RUNBOOK.md)
+
+These are original research catalogs and templates. Third-party projects, model weights and datasets remain catalogued only unless an import is explicitly recorded.

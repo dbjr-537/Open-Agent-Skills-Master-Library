@@ -86,3 +86,13 @@ These are research indexes and citations. No new binaries were downloaded in thi
 - Added `catalog/cad-drawings-blueprints-3d-models.json` with nine structured source records.
 - This expands the NASA Public Research Library to sixteen subject collections.
 - Source links are indexed only; no CAD, STL, STEP, PDF or image binaries were downloaded or copied in this batch. Per-asset rights, units, scale, revision and engineering validity must be checked before reuse.
+
+
+## Expansion batches 13–14 — magnetics and Earth system science
+
+- Added `17_Magnetics_Electromagnetic_Manipulation_and_Spectrometry/EXPANSION-BATCH-13.md` covering magnetic levitation, active/passive bearings, electromagnetic reaction spheres, magnetic fluid/propellant manipulation, magnetometer families, magnetic fluctuations, plasma waves, calibration and the Alpha Magnetic Spectrometer.
+- Added `catalog/magnetics-electromagnetic-spectrometry-batch-13.json` with 17 structured NASA technical and mission records.
+- Added `18_Earth_System_Science_Geophysics_and_Motion/README.md` organizing Earth-system sources across atmosphere, climate, land, hydrology, oceans, cryosphere, solid Earth/geodesy, biosphere, Sun–Earth interactions and hazards. It also indexes NASA Earthdata, DAACs, geomagnetic observations, GOES and MMS magnetometer data.
+- Added `catalog/earth-system-geophysics-motion-batch-14.json` with ten official NASA data and source portals.
+- These additions expand the NASA Public Research Library to eighteen subject collections.
+- These are source-index/documentation additions, not bulk downloads of data archives or report binaries. Record-level rights and dataset-specific citation/usage conditions remain in force.

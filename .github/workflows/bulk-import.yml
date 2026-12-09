@@ -13,6 +13,10 @@ on:
         type: string
 permissions:
   contents: write
+# Serialize imports so two large snapshots cannot race to update main.
+concurrency:
+  group: rights-aware-bulk-import-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   import:
     if: ${{ github.event_name == 'push' || inputs.confirm_import == 'IMPORT' }}
@@ -21,8 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Set up Git
@@ -34,14 +37,25 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/bulk_import.py
       - name: Commit imported sources and report
+        shell: bash
         run: |
+          set -euo pipefail
           git add GitHub MASTER-CATALOG/LAST-BULK-IMPORT-REPORT.json
           if git diff --cached --quiet; then
             echo "No eligible new repositories were imported."
-          else
-            git commit -m "Bulk import eligible upstream AI projects"
-            # Other commits may land while large upstream snapshots are cloning.
-            # Rebase the generated import commit onto the latest default branch.
-            git pull --rebase origin "${GITHUB_REF_NAME}"
-            git push
+            exit 0
           fi
+          git commit -m "Bulk import eligible upstream AI projects"
+          # Rebase and retry if another non-workflow commit lands during the push.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Import snapshot pushed successfully on attempt ${attempt}."
+              exit 0
+            fi
+            echo "Push attempt ${attempt} was rejected; retrying after a fresh rebase."
+            sleep 3
+          done
+          echo "Unable to push after five rebases."
+          exit 1

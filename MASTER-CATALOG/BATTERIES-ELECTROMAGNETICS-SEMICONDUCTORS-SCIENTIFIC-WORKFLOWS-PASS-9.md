@@ -31,7 +31,7 @@
 | DEVSIM | https://github.com/devsim/devsim | Research TCAD device simulator with user-defined equations and Python scripting | Apache-2.0 LICENSE fetched. |
 | Sesame | https://github.com/usnistgov/sesame | Open-source simulator for semiconductor devices, especially drift-diffusion and optoelectronic device research | Candidate; verify current license and model assumptions. |
 | nextnano (reference only) | https://www.nextnano.com/ | Commercial semiconductor and nanostructure simulation software | Not classified as open source; keep out of the open-source import queue. |
-| Quantum ESPRESSO | https://github.com/QEF/ qe | First-principles electronic-structure and materials simulation | Candidate; correct upstream repository and license must be independently checked before import. |
+| Quantum ESPRESSO | https://github.com/QEF/q-e | First-principles electronic-structure and materials simulation | Candidate; correct upstream repository and license must be independently checked before import. |
 | GPAW | https://gitlab.com/gpaw/gpaw | Density-functional theory and atomistic simulations | Candidate; verify current license and dependencies. |
 
 ## D. Materials data interoperability and workflow orchestration

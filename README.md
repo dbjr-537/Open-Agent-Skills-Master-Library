@@ -1,2 +1,37 @@
-# Open-Agent-Skills-Master-Library
+# Open Agent Skills Master Library
+
 A source-preserving master library of open AI agent skills, workflows, tools, and related resources.
+
+**Repository:** https://github.com/dbjr-537/Open-Agent-Skills-Master-Library
+
+## Mission
+
+Collect and organize reusable agent skills, agent workflows, MCP servers, prompt libraries, automation components, research tools, and developer resources from public ecosystems.
+
+Upstream projects remain separated by source and repository name. The intake sequence is discovery and cataloguing, rights-aware bulk import, then quality review and deduplication.
+
+## Repository layout
+
+- `GitHub/`, `GitLab/`, `Bitbucket/`, `HuggingFace/`, `Other-Sources/` — source-specific repository collections; each upstream project gets its own folder.
+- `Skills/`, `AI-Agents/`, `Agent-Workflows/`, `Automation/`, `MCP-Servers/`, `Prompt-Libraries/`, `Developer-Tools/`, `Research-and-Science/`, `Business-and-Productivity/` — topical indexes and original local work. Do not merge upstream source trees into these folders.
+- `MASTER-CATALOG/` — source register, import log, taxonomy, and review queue.
+
+## Current status
+
+The public repository is created and the initial source register and catalog files are in place. **Candidate sources listed in the register have not yet been imported.** Import status must reflect actual files present in this repository.
+
+See [MASTER-CATALOG/SOURCE-REGISTER.md](MASTER-CATALOG/SOURCE-REGISTER.md) and [MASTER-CATALOG/IMPORT-LOG.md](MASTER-CATALOG/IMPORT-LOG.md).
+
+## Import and licensing rules
+
+Public visibility does not automatically grant redistribution rights. Preserve original licenses and notices; import full source trees only when the license or permission allows it. For unclear or unlicensed sources, retain metadata and upstream links rather than copying source files.
+
+## Source-folder convention
+
+`<Platform>/<Owner>--<RepositoryName>/`
+
+Each imported source folder should retain the upstream repository's original structure and include a `SOURCE-METADATA.md` recording upstream URL, source revision, import date, license, and local changes. Do not overwrite upstream files with local edits.
+
+## Import log
+
+See [MASTER-CATALOG/IMPORT-LOG.md](MASTER-CATALOG/IMPORT-LOG.md).

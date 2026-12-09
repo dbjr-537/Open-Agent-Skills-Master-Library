@@ -83,3 +83,21 @@ See [Botanical Data, Biodiversity APIs & NASA Software — Research Pass 4](BOTA
 | Browser Use | https://github.com/browser-use/browser-use | Catalogued; not imported | Browser agent framework; review permissions and sandboxing |
 
 The candidates above are discovery records, not imported source trees. Confirm current repository activity, exact revision, all applicable licenses, dependency licenses, model-weight terms and redistribution rights before importing.
+
+## Additional skill, workflow and document-intelligence sources — 2026-12-09
+
+| Source project | Upstream | Inspection | License / rights note | Import status |
+|---|---|---|---|---|
+| Awesome Agent Skills | https://github.com/VoltAgent/awesome-agent-skills | README and LICENSE fetched; MIT LICENSE observed | MIT license present; check individual linked skill repositories for their own terms | Catalogued only |
+| Apify Awesome Skills | https://github.com/apify/awesome-skills | README and LICENSE fetched; Apache-2.0 LICENSE observed | Check each linked skill and dependency separately | Catalogued only |
+| Skill Seekers | https://github.com/yusufkaraaslan/Skill_Seekers | README and LICENSE fetched; MIT LICENSE observed | Tool can ingest docs/repos/PDFs into skill packages; generated outputs retain source rights obligations | Catalogued only |
+| RAGFlow | https://github.com/ragflow/ragflow | README and LICENSE fetched; Apache-2.0 LICENSE observed | Verify bundled components, models and third-party assets | Catalogued only |
+| Trigger.dev | https://github.com/triggerdotdev/trigger.dev | README and LICENSE fetched; Apache-2.0 LICENSE observed | Verify self-hosted versus managed-service boundaries | Catalogued only |
+| Kestra | https://github.com/kestra-io/kestra | README and LICENSE fetched; Apache-2.0 LICENSE observed | Verify plugins and enterprise features independently | Catalogued only |
+| Microsoft MarkItDown | https://github.com/microsoft/markitdown | README and LICENSE fetched; MIT LICENSE observed | README warns that it accesses resources with current process privileges; sandbox untrusted inputs | Catalogued only |
+| Stirling-PDF | https://github.com/Stirling-Tools/Stirling-PDF | README and LICENSE fetched | Root license contains directory-specific exceptions/terms; inspect every directory before copying | Catalogued only |
+| MinerU | https://github.com/opendatalab/MinerU | README fetched; root LICENSE path not found in inspection | Do not redistribute until applicable code/model license is located and verified | Metadata-only pending rights review |
+| InternScience Awesome Scientific Skills | https://github.com/InternScience/Awesome-Scientific-Skills | LICENSE fetched; README.md at root not found | MIT LICENSE observed; inspect actual repository tree and individual skill content before import | Catalogued pending structure review |
+| Awesome AI Radar | https://github.com/mmaxpo/awesome-ai-radar | Found through current web research | Discovery index only; each upstream project must be separately reviewed | Catalogued only |
+
+Searches also surfaced Microsoft MarkItDown, PaddleOCR, Tesseract, Docling, Unstructured, Scrapling and Firecrawl as document-ingestion and web-data candidates. These are catalogued as leads; this pass did not import their source trees.

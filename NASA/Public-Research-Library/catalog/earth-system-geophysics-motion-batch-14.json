@@ -1,0 +1,67 @@
+{
+  "collection": "18_Earth_System_Science_Geophysics_and_Motion",
+  "directories": [
+    "Atmosphere and weather",
+    "Climate and energy balance",
+    "Land surface and terrain",
+    "Hydrology and freshwater",
+    "Oceans and marine systems",
+    "Cryosphere",
+    "Solid Earth and geodesy",
+    "Biosphere and ecosystems",
+    "Sun-Earth interactions and geomagnetism",
+    "Human dimensions and hazards"
+  ],
+  "records": [
+    {
+      "title": "Earthdata Search",
+      "url": "https://search.earthdata.nasa.gov/",
+      "scope": "NASA Earth observations and spatiotemporal search"
+    },
+    {
+      "title": "NASA Earth Science Data",
+      "url": "https://science.nasa.gov/earth/data/",
+      "scope": "Earth science archive gateway"
+    },
+    {
+      "title": "NASA Data by Subject",
+      "url": "https://www.nasa.gov/nasa-data-by-subject/",
+      "scope": "DAACs and subject entry points"
+    },
+    {
+      "title": "NASA Earthdata DAACs",
+      "url": "https://www.earthdata.nasa.gov/centers",
+      "scope": "Distributed Active Archive Centers"
+    },
+    {
+      "title": "NASA Open Data Portal",
+      "url": "https://data.nasa.gov/",
+      "scope": "Public NASA datasets"
+    },
+    {
+      "title": "NASA Earthdata Learn",
+      "url": "https://www.earthdata.nasa.gov/learn",
+      "scope": "Data access guides and tutorials"
+    },
+    {
+      "title": "NASA geomagnetism tagged datasets",
+      "url": "https://data.nasa.gov/dataset/?tags=earth-science&tags=geomagnetism",
+      "scope": "Airborne and satellite magnetic field data"
+    },
+    {
+      "title": "GOES magnetometer archive",
+      "url": "https://spdf.gsfc.nasa.gov/pub/data/goes/",
+      "scope": "Geostationary magnetic field observations"
+    },
+    {
+      "title": "MMS search coil magnetometer data",
+      "url": "https://data.nasa.gov/dataset/mms-1-search-coil-magnetometer-scm-ac-magnetic-field-level-2-l2-survey-mode-32-sample-s-da",
+      "scope": "High cadence magnetic fluctuation data"
+    },
+    {
+      "title": "Earth's Magnetosphere visualization",
+      "url": "https://science.nasa.gov/svs/earths-magnetosphere-2/",
+      "scope": "Magnetosphere models and visualization"
+    }
+  ]
+}

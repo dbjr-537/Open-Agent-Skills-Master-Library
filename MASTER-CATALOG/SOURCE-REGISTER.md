@@ -125,3 +125,8 @@ See [Advanced Materials, Protein Design, Medical Imaging & Quantum Chemistry —
 ## Batteries, electromagnetics, semiconductors & scientific workflows — December 9, 2026
 
 See [Batteries, Electromagnetics, Semiconductor TCAD & Scientific Materials Workflows — Research Pass 9](BATTERIES-ELECTROMAGNETICS-SEMICONDUCTORS-SCIENTIFIC-WORKFLOWS-PASS-9.md). Includes battery modeling, multiphysics and electromagnetic solvers, semiconductor TCAD, materials-data interoperability, scientific workflow orchestration, and molecular/particle simulation. PyBaMM BSD-3-Clause, DEVSIM Apache-2.0, OPTIMADE specification CC BY 4.0, LAMMPS GPL-2.0 and Elmer's reported GPL/LGPL component terms are recorded with appropriate caveats. No third-party source trees or datasets imported.
+
+
+## Nanotechnology, superconductivity, AI materials discovery & robotics simulation — December 9, 2026
+
+See [Nanotechnology, Superconductivity, AI Materials Discovery & Robotics Simulation — Research Pass 10](NANOTECHNOLOGY-SUPERCONDUCTIVITY-AI-MATERIALS-ROBOTICS-SIMULATION-PASS-10.md). Covers atomistic simulation, materials ML and catalysis, quantum transport and superconductivity, robot simulation and robot model assets. License screening notes include ASE LGPL, GPAW GPL-3.0-or-later, pyiron_atomistics BSD-3-Clause, and per-robot-directory licensing in MuJoCo Menagerie. No third-party source trees, weights, datasets or robot assets imported.

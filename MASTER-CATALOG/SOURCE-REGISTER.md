@@ -110,3 +110,8 @@ See [AI Agent Frameworks, Electromagnetics & Aerospace Simulation — Research P
 ## Scientific AI, chemistry, biology, robotics & engineering — December 9, 2026
 
 See [Scientific AI, Chemistry, Biology, Robotics & Engineering — Research Pass 6](SCIENTIFIC-AI-CHEMISTRY-BIOLOGY-ROBOTICS-ENGINEERING-PASS-6.md) for scientific research agents, computational chemistry, molecular simulation, bioinformatics workflows, robotics middleware/simulation, CAD/CAE, CFD, and numerical physics. License checks are mixed: some exact root licenses were fetched; others remain metadata-only pending package-level or component-level review. No third-party source trees were imported in this pass.
+
+
+## Biomedical AI, neuroscience, quantum computing & robotics — December 9, 2026
+
+See [Biomedical AI, Neuroscience, Quantum Computing & Robotics — Research Pass 7](BIOMEDICAL-AI-NEUROSCIENCE-QUANTUM-ROBOTICS-PASS-7.md) for biomedical research agents, laboratory automation, neural simulation, quantum SDKs, and robotics/biomechanics simulation. Exact license files were fetched for Biomni, ToolUniverse, PyLabRobot, Brian 2, NEST, Cirq, PennyLane and MuJoCo; other entries remain metadata-only pending further verification. No upstream source trees or datasets were imported.

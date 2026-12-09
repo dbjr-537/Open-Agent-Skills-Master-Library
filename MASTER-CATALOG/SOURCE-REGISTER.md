@@ -130,3 +130,44 @@ See [Batteries, Electromagnetics, Semiconductor TCAD & Scientific Materials Work
 ## Nanotechnology, superconductivity, AI materials discovery & robotics simulation — December 9, 2026
 
 See [Nanotechnology, Superconductivity, AI Materials Discovery & Robotics Simulation — Research Pass 10](NANOTECHNOLOGY-SUPERCONDUCTIVITY-AI-MATERIALS-ROBOTICS-SIMULATION-PASS-10.md). Covers atomistic simulation, materials ML and catalysis, quantum transport and superconductivity, robot simulation and robot model assets. License screening notes include ASE LGPL, GPAW GPL-3.0-or-later, pyiron_atomistics BSD-3-Clause, and per-robot-directory licensing in MuJoCo Menagerie. No third-party source trees, weights, datasets or robot assets imported.
+
+
+## Speech, voice, audio and music AI candidates — December 9, 2026
+
+| Source project / family | Upstream | Import status | Notes |
+|---|---|---|---|
+| OpenAI Whisper | https://github.com/openai/whisper | Catalogued; not imported | ASR; review model artifacts and use case |
+| faster-whisper | https://github.com/SYSTRAN/faster-whisper | Catalogued; not imported | CTranslate2 ASR implementation; model weights separate |
+| whisper.cpp | https://github.com/ggml-org/whisper.cpp | Catalogued; not imported | C/C++ inference; model artifact rights separate |
+| NVIDIA NeMo | https://github.com/NVIDIA/NeMo | Catalogued; not imported | Speech toolkit; check model-by-model terms |
+| Vosk | https://github.com/alphacep/vosk-api | Catalogued; not imported | Offline ASR; language model terms vary |
+| sherpa-onnx | https://github.com/k2-fsa/sherpa-onnx | Catalogued; not imported | On-device audio toolkit |
+| Qwen3-ASR | https://github.com/QwenLM/Qwen3-ASR | Catalogued; not imported | Verify exact model card and checkpoint terms |
+| SeamlessM4T | https://github.com/facebookresearch/seamless_communication | Catalogued; not imported | Speech/text translation; release-specific terms |
+| Piper | https://github.com/rhasspy/piper | Catalogued; not imported | TTS; voice model terms must be checked individually |
+| Coqui TTS / XTTS | https://github.com/coqui-ai/TTS | Catalogued; not imported | TTS and voice cloning; model and consent restrictions |
+| F5-TTS | https://github.com/SWivid/F5-TTS | Catalogued; not imported | Verify weights and training-data terms |
+| OpenVoice | https://github.com/myshell-ai/OpenVoice | Catalogued; not imported | Voice conversion/cloning; consent safeguards |
+| CosyVoice | https://github.com/FunAudioLLM/CosyVoice | Catalogued; not imported | Verify release-specific rights |
+| Fish Speech | https://github.com/fishaudio/fish-speech | Catalogued; not imported | Verify current code and weight terms |
+| Parler-TTS | https://github.com/huggingface/parler-tts | Catalogued; not imported | Check exact checkpoint terms |
+| StyleTTS2 | https://github.com/yl4579/StyleTTS2 | Catalogued; not imported | Check pretrained assets and data rights |
+| pyannote.audio | https://github.com/pyannote/pyannote-audio | Catalogued; not imported | Diarization; some pretrained models are gated or separately licensed |
+| AudioCraft / MusicGen / AudioGen / MAGNeT | https://github.com/facebookresearch/audiocraft | Catalogued; not imported | Separate code, checkpoint and dataset terms |
+| ACE-Step | https://github.com/ace-step/ACE-Step | Catalogued; not imported | Music generation; verify release-specific terms |
+| Stable Audio Open | https://github.com/Stability-AI/stable-audio-tools | Catalogued; not imported | Community-license conditions apply; not unrestricted commercial use |
+| YuE | https://github.com/multimodal-art-projection/YuE | Catalogued; not imported | Verify checkpoint and dataset rights |
+| MOSS-TTS / MOSS-SoundEffect | https://github.com/EpochME/moss-tts | Catalogued; not imported | Speech and sound generation; inspect model family terms |
+| AuK | https://github.com/Tencent-Hunyuan/AuK | Catalogued; not imported | Unified speech/audio generation and editing; check code and weights separately |
+| Demucs | https://github.com/facebookresearch/demucs | Catalogued; not imported | Source separation; check pretrained weights |
+| Ultimate Vocal Remover | https://github.com/Anjok07/ultimatevocalremovergui | Catalogued; not imported | GUI integrates third-party models with separate terms |
+| DeepFilterNet | https://github.com/Rikorose/DeepFilterNet | Catalogued; not imported | Speech enhancement |
+| RNNoise | https://github.com/xiph/rnnoise | Catalogued; not imported | Noise suppression |
+| librosa | https://github.com/librosa/librosa | Catalogued; not imported | Audio analysis |
+| Essentia | https://github.com/MTG/essentia | Catalogued; not imported | Music/audio analysis; review component license |
+| Mozilla Common Voice | https://common-voice.github.io/common-voice-docs/en/datasets/ | Catalogued; not imported | Current docs state CC0 language datasets and prohibit speaker identification; confirm release terms |
+| LibriSpeech / LibriTTS | https://www.openslr.org/ | Catalogued; not imported | Confirm dataset version and source rights |
+| MUSDB18 | https://sigsep.github.io/datasets/musdb.html | Catalogued; not imported | Verify dataset license and commercial-use restrictions |
+| Freesound | https://freesound.org/ | Catalogued; not imported | Per-recording license varies; retain attribution |
+
+This pass created local documentation and templates only. No audio models, model weights, recordings, datasets or third-party source trees were copied.

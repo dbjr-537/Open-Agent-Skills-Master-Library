@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/agno-agi/agno",
+  "repository": "agno-agi/agno",
+  "source_commit": "cac2dc3bda6d1d887074ffc5d0a85137ddf289f2",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "agent-framework",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

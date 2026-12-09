@@ -1,0 +1,827 @@
+package stream_test
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/wrapperspb"
+
+	"github.com/wandb/wandb/core/internal/filestreamstats"
+	"github.com/wandb/wandb/core/internal/observability"
+	"github.com/wandb/wandb/core/internal/observabilitytest"
+	"github.com/wandb/wandb/core/internal/runhandle"
+	"github.com/wandb/wandb/core/internal/runwork"
+	"github.com/wandb/wandb/core/internal/runworktest"
+	"github.com/wandb/wandb/core/internal/settings"
+	"github.com/wandb/wandb/core/internal/stream"
+	"github.com/wandb/wandb/core/internal/version"
+	spb "github.com/wandb/wandb/core/pkg/service_go_proto"
+)
+
+func makeHandler(
+	t *testing.T,
+	inChan chan runwork.Work,
+	commit string,
+) *stream.Handler {
+	t.Helper()
+
+	return makeHandlerWithSettings(t, inChan, commit, &spb.Settings{})
+}
+
+func makeHandlerWithSettings(
+	t *testing.T,
+	inChan chan runwork.Work,
+	commit string,
+	settingsProto *spb.Settings,
+	stats ...*filestreamstats.Stats,
+) *stream.Handler {
+	t.Helper()
+
+	handlerFactory := stream.HandlerFactory{
+		Logger:          observabilitytest.NewTestLogger(t),
+		Settings:        settings.From(settingsProto),
+		TerminalPrinter: observability.NewPrinter(0),
+		Commit:          stream.GitCommitHash(commit),
+		RunHandle:       runhandle.New(),
+	}
+	if len(stats) > 0 {
+		handlerFactory.Stats = stats[0]
+	}
+	h := handlerFactory.New(runworktest.New())
+
+	go h.Do(inChan)
+
+	// Wait for the Handler goroutine to finish at the end of each test.
+	t.Cleanup(func() {
+		close(inChan)
+		for range h.OutChan() {
+		}
+	})
+
+	return h
+}
+
+type data struct {
+	isSummary bool
+	items     map[string]string
+	step      int64
+	flush     bool
+	stepNil   bool
+	flushNil  bool
+}
+
+func makeFlushRecord() *spb.Record {
+	record := &spb.Record{
+		RecordType: &spb.Record_Request{
+			Request: &spb.Request{
+				RequestType: &spb.Request_PartialHistory{
+					PartialHistory: &spb.PartialHistoryRequest{
+						Action: &spb.HistoryAction{Flush: true},
+					},
+				},
+			},
+		},
+	}
+	return record
+}
+
+func makePartialHistoryRecord(d data) *spb.Record {
+	items := []*spb.HistoryItem{}
+	for k, v := range d.items {
+		items = append(items, &spb.HistoryItem{
+			NestedKey: strings.Split(k, "."),
+			ValueJson: v,
+		})
+	}
+	partialHistoryRequest := &spb.PartialHistoryRequest{
+		Item: items,
+	}
+	if !d.stepNil {
+		partialHistoryRequest.Step = &spb.HistoryStep{Num: d.step}
+	}
+	if !d.flushNil {
+		partialHistoryRequest.Action = &spb.HistoryAction{Flush: d.flush}
+	}
+	record := &spb.Record{
+		RecordType: &spb.Record_Request{
+			Request: &spb.Request{
+				RequestType: &spb.Request_PartialHistory{
+					PartialHistory: partialHistoryRequest,
+				},
+			},
+		},
+		Control: &spb.Control{
+			MailboxSlot: "junk",
+		},
+	}
+	return record
+}
+
+func makeOutput(record *spb.Record) data {
+	switch x := record.GetRecordType().(type) {
+	case *spb.Record_History:
+		history := x.History
+		if history == nil {
+			return data{}
+		}
+		items := map[string]string{}
+		for _, item := range history.Item {
+			items[strings.Join(item.NestedKey, ".")] = item.ValueJson
+		}
+		return data{
+			items: items,
+			step:  history.Step.Num,
+		}
+	case *spb.Record_Summary:
+		return data{isSummary: true}
+	default:
+		return data{}
+	}
+}
+
+func makeExitRecord() *spb.Record {
+	record := &spb.Record{
+		RecordType: &spb.Record_Exit{
+			Exit: &spb.RunExitRecord{},
+		},
+	}
+	return record
+}
+
+type testCase struct {
+	name     string
+	input    []data
+	expected []data
+}
+
+func TestHandlePartialHistory(t *testing.T) {
+	testCases := []testCase{
+		{
+			name: "NoFlushIncreaseStepFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step:  0,
+					flush: false,
+				},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					step:  1,
+					flush: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step: 0,
+				},
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					step: 1,
+				},
+			},
+		},
+		{
+			name: "NoFlushNoIncreaseStepFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step:  0,
+					flush: false,
+				},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					step:  0,
+					flush: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "3",
+					},
+					step: 0,
+				},
+			},
+		},
+		{
+			name: "FlushIncreaseStepFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step:  0,
+					flush: true,
+				},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					step:  1,
+					flush: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step: 0,
+				},
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					step: 1,
+				},
+			},
+		},
+		{
+			name: "FlushNoIncreaseStepFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step:  0,
+					flush: true,
+				},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					step:  0,
+					flush: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step: 0,
+				},
+			},
+		},
+		{
+			name: "FlushIncreaseStepNoFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step:  0,
+					flush: true,
+				},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					step:  1,
+					flush: false,
+				},
+				{
+					step:  1,
+					flush: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step: 0,
+				},
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					step: 1,
+				},
+			},
+		},
+		{
+			name: "FlushNoIncreaseStepNoFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step:  0,
+					flush: true,
+				},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					step:  0,
+					flush: false,
+				},
+				{
+					step:  0,
+					flush: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step: 0,
+				},
+			},
+		},
+		{
+			name: "NoFlushIncreaseStepNoFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step:  0,
+					flush: false,
+				},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					step:  1,
+					flush: false,
+				},
+				{
+					step:  1,
+					flush: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step: 0,
+				},
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					step: 1,
+				},
+			},
+		},
+		{
+			name: "NoFlushNoIncreaseStepNoFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step:  0,
+					flush: false,
+				},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					step:  0,
+					flush: false,
+				},
+				{
+					step:  0,
+					flush: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "3",
+					},
+					step: 0,
+				},
+			},
+		},
+		{
+			name: "NilStepNilFlushNilStepNilFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					stepNil:  true,
+					flushNil: true,
+				},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					stepNil:  true,
+					flushNil: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step: 0,
+				},
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key2": "3",
+					},
+					step: 1,
+				},
+			},
+		},
+		{
+			name: "NilStepNilFlushNilStepNoFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					stepNil:  true,
+					flushNil: true,
+				},
+				{
+					items: map[string]string{
+						"key1": "2",
+						"key2": "3",
+					},
+					stepNil: true,
+					flush:   false,
+				},
+				{
+					stepNil: true,
+					flush:   true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "1",
+						"key2": "2",
+					},
+					step: 0,
+				},
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "2",
+						"key2": "3",
+					},
+					step: 1,
+				},
+			},
+		},
+		{
+			name: "NilStepNilFlushNilStepFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+					},
+					stepNil:  true,
+					flushNil: true,
+				},
+				{
+					items: map[string]string{
+						"key1": "2",
+					},
+					stepNil: true,
+					flush:   true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "1",
+					},
+					step: 0,
+				},
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "2",
+					},
+					step: 1,
+				},
+			},
+		},
+		{
+			name: "StepNoFlushNilStepNilFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+					},
+					step:  1,
+					flush: false,
+				},
+				{
+					items: map[string]string{
+						"key1": "2",
+					},
+					stepNil:  true,
+					flushNil: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "2",
+					},
+					step: 1,
+				},
+			},
+		},
+		{
+			name: "StepFlushNilStepNilFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+					},
+					step:  1,
+					flush: true,
+				},
+				{
+					items: map[string]string{
+						"key1": "2",
+					},
+					stepNil:  true,
+					flushNil: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "1",
+					},
+					step: 1,
+				},
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "2",
+					},
+					step: 2,
+				},
+			},
+		},
+		{
+			name: "StepNilFlushNilStepNilFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+					},
+					step:     1,
+					flushNil: true,
+				},
+				{
+					items: map[string]string{
+						"key1": "2",
+					},
+					stepNil:  true,
+					flushNil: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "2",
+					},
+					step: 1,
+				},
+			},
+		},
+		{
+			name: "NilStepFlushNilStepNilFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+					},
+					stepNil: true,
+					flush:   true,
+				},
+				{
+					items: map[string]string{
+						"key1": "2",
+					},
+					stepNil:  true,
+					flushNil: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "1",
+					},
+					step: 0,
+				},
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "2",
+					},
+					step: 1,
+				},
+			},
+		},
+		{
+			name: "NilStepNoFlushNilStepNilFlush",
+			input: []data{
+				{
+					items: map[string]string{
+						"key1": "1",
+					},
+					stepNil: true,
+					flush:   false,
+				},
+				{
+					items: map[string]string{
+						"key1": "2",
+					},
+					stepNil:  true,
+					flushNil: true,
+				},
+			},
+			expected: []data{
+				{isSummary: true}, {isSummary: true},
+				{
+					items: map[string]string{
+						"key1": "2",
+					},
+					step: 0,
+				},
+			},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			inChan := make(chan runwork.Work, stream.BufferSize)
+
+			handler := makeHandler(t, inChan, "" /*commit*/)
+
+			for _, d := range tc.input {
+				record := makePartialHistoryRecord(d)
+				inChan <- runwork.NoRequest(
+					runwork.WorkRecord{Record: record},
+				)
+			}
+
+			inChan <- runwork.NoRequest(
+				runwork.WorkRecord{Record: makeFlushRecord()},
+			)
+
+			for i, d := range tc.expected {
+				record := (<-handler.OutChan()).WorkImpl.(runwork.WorkRecord).Record
+				actual := makeOutput(record)
+				assert.Equal(t, d.step, actual.step, "wrong step in record %d", i)
+				for k, v := range d.items {
+					assert.Equal(t, v, actual.items[k], "key=%s", k)
+				}
+				assert.Equal(t, d.flush, actual.flush, "wrong value of flush in record %d", i)
+			}
+		},
+		)
+	}
+}
+
+func TestHandlePartialHistory_HistoryValueEncoding(t *testing.T) {
+	tests := []struct {
+		name      string
+		encoding  string
+		wantJSON  bool
+		wantTyped bool
+	}{
+		{"default", "", true, false},
+		{"json", "json", true, false},
+		{"typed", "typed", false, true},
+		{"dual write", "json,typed", true, true},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			inChan := make(chan runwork.Work, stream.BufferSize)
+			handler := makeHandlerWithSettings(t, inChan, "", &spb.Settings{
+				XHistoryValueEncoding: wrapperspb.String(test.encoding),
+			})
+
+			inChan <- runwork.NoRequest(runwork.WorkRecord{Record: makePartialHistoryRecord(data{
+				items: map[string]string{"metric": "1.0"},
+				step:  7,
+				flush: true,
+			})})
+
+			<-handler.OutChan() // runtime summary record
+			<-handler.OutChan() // summary record
+			record := (<-handler.OutChan()).WorkImpl.(runwork.WorkRecord).Record
+			history := record.GetHistory()
+			require.NotNil(t, history)
+
+			byKey := make(map[string]*spb.HistoryItem)
+			for _, item := range history.Item {
+				byKey[item.GetNestedKey()[0]] = item
+				if !test.wantJSON {
+					assert.Empty(t, item.ValueJson)
+				}
+				if !test.wantTyped {
+					assert.Nil(t, item.Value)
+				}
+			}
+			if test.wantJSON {
+				assert.NotEmpty(t, byKey["metric"].ValueJson)
+				assert.NotEmpty(t, byKey["_step"].ValueJson)
+				assert.NotEmpty(t, byKey["_runtime"].ValueJson)
+			}
+			if test.wantTyped {
+				assert.IsType(t, &spb.HistoryItem_Number{}, byKey["metric"].Value)
+				assert.IsType(t, &spb.HistoryItem_Integer{}, byKey["_step"].Value)
+				assert.IsType(t, &spb.HistoryItem_Number{}, byKey["_runtime"].Value)
+			}
+		})
+	}
+}
+
+func TestHandleHeader(t *testing.T) {
+	inChan := make(chan runwork.Work, 1)
+
+	sha := "2a7314df06ab73a741dcb7bc5ecb50cda150b077"
+
+	handler := makeHandler(t, inChan, sha)
+
+	record := &spb.Record{
+		RecordType: &spb.Record_Header{
+			Header: &spb.HeaderRecord{},
+		},
+	}
+	inChan <- runwork.NoRequest(runwork.WorkRecord{Record: record})
+
+	record = (<-handler.OutChan()).WorkImpl.(runwork.WorkRecord).Record
+
+	versionInfo := fmt.Sprintf("%s+%s", version.Version, sha)
+	assert.Equal(
+		t,
+		versionInfo,
+		record.GetHeader().GetVersionInfo().GetProducer(),
+		"wrong version info",
+	)
+}

@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/mlflow/mlflow",
+  "repository": "mlflow/mlflow",
+  "source_commit": "073772880391d8bb40302655397a4b22b8c65506",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "mlops",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "master"
+}

@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/microsoft/graphrag",
+  "repository": "microsoft/graphrag",
+  "source_commit": "ad2c4f33cbb2c4b981bab7c0be23613c339b7d13",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "knowledge-graph-rag",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

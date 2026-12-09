@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/wandb/wandb",
+  "repository": "wandb/wandb",
+  "source_commit": "efb92bf0326ddc0b995c317f50a6b17d3b99c9da",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "mlops",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

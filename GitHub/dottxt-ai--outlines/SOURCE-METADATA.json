@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/dottxt-ai/outlines",
+  "repository": "dottxt-ai/outlines",
+  "source_commit": "38a453c85ec108ab2e4e90c0323b94bebc386f06",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "structured-generation",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/pallets/flask",
+  "repository": "pallets/flask",
+  "source_commit": "49943b5a94413a530761350f04e896f76e8d620e",
+  "license_spdx": "BSD-3-Clause",
+  "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+  "category": "python-framework",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

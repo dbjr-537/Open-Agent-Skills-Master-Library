@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/mindsdb/mindshub",
+  "repository": "mindsdb/mindsdb",
+  "source_commit": "3f7d3c690295c52b64f512333c59465d20bce0b9",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "ai-data-platform",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/567-labs/instructor",
+  "repository": "instructor-ai/instructor",
+  "source_commit": "b01fff4e01ecab2bdcea6ad24e795bc3f549b89d",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "structured-llm-output",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

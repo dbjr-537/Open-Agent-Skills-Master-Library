@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/pydantic/pydantic-ai",
+  "repository": "pydantic/pydantic-ai",
+  "source_commit": "241d47d55e8b3cc58c54aaa0f729653281d833fa",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "agent-framework",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

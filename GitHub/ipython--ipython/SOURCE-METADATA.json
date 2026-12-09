@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/ipython/ipython",
+  "repository": "ipython/ipython",
+  "source_commit": "65fa4887fa7ae76f87c958202f57b01d635aed61",
+  "license_spdx": "BSD-3-Clause",
+  "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+  "category": "python-research",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

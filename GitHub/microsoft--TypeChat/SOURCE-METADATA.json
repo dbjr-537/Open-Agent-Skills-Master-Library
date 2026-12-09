@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/microsoft/TypeChat",
+  "repository": "microsoft/TypeChat",
+  "source_commit": "6aec049df51840233943a48848a35ddff51f638e",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "structured-llm-output",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

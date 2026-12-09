@@ -1,0 +1,66 @@
+- title: Getting started
+  sections:
+  - local: index
+    title: Tokenizers
+  - local: getting-started/python
+    title: Python quickstart
+  - local: getting-started/rust
+    title: Rust quickstart
+  - local: getting-started/javascript
+    title: JavaScript quickstart
+  - local: migration
+    title: Migrating to Tokenizers v1
+
+- title: Use a tokenizer
+  sections:
+  - local: guides/hub
+    title: Load from the Hugging Face Hub
+  - local: guides/encoding
+    title: Encoding, padding, and truncation
+  - local: guides/decoding
+    title: Decoding and streaming
+
+- title: Customize a tokenizer
+  sections:
+  - local: guides/pipeline
+    title: The tokenization pipeline
+  - local: guides/compiled-tokenizer
+    title: Tokenizer and CompiledTokenizer
+  - local: guides/build
+    title: Build and edit a custom tokenizer
+  - local: guides/tokenizer-json
+    title: The tokenizer.json format
+
+- title: Performance and deployment
+  sections:
+  - local: guides/parallelism
+    title: Parallelism and multiprocessing
+  - local: guides/rust-binary
+    title: Rust features and binary size
+  - local: guides/wasm
+    title: Tokenizers in the browser with WASM
+
+- title: API Reference
+  sections:
+  - title: Python API Reference
+    sections:
+    - local: api/python/tokenizer
+      title: Tokenizer and Encoding
+    - local: api/python/models
+      title: Models
+    - local: api/python/normalizers
+      title: Normalizers
+    - local: api/python/piece-normalizers
+      title: Piece normalizers
+    - local: api/python/pre-tokenizers
+      title: Pre-tokenizers
+    - local: api/python/post-processors
+      title: Post-processors
+    - local: api/python/decoders
+      title: Decoders
+  - local: api/rust
+    title: Rust API Reference
+  - local: api/node
+    title: JavaScript API Reference
+  - local: api/wasm
+    title: WebAssembly API Reference

@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/jupyter/notebook",
+  "repository": "jupyter/notebook",
+  "source_commit": "36ba494220be97415778c0c5dc4b2a45c543aed8",
+  "license_spdx": "BSD-3-Clause",
+  "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+  "category": "python-research",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/huggingface/tokenizers",
+  "repository": "huggingface/tokenizers",
+  "source_commit": "6586a83923678810c5a2dbbbadac1d3ce285eaae",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "llm-tokenization",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

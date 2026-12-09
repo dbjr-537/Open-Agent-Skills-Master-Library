@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/pytest-dev/pytest",
+  "repository": "pytest-dev/pytest",
+  "source_commit": "29fb1dbcbb1355b15a60022a5670f3c8620789f8",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "python-testing",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

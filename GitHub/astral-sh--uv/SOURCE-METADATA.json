@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/astral-sh/uv",
+  "repository": "astral-sh/uv",
+  "source_commit": "94318d93ad5e546a36d31a48930f7531503f27f0",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "python-tooling",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

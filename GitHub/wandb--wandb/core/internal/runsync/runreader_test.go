@@ -1,0 +1,369 @@
+package runsync_test
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"go.uber.org/mock/gomock"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
+	"github.com/wandb/wandb/core/internal/observabilitytest"
+	"github.com/wandb/wandb/core/internal/runsync"
+	"github.com/wandb/wandb/core/internal/runwork"
+	"github.com/wandb/wandb/core/internal/runworktest"
+	"github.com/wandb/wandb/core/internal/streamtest"
+	txnlogtest "github.com/wandb/wandb/core/internal/transactionlogtest"
+	spb "github.com/wandb/wandb/core/pkg/service_go_proto"
+)
+
+type testFixtures struct {
+	RunReader *runsync.RunReader
+
+	TransactionLog   string
+	FakeRunWork      *runworktest.FakeRunWork
+	MockRecordParser *streamtest.MockRecordParser
+}
+
+// setup creates a RunReader and test objects.
+func setup(t *testing.T, records ...*spb.Record) testFixtures {
+	t.Helper()
+	return setupForFile(t, txnlogtest.WandbFile(t, records...))
+}
+
+func setupForFile(t *testing.T, transactionLog string) testFixtures {
+	t.Helper()
+
+	fakeRunWork := runworktest.New()
+
+	mockCtrl := gomock.NewController(t)
+	mockRecordParser := streamtest.NewMockRecordParser(mockCtrl)
+
+	factory := runsync.RunReaderFactory{
+		Logger: observabilitytest.NewTestLogger(t),
+	}
+
+	return testFixtures{
+		RunReader: factory.New(
+			transactionLog,
+			runsync.ToDisplayPath(transactionLog, ""),
+			nil,
+			false,
+			mockRecordParser,
+			fakeRunWork,
+		),
+
+		TransactionLog:   transactionLog,
+		FakeRunWork:      fakeRunWork,
+		MockRecordParser: mockRecordParser,
+	}
+}
+
+// testWork is a fake runwork.WorkImpl for tests.
+type testWork struct {
+	runwork.SimpleScheduleMixin
+	runwork.AlwaysAcceptMixin
+	runwork.NoopProcessMixin
+
+	ID int // for equality assertions in tests
+}
+
+var _ runwork.WorkImpl = &testWork{}
+
+// ToRecord implements WorkImpl.ToRecord.
+func (w *testWork) ToRecord() *spb.Record { return nil }
+
+// DebugInfo implements WorkImpl.DebugInfo.
+func (w *testWork) DebugInfo() string {
+	return "scheduleCountingWork"
+}
+
+// isRecordWithNumber matches a Record with a given Num.
+func isRecordWithNumber(n int64) gomock.Matcher {
+	return gomock.Cond(
+		func(val any) bool {
+			return val.(*spb.Record).Num == n
+		},
+	)
+}
+
+// exitRecord returns an Exit record with the given exit code.
+func exitRecord(code int32) *spb.Record {
+	return &spb.Record{
+		RecordType: &spb.Record_Exit{
+			Exit: &spb.RunExitRecord{
+				ExitCode: code,
+			},
+		},
+	}
+}
+
+// isExitRecord matches an Exit record with the given exit code.
+func isExitRecord(code int32) gomock.Matcher {
+	return gomock.Cond(
+		func(val any) bool {
+			exit := val.(*spb.Record).GetExit()
+			return exit != nil && exit.ExitCode == code
+		},
+	)
+}
+
+func Test_Extract_FindsInformation(t *testing.T) {
+	startTime := time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
+	x := setup(t,
+		&spb.Record{RecordType: &spb.Record_Header{
+			Header: &spb.HeaderRecord{
+				VersionInfo: &spb.VersionInfo{
+					Producer: "1.2.3dev+deadbeef",
+				},
+			},
+		}},
+		&spb.Record{RecordType: &spb.Record_Run{
+			Run: &spb.RunRecord{
+				Entity:    "test entity",
+				Project:   "test project",
+				RunId:     "test run ID",
+				StartTime: timestamppb.New(startTime),
+			},
+		}})
+
+	runInfo, err := x.RunReader.ExtractRunInfo(context.Background())
+	require.NoError(t, err)
+
+	assert.Equal(t, &runsync.RunInfo{
+		SDKVersion: "1.2.3dev+deadbeef",
+		Entity:     "test entity",
+		Project:    "test project",
+		RunID:      "test run ID",
+		StartTime:  startTime,
+	}, runInfo)
+}
+
+func Test_Extract_ErrorIfNoRunRecord(t *testing.T) {
+	x := setup(t)
+
+	runInfo, err := x.RunReader.ExtractRunInfo(context.Background())
+
+	assert.Nil(t, runInfo)
+	assert.ErrorContains(t, err, "didn't find run info")
+}
+
+func Test_Extract_ErrorIfNoFile(t *testing.T) {
+	x := setupForFile(t, filepath.Join(t.TempDir(), "no-such-file.wandb"))
+
+	runInfo, err := x.RunReader.ExtractRunInfo(context.Background())
+
+	assert.Nil(t, runInfo)
+	assert.ErrorContains(t, err, "failed to open reader")
+}
+
+func Test_TurnsAllRecordsIntoWork(t *testing.T) {
+	x := setup(t,
+		&spb.Record{Num: 1},
+		&spb.Record{Num: 2},
+		exitRecord(0),
+	)
+	x.FakeRunWork.QueueResponse(&spb.ServerResponse{}) // for the exit record
+	work1 := &testWork{ID: 1}
+	work2 := &testWork{ID: 2}
+	exitWork := &testWork{ID: 3}
+	gomock.InOrder(
+		x.MockRecordParser.EXPECT().Parse(isRecordWithNumber(1)).Return(work1),
+		x.MockRecordParser.EXPECT().Parse(isRecordWithNumber(2)).Return(work2),
+		x.MockRecordParser.EXPECT().Parse(isExitRecord(0)).Return(exitWork),
+	)
+
+	err := x.RunReader.ProcessTransactionLog(context.Background())
+	require.NoError(t, err)
+
+	assert.Equal(t,
+		[]runwork.WorkImpl{work1, work2, exitWork},
+		x.FakeRunWork.AllWorkImpls())
+}
+
+func Test_CreatesExitRecordIfNotSeen(t *testing.T) {
+	x := setup(t, &spb.Record{Num: 1})
+	x.FakeRunWork.QueueResponse(&spb.ServerResponse{}) // for the exit record
+	work1 := &testWork{ID: 1}
+	exitWork := &testWork{ID: 2}
+	gomock.InOrder(
+		x.MockRecordParser.EXPECT().Parse(isRecordWithNumber(1)).Return(work1),
+		x.MockRecordParser.EXPECT().Parse(isExitRecord(1)).Return(exitWork),
+	)
+
+	err := x.RunReader.ProcessTransactionLog(context.Background())
+	require.NoError(t, err)
+
+	assert.Equal(t,
+		[]runwork.WorkImpl{work1, exitWork},
+		x.FakeRunWork.AllWorkImpls())
+}
+
+func Test_ParsesInitFailure(t *testing.T) {
+	testCases := []struct {
+		Name     string
+		ErrMsg   string
+		Response *spb.ServerResponse
+	}{
+		{"ServerErrorResponse", "Generic error!", &spb.ServerResponse{
+			ServerResponseType: &spb.ServerResponse_ErrorResponse{
+				ErrorResponse: &spb.ServerErrorResponse{
+					Message: "Generic error!",
+				},
+			},
+		}},
+
+		{"RunResult", "Run init error!", &spb.ServerResponse{
+			ServerResponseType: &spb.ServerResponse_ResultCommunicate{
+				ResultCommunicate: &spb.Result{
+					ResultType: &spb.Result_RunResult{
+						RunResult: &spb.RunUpdateResult{
+							Error: &spb.ErrorInfo{
+								Message: "Run init error!",
+							},
+						},
+					},
+				},
+			},
+		}},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.Name, func(t *testing.T) {
+			x := setup(t, &spb.Record{
+				Num:        1,
+				RecordType: &spb.Record_Run{Run: &spb.RunRecord{}},
+			})
+			x.FakeRunWork.QueueResponse(tc.Response)
+			x.MockRecordParser.EXPECT().
+				Parse(gomock.Any()).
+				Times(2). // Run then Exit
+				Return(&testWork{})
+
+			err := x.RunReader.ProcessTransactionLog(t.Context())
+
+			assert.ErrorContains(t, err, tc.ErrMsg)
+		})
+	}
+}
+
+func Test_LaterRunRecordsDontWaitForResponse(t *testing.T) {
+	x := setup(t,
+		&spb.Record{
+			Num:        1,
+			RecordType: &spb.Record_Run{Run: &spb.RunRecord{}},
+		},
+		&spb.Record{
+			Num: 2,
+			RecordType: &spb.Record_Run{Run: &spb.RunRecord{
+				DisplayName: "new name",
+				Tags:        []string{"new tag"},
+				Notes:       "new notes",
+			}},
+		},
+		exitRecord(0),
+	)
+	runWork := &testWork{ID: 1}
+	runUpdateWork := &testWork{ID: 2}
+	exitWork := &testWork{ID: 3}
+	gomock.InOrder(
+		x.MockRecordParser.EXPECT().Parse(isRecordWithNumber(1)).Return(runWork),
+		x.MockRecordParser.EXPECT().Parse(isRecordWithNumber(2)).Return(runUpdateWork),
+		x.MockRecordParser.EXPECT().Parse(isExitRecord(0)).Return(exitWork),
+	)
+	// Only the first Run record and the Exit record get a response.
+	x.FakeRunWork.QueueResponse(&spb.ServerResponse{})
+	x.FakeRunWork.QueueResponse(&spb.ServerResponse{})
+
+	err := x.RunReader.ProcessTransactionLog(t.Context())
+	require.NoError(t, err)
+
+	allWork := x.FakeRunWork.AllWork()
+	require.Len(t, allWork, 3)
+	assert.Equal(t,
+		[]runwork.WorkImpl{runWork, runUpdateWork, exitWork},
+		x.FakeRunWork.AllWorkImpls())
+	assert.Nil(t, allWork[1].Request)
+}
+
+func Test_FileNotFoundError(t *testing.T) {
+	x := setupForFile(t, filepath.Join(t.TempDir(), "no-such-file.wandb"))
+
+	err := x.RunReader.ProcessTransactionLog(context.Background())
+
+	var syncErr *runsync.SyncError
+	require.ErrorAs(t, err, &syncErr)
+	assert.ErrorIs(t, syncErr.Err, os.ErrNotExist)
+	assert.Equal(t,
+		fmt.Sprintf("File does not exist: %s", x.TransactionLog),
+		syncErr.UserText,
+	)
+}
+
+func Test_FilePermissionError(t *testing.T) {
+	x := setup(t)
+	err := os.Chmod(x.TransactionLog, 0o200) // write-only
+	require.NoError(t, err)
+
+	err = x.RunReader.ProcessTransactionLog(context.Background())
+
+	var syncErr *runsync.SyncError
+	require.ErrorAs(t, err, &syncErr)
+	assert.ErrorIs(t, syncErr.Err, os.ErrPermission)
+	assert.Equal(t,
+		fmt.Sprintf(
+			"Permission error opening file for reading: %s",
+			x.TransactionLog),
+		syncErr.UserText,
+	)
+}
+
+func Test_IncompleteRecordError(t *testing.T) {
+	x := setup(t, &spb.Record{Num: 1})
+	x.FakeRunWork.QueueResponse(&spb.ServerResponse{}) // for the exit record
+	x.MockRecordParser.EXPECT().Parse(isExitRecord(1)).Return(&testWork{})
+
+	// Cut off the end of the only record.
+	info, err := os.Stat(x.TransactionLog)
+	require.NoError(t, err)
+	require.NoError(t, os.Truncate(x.TransactionLog, info.Size()-1))
+
+	err = x.RunReader.ProcessTransactionLog(t.Context())
+
+	var syncErr *runsync.SyncError
+	require.ErrorAs(t, err, &syncErr)
+	assert.ErrorIs(t, syncErr.Err, io.ErrUnexpectedEOF)
+	assert.Contains(t, syncErr.UserText, x.TransactionLog)
+}
+
+func Test_CorruptFileError(t *testing.T) {
+	x := setup(t)
+	x.FakeRunWork.QueueResponse(&spb.ServerResponse{}) // for the exit record
+	x.MockRecordParser.EXPECT().Parse(isExitRecord(1)).Return(&testWork{})
+
+	// Add data to the file that doesn't follow the LevelDB format.
+	wandbFile, err := os.OpenFile(x.TransactionLog, os.O_APPEND|os.O_WRONLY, 0)
+	require.NoError(t, err)
+	_, err = wandbFile.WriteString("incorrect")
+	require.NoError(t, err)
+	require.NoError(t, wandbFile.Close())
+
+	err = x.RunReader.ProcessTransactionLog(context.Background())
+
+	assert.ErrorContains(t, err, "error getting next record")
+}
+
+func Test_UnsupportedVersionError(t *testing.T) {
+	x := setupForFile(t, txnlogtest.WandbFileUnsupportedVersion(t, 255))
+	x.FakeRunWork.QueueResponse(&spb.ServerResponse{}) // for the exit record
+	x.MockRecordParser.EXPECT().Parse(isExitRecord(1)).Return(&testWork{})
+
+	err := x.RunReader.ProcessTransactionLog(context.Background())
+	assert.ErrorContains(t, err, "a newer wandb version is required to read this file")
+}

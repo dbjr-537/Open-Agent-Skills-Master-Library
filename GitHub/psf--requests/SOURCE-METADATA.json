@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/psf/requests",
+  "repository": "psf/requests",
+  "source_commit": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "python-http-client",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

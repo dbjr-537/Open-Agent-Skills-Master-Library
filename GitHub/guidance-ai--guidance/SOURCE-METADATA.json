@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/guidance-ai/guidance",
+  "repository": "guidance-ai/guidance",
+  "source_commit": "21b1d90dfbebff4b141df70c714c8af15aa5f4af",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "llm-programming",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/FoundationAgents/MetaGPT",
+  "repository": "geekan/MetaGPT",
+  "source_commit": "11cdf466d042aece04fc6cfd13b28e1a70341b1f",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "multi-agent",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

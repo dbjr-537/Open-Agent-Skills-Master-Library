@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/microsoft/markitdown",
+  "repository": "microsoft/markitdown",
+  "source_commit": "06dd724d5ea980f03a25de87a02f5d25c68addd3",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "document-ai",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

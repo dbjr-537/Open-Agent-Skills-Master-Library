@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/stanfordnlp/dspy",
+  "repository": "stanfordnlp/dspy",
+  "source_commit": "4b5fe7c313e503739e4375b325ffbf0d2d55ea67",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "llm-programming",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

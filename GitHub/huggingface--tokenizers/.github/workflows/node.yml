@@ -1,0 +1,156 @@
+name: Node
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - bindings/python/**
+  pull_request:
+    paths-ignore:
+      - bindings/python/**
+
+permissions: {}
+
+jobs:
+  build_and_test:
+    permissions:
+      contents: read
+    name: Check everything builds & tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bindings/node
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8  # v1
+        with:
+          toolchain: stable
+
+      - name: Cache cargo registry / git / target
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
+        with:
+          workspaces: bindings/node
+          shared-key: node
+
+      - name: Install Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build all
+        run: yarn build
+
+      # Test fixtures are immutable — cache them so CI doesn't re-download
+      # from the Hub (and get rate-limited) on every run.
+      - name: Cache HF test data
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: bindings/node/data
+          key: hf-test-data-node-${{ hashFiles('bindings/node/Makefile') }}
+          restore-keys: hf-test-data-node-
+
+      # Provides `uvx`, used to run the huggingface_hub CLI that downloads
+      # test fixtures (see the Makefile) without a separate install step.
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: Run JS tests
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: make test HF="uvx --from huggingface_hub hf"
+
+      # The oldest Node line `engines.node` in package.json promises; keep the two in sync.
+      - name: Install the minimum supported Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Run JS tests on the minimum supported Node
+        run: npm test
+
+  quality:
+    permissions:
+      contents: read
+    name: Lint & format
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bindings/node
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8  # v1
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+
+      - name: Cache cargo registry / git / target
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
+        with:
+          workspaces: bindings/node
+          shared-key: node
+
+      - name: Lint with RustFmt
+        run: cargo fmt -- --check
+
+      - name: Lint with Clippy
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+      - name: Install Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: lts/*
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Lint TS
+        run: yarn lint
+
+      - name: Minimum Node is still supported upstream
+        run: |
+          floor=$(jq -r .engines.node package.json | grep -oE '[0-9]+' | head -1)
+          eol=$(curl -fsSL https://raw.githubusercontent.com/nodejs/Release/main/schedule.json \
+            | jq -er --arg v "v$floor" '.[$v].end')
+          if [[ "$(date -u +%F)" > "$eol" ]]; then
+            echo "::error::Node $floor reached end of life on $eol: raise engines.node in package.json and the minimum Node test in node.yml"
+            exit 1
+          fi
+
+  audit:
+    permissions:
+      contents: read
+    name: Audit dependencies
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bindings/node
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8  # v1
+        with:
+          toolchain: stable
+
+      - name: Cache cargo registry / git / target
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.3
+        with:
+          workspaces: bindings/node
+          shared-key: cargo-audit
+
+      - name: Install cargo-audit
+        run: cargo install cargo-audit
+
+      - name: Run Audit
+        working-directory: .
+        run: cargo audit -D warnings -f bindings/node/Cargo.lock

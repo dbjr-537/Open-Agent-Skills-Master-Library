@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/astral-sh/ruff",
+  "repository": "astral-sh/ruff",
+  "source_commit": "9cf43b8e5f04ca115bc9a60162454f2db170cc3a",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "python-tooling",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

@@ -120,3 +120,8 @@ See [Biomedical AI, Neuroscience, Quantum Computing & Robotics — Research Pass
 ## Advanced materials, protein design, medical imaging & quantum chemistry — December 9, 2026
 
 See [Advanced Materials, Protein Design, Medical Imaging & Quantum Chemistry — Research Pass 8](ADVANCED-MATERIALS-PROTEIN-DESIGN-MEDICAL-IMAGING-QUANTUM-CHEMISTRY-PASS-8.md). Includes materials-science workflows and APIs, quantum chemistry, protein prediction/design, medical imaging, neuroimaging, and multicellular simulation. Root licenses were fetched for PySCF, AlphaFold 2/3 code, ProteinMPNN, MONAI, TorchIO and Nilearn; model weights, databases, data assets, and other components have separate terms. No source trees or datasets were imported.
+
+
+## Batteries, electromagnetics, semiconductors & scientific workflows — December 9, 2026
+
+See [Batteries, Electromagnetics, Semiconductor TCAD & Scientific Materials Workflows — Research Pass 9](BATTERIES-ELECTROMAGNETICS-SEMICONDUCTORS-SCIENTIFIC-WORKFLOWS-PASS-9.md). Includes battery modeling, multiphysics and electromagnetic solvers, semiconductor TCAD, materials-data interoperability, scientific workflow orchestration, and molecular/particle simulation. PyBaMM BSD-3-Clause, DEVSIM Apache-2.0, OPTIMADE specification CC BY 4.0, LAMMPS GPL-2.0 and Elmer's reported GPL/LGPL component terms are recorded with appropriate caveats. No third-party source trees or datasets imported.

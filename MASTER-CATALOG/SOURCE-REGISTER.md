@@ -59,3 +59,27 @@ See [Earth, Magnetism, Materials, Mathematics & Aerospace — Research Pass 3](E
 ## Botanical, biodiversity and NASA software intake — December 9, 2026
 
 See [Botanical Data, Biodiversity APIs & NASA Software — Research Pass 4](BOTANICAL-BIODIVERSITY-NASA-SOFTWARE-PASS-4.md) for Kew POWO, GBIF occurrence/download APIs, USDA PLANTS downloads, NASA Software Catalog release controls, and preliminary GitHub leads. These are catalogued references; no third-party source trees or datasets were imported in this pass.
+
+
+## AI workflow, orchestration and document intelligence candidates — December 2026
+
+| Source project | Upstream | Import status | Notes |
+|---|---|---|---|
+| Haystack | https://github.com/deepset-ai/haystack | Catalogued; not imported | RAG, pipelines and agent components; verify exact license and dependencies |
+| Agenta AI Agent Platforms index | https://github.com/Agenta-AI/awesome-ai-agent-platforms | Catalogued; not imported | Discovery index; check each listed project's own license |
+| PaddleOCR | https://github.com/PaddlePaddle/PaddleOCR | Catalogued; not imported | OCR/document parsing; repository advertises Apache-2.0; verify model-weight terms |
+| Docling | https://github.com/docling-project/docling | Catalogued; not imported | Document conversion and parsing; verify license and model assets |
+| Unstructured | https://github.com/Unstructured-IO/unstructured | Catalogued; not imported | Document ingestion and partitioning; review core and optional components separately |
+| Tesseract OCR | https://github.com/tesseract-ocr/tesseract | Catalogued; not imported | OCR engine; verify language-data provenance |
+| OCRmyPDF | https://github.com/ocrmypdf/OCRmyPDF | Catalogued; not imported | Searchable PDF pipeline; verify dependencies |
+| n8n | https://github.com/n8n-io/n8n | Catalogued; not imported | Workflow automation; Sustainable Use License, not OSI-approved open source |
+| Dify | https://github.com/langgenius/dify | Catalogued; not imported | AI workflow platform; Dify Open Source License has additional conditions |
+| Langflow | https://github.com/langflow-ai/langflow | Catalogued; not imported | Visual AI workflow builder; verify current release/license |
+| Activepieces | https://github.com/activepieces/activepieces | Catalogued; not imported | Automation platform; distinguish MIT core from commercial features |
+| Temporal | https://github.com/temporalio/temporal | Catalogued; not imported | Durable workflow orchestration |
+| Apache Airflow | https://github.com/apache/airflow | Catalogued; not imported | Data workflow orchestration |
+| Prefect | https://github.com/PrefectHQ/prefect | Catalogued; not imported | Python workflow orchestration; verify edition boundaries |
+| LiteLLM | https://github.com/BerriAI/litellm | Catalogued; not imported | LLM gateway and model routing; review enterprise components |
+| Browser Use | https://github.com/browser-use/browser-use | Catalogued; not imported | Browser agent framework; review permissions and sandboxing |
+
+The candidates above are discovery records, not imported source trees. Confirm current repository activity, exact revision, all applicable licenses, dependency licenses, model-weight terms and redistribution rights before importing.

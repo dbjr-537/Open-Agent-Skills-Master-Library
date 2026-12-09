@@ -1,0 +1,39 @@
+name: Rights-aware bulk import
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_import:
+        description: "Type IMPORT to run the license-filtered source import"
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  import:
+    if: ${{ inputs.confirm_import == 'IMPORT' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Import licensed source snapshots
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/bulk_import.py
+      - name: Commit imported sources and report
+        run: |
+          git add GitHub MASTER-CATALOG/LAST-BULK-IMPORT-REPORT.json
+          if git diff --cached --quiet; then
+            echo "No eligible new repositories were imported."
+          else
+            git commit -m "Bulk import eligible upstream AI projects"
+            git push
+          fi

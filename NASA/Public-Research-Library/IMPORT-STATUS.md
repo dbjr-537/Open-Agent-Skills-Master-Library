@@ -42,3 +42,10 @@ The initial research index is a starting batch. The NTRS service describes a muc
 - Machine-readable indexes: `catalog/robotics-expansion-batch-02.json` and `catalog/propulsion-waves-materials-batches-03-04.json`.
 
 These are catalog/index additions. No new PDF, PPTX or video binaries were copied in these batches. Records with Public Use Permitted metadata are identified as candidates for later mirroring, subject to inspecting the full document for third-party material and checking current redistribution status.
+
+
+- `05_Materials_Elements_Alloys_and_Composites/EXPANSION-BATCH-05.md`: eleven additional records on CFRP pressure vessels, cryogenic composite durability, polymer fracture toughness, aluminum-lithium alloys, niobium alloys and additive manufacturing readiness.
+- `06_Light_Lasers_Optics_Photonics_and_LiDAR/EXPANSION-BATCH-05.md`: lidar, laser modulation, fiber-optic wavefront sensing and coherent optical communications.
+- Machine-readable index: `catalog/materials-optics-expansion-batch-05.json`.
+
+These are research indexes and citations. No new binaries were downloaded in this batch. Metadata-only rights screening is conservative; full document inspection remains necessary before reuse.

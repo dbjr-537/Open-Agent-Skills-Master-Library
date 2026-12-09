@@ -51,3 +51,7 @@ See [AI Software Candidate Intake — Research Pass 2](AI-SOFTWARE-CANDIDATES-PA
 5. Record the upstream URL, source commit/tag, import date, license, and any local changes.
 6. Do not silently modify imported source content. Put local adaptations in separate files or clearly marked overlays.
 7. After the bulk intake phase, inspect for duplicates, malware/supply-chain risks, compatibility, quality, and maintenance status.
+
+## Multidisciplinary research intake — December 9, 2026
+
+See [Earth, Magnetism, Materials, Mathematics & Aerospace — Research Pass 3](EARTH-MAGNETISM-MATERIALS-MATH-AEROSPACE-PASS-3.md) for official USGS/NOAA/NIST/Materials Project sources, mathematics learning resources, NASA aerospace research portals, preliminary GitHub leads, and the next discovery queue. These are research references and unverified candidate leads; no third-party source trees or datasets were imported in this pass.

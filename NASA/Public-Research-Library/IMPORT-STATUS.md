@@ -96,3 +96,12 @@ These are research indexes and citations. No new binaries were downloaded in thi
 - Added `catalog/earth-system-geophysics-motion-batch-14.json` with ten official NASA data and source portals.
 - These additions expand the NASA Public Research Library to eighteen subject collections.
 - These are source-index/documentation additions, not bulk downloads of data archives or report binaries. Record-level rights and dataset-specific citation/usage conditions remain in force.
+
+
+## Expansion batches 15–17 — magnetic engineering, engine dynamics and Earth observation
+
+- Added `17_Magnetics_Electromagnetic_Manipulation_and_Spectrometry/EXPANSION-BATCH-15.md` with NASA records on magnetic actuator modeling, superconducting/magnetostrictive systems, magnetic suspension, magnetic gearing and high-field electromagnets.
+- Added `19_Engine_Dynamics_Frequency_Vibration_and_Resonance/README.md` as a nineteenth subject collection. It indexes NASA research on rotor dynamics, whirl, critical speeds, modal analysis, blade forced response, flutter, unsteady turbomachinery flow and vibration measurement.
+- Added `18_Earth_System_Science_Geophysics_and_Motion/EXPANSION-BATCH-17.md` with mission-level Earthdata entry points for GRACE/GRACE-FO, SWOT, ICESat-2, radar deformation and geospatial data ingestion.
+- The NASA Public Research Library now has nineteen subject collections.
+- These are research indexes/source links, not raw dataset or binary imports. No new PDFs, CAD, HDF5, netCDF, GeoTIFF or sensor files were copied. Check rights and collection metadata before mirroring or automated downloads.

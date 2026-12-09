@@ -10,6 +10,15 @@ Collect and organize reusable agent skills, agent workflows, MCP servers, prompt
 
 Upstream projects remain separated by source and repository name. The intake sequence is discovery and cataloguing, rights-aware bulk import, then quality review and deduplication.
 
+## Expanded multidisciplinary library
+
+The library now includes a cross-domain taxonomy and a research-source directory covering AI/software, Earth science, chemistry and materials, botany and herbal evidence, psychology and nonverbal communication, law, business, religion, philosophy, mathematics, engineering, and space/aerospace.
+
+- [Domain taxonomy](MASTER-CATALOG/DOMAIN-TAXONOMY.md)
+- [Multidisciplinary research source directory](MASTER-CATALOG/MULTIDISCIPLINARY-SOURCE-DIRECTORY.md)
+
+These documents establish the collection structure and discovery starting points; they do not imply that linked third-party repositories or datasets have been imported.
+
 ## Repository layout
 
 - `GitHub/`, `GitLab/`, `Bitbucket/`, `HuggingFace/`, `Other-Sources/` — source-specific repository collections; each upstream project gets its own folder.

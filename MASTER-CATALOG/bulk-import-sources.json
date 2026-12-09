@@ -515,6 +515,252 @@
       "category": "ai-data-platform",
       "platform": "GitHub",
       "import_status": "pending_license_check"
+    },
+    {
+      "repository": "block/goose",
+      "category": "coding-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "plandex-ai/plandex",
+      "category": "coding-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "langchain-ai/open-swe",
+      "category": "coding-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "VoltAgent/voltagent",
+      "category": "agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "TEN-framework/ten-framework",
+      "category": "voice-agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "bytedance/UI-TARS-desktop",
+      "category": "computer-use-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "nanobrowser/nanobrowser",
+      "category": "browser-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "danny-avila/LibreChat",
+      "category": "chat-interface",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "eosphoros-ai/DB-GPT",
+      "category": "data-agent-platform",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "botpress/botpress",
+      "category": "chatbot-platform",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "JanAI/ jan",
+      "category": "local-ai-interface",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "nomic-ai/gpt4all",
+      "category": "local-llm-runtime",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "InternLM/lmdeploy",
+      "category": "model-serving",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "NVIDIA/TensorRT-LLM",
+      "category": "model-serving",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "huggingface/text-generation-inference",
+      "category": "model-serving",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "OpenBMB/MiniCPM",
+      "category": "multimodal-models",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "OpenGVLab/InternVL",
+      "category": "vision-language-models",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "QwenLM/Qwen3",
+      "category": "open-models",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "deepseek-ai/DeepSeek-R1",
+      "category": "open-models",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "microsoft/onnxruntime",
+      "category": "model-runtime",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "NVIDIA/NeMo",
+      "category": "model-training",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "bitsandbytes-foundation/bitsandbytes",
+      "category": "quantization",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "AutoGPTQ/AutoGPTQ",
+      "category": "quantization",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "Dao-AILab/flash-attention",
+      "category": "inference-optimization",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "Lightning-AI/pytorch-lightning",
+      "category": "model-training",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "pytorch/pytorch",
+      "category": "deep-learning-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "tensorflow/tensorflow",
+      "category": "deep-learning-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "keras-team/keras",
+      "category": "deep-learning-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "scikit-learn/scikit-learn",
+      "category": "machine-learning",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "opencv/opencv",
+      "category": "computer-vision",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "ultralytics/ultralytics",
+      "category": "computer-vision",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "PaddlePaddle/PaddleOCR",
+      "category": "ocr",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "JaidedAI/EasyOCR",
+      "category": "ocr",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "SYSTRAN/faster-whisper",
+      "category": "speech-ai",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "coqui-ai/TTS",
+      "category": "text-to-speech",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "myshell-ai/OpenVoice",
+      "category": "voice-cloning-research",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "RVC-Project/Retrieval-based-Voice-Conversion-WebUI",
+      "category": "voice-conversion",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "facebookresearch/audiocraft",
+      "category": "audio-generation",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "RVC-Boss/GPT-SoVITS",
+      "category": "speech-synthesis",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "invoke-ai/InvokeAI",
+      "category": "image-generation",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "Stability-AI/stablediffusion",
+      "category": "image-generation",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
     }
   ]
 }

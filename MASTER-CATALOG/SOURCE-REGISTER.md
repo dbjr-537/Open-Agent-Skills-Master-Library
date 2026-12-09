@@ -105,3 +105,8 @@ Searches also surfaced Microsoft MarkItDown, PaddleOCR, Tesseract, Docling, Unst
 ## AI agents, electromagnetics and aerospace simulation — December 9, 2026
 
 See [AI Agent Frameworks, Electromagnetics & Aerospace Simulation — Research Pass 5](AI-AGENTS-ELECTROMAGNETICS-AEROSPACE-PASS-5.md) for agent framework candidates, Meep/openEMS/CSXCAD, OpenMagnetics discovery, RocketPy and spacecraft simulation leads. All are catalogued candidates; no third-party source trees were imported in this pass.
+
+
+## Scientific AI, chemistry, biology, robotics & engineering — December 9, 2026
+
+See [Scientific AI, Chemistry, Biology, Robotics & Engineering — Research Pass 6](SCIENTIFIC-AI-CHEMISTRY-BIOLOGY-ROBOTICS-ENGINEERING-PASS-6.md) for scientific research agents, computational chemistry, molecular simulation, bioinformatics workflows, robotics middleware/simulation, CAD/CAE, CFD, and numerical physics. License checks are mixed: some exact root licenses were fetched; others remain metadata-only pending package-level or component-level review. No third-party source trees were imported in this pass.

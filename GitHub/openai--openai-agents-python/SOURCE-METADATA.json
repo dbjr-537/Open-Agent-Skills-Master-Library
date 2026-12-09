@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/openai/openai-agents-python",
+  "repository": "openai/openai-agents-python",
+  "source_commit": "50ab945f5a32b7cb41b799415354f34798536f04",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "agent-framework",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}\n

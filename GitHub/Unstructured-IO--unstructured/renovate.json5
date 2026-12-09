@@ -1,8 +1,0 @@
-{
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-
-  // Extend shared security-only config from renovate-config repo
-  "extends": [
-    "github>unstructured-io/renovate-config"
-  ]
-}

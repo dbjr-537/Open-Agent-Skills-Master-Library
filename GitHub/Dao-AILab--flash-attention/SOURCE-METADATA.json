@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/Dao-AILab/flash-attention",
+  "repository": "Dao-AILab/flash-attention",
+  "source_commit": "c3d14b2d2a112236824c13106848dbfb73d10087",
+  "license_spdx": "BSD-3-Clause",
+  "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+  "category": "inference-optimization",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

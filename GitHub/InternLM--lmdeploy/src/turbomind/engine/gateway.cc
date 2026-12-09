@@ -1,0 +1,116 @@
+// Copyright (c) OpenMMLab. All rights reserved.
+
+#include <memory>
+
+#include "src/turbomind/core/check.h"
+#include "src/turbomind/engine/gateway.h"
+#include "src/turbomind/engine/request_queue.h"
+
+namespace turbomind {
+
+Gateway::Gateway(int size, std::function<std::shared_ptr<void>()> ctx_factory):
+    size_{size}, queues_(size_), dp_thr_{1}, ctx_factory_{ctx_factory}, next_{0}
+{
+    for (int i = 0; i < size_; ++i) {
+        queues_[i] = std::make_unique<RequestQueue>();
+    }
+
+    signal_thread_ = std::thread(&Gateway::signal_thread_entry, this);
+}
+
+void Gateway::shutdown()
+{
+    for (auto& q : queues_) {
+        q->close();
+    }
+
+    signal_buffer_.close();
+    signal_thread_.join();
+}
+
+void Gateway::push(std::shared_ptr<Request> r)
+{
+    if (TM_UNLIKELY(!size_)) {
+        TM_LOG_ERROR("No queues available for submitting the request");
+        notify({[r = std::move(r)] { UpdateState(*r, Request::kNoQueue, 0); }});
+        return;
+    }
+    const int rank = next_.fetch_add(1, std::memory_order_relaxed) % size_;
+    queues_[rank]->push({std::move(r)});
+}
+
+void Gateway::pop(std::vector<std::shared_ptr<Request>>& infer_reqs,
+                  unsigned                               max_infer,
+                  bool                                   blocking,
+                  bool&                                  abort,
+                  comm::HostComm&                        dp_group,
+                  int                                    qid)
+{
+    TM_CHECK_GE(qid, 0);
+
+    auto& q = *queues_.at(qid);
+
+    infer_reqs.clear();
+
+    if (dp_group->n_ranks() == 1) {
+        q.pop(infer_reqs, max_infer, blocking, abort);
+    }
+    else {
+        union {
+            uint16_t data[2];
+            uint32_t value;
+        };
+        while (true) {
+            q.pop(infer_reqs, max_infer, false, abort);
+            data[0] = !(blocking && infer_reqs.empty());  // ready?
+            data[1] = abort;
+            value   = comm::AllReduce(dp_group, value, comm::RedOp::kSum);
+            if (data[0] >= dp_thr_ || data[1]) {
+                break;
+            }
+        }
+        abort = data[1];
+    }
+
+    // Assign a monotonic increasing id for each infer request
+    q.assign_unique_ids(infer_reqs);
+}
+
+void Gateway::cancel(std::shared_ptr<Request> r)
+{
+    // {-1: canceled, 0: queued, 1: active}
+    if (r->cancel_flag.exchange(-1, std::memory_order_acq_rel) == 0) {
+        notify({[r = std::move(r)] {  //
+            UpdateState(*r, Request::kCancel, 0);
+        }});
+    }
+    else {
+        // request is picked up by engine
+    }
+}
+
+void Gateway::notify(std::vector<Signal> signals, bool pred)
+{
+    if (pred) {
+        signal_buffer_.push(std::move(signals));
+    }
+}
+
+void Gateway::signal_thread_entry() noexcept
+{
+    while (true) {
+        bool                abort{};
+        std::vector<Signal> signals = signal_buffer_.take_all(abort);
+        if (abort) {
+            break;
+        }
+        else {
+            auto ctx = ctx_factory_();
+            for (const auto& s : signals) {
+                s();
+            }
+        }
+    }
+}
+
+}  // namespace turbomind

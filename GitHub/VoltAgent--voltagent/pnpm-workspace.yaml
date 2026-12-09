@@ -1,0 +1,5 @@
+packages:
+  - "!packages/vercel-ai-exporter"
+  - "packages/*"
+  - "examples/*"
+  - "examples/**/*"

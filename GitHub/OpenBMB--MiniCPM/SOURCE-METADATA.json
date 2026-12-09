@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/OpenBMB/MiniCPM",
+  "repository": "OpenBMB/MiniCPM",
+  "source_commit": "8f2016e2220fd2c97ac4063d7cf5579dedd69034",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "multimodal-models",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

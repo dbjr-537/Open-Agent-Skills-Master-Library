@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/langchain-ai/open-swe",
+  "repository": "langchain-ai/open-swe",
+  "source_commit": "14ee9d107768b153d8df91ba301f42d761f419d4",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "coding-agent",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

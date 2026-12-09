@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/RVC-Boss/GPT-SoVITS",
+  "repository": "RVC-Boss/GPT-SoVITS",
+  "source_commit": "6d51ffceafbf240145619af4c92408a6e54b7924",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "speech-synthesis",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

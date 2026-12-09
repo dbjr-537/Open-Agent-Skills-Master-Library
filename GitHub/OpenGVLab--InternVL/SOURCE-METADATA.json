@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/OpenGVLab/InternVL",
+  "repository": "OpenGVLab/InternVL",
+  "source_commit": "2410d1dbf208f0e799459aff9376e5747dbf41a2",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "vision-language-models",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

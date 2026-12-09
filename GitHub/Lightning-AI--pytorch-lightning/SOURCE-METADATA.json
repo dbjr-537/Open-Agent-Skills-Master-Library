@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/Lightning-AI/pytorch-lightning",
+  "repository": "Lightning-AI/pytorch-lightning",
+  "source_commit": "7333bd6b4c22de226223b27f5ed918e7e7833f69",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "model-training",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "master"
+}

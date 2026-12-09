@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/eosphoros-ai/DB-GPT",
+  "repository": "eosphoros-ai/DB-GPT",
+  "source_commit": "6d9554e040683c7b5ad10465c7a8a356b04793b4",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "data-agent-platform",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

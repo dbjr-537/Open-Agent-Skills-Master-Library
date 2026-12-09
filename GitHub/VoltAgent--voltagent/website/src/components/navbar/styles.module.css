@@ -1,0 +1,614 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background-color: #020202;
+  width: 100%;
+  height: 64px;
+  border-bottom: none;
+  backdrop-filter: blur(12px);
+}
+
+.navbarInner {
+  max-width: 1200px;
+  margin: 0 auto;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navbarLeft {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+}
+
+.logoLink {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  gap: 7px;
+}
+
+.logoIcon {
+  width: 20px;
+  height: 20px;
+  color: #00d992;
+}
+
+.logoText {
+  font-size: 24px;
+  font-weight: 700;
+  color: #00d992;
+}
+
+.logo {
+  height: auto;
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.navLink {
+  text-decoration: none;
+  color: #bdbdbd;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.navLink:hover {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.navLink.active {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.navbarRight {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.loginButton {
+  color: #94a3b8;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid #1a2533;
+  transition: background-color 0.2s;
+  background-color: transparent;
+}
+
+.loginButton:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  text-decoration: none;
+}
+
+.signupButton {
+  background-color: #00d992;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  transition: background-color 0.2s;
+}
+
+.signupButton:hover {
+  background-color: #00c583;
+  text-decoration: none;
+}
+
+.navbarButton {
+  display: flex;
+  align-items: center;
+  transition: background-color 0.2s;
+  position: relative;
+}
+
+.navbarButton::after {
+  position: absolute;
+  background-color: #1a202c;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+  bottom: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.navbarButton:hover::after {
+  opacity: 1;
+}
+
+.navbarButton:hover {
+  animation-play-state: paused;
+}
+
+@keyframes slackPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.1);
+  }
+
+  70% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 10px rgba(0, 0, 0, 0);
+  }
+
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+.menuButton {
+  display: none;
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  color: #00d992;
+}
+
+.menuIcon {
+  display: block;
+  transition: transform 0.2s;
+}
+
+.menuButtonOpen .menuIcon {
+  transform: rotate(90deg);
+}
+
+.mobileMenu {
+  display: none;
+  position: absolute;
+  top: 64px;
+  left: 0;
+  right: 0;
+  background-color: #020202;
+  padding: 32px 24px;
+  border-bottom: none;
+  font-family: "Inter", sans-serif;
+  flex-direction: column;
+  gap: 24px;
+  align-items: flex-start;
+  width: 100%;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+
+.mobileLogo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.mobileNavLink {
+  text-decoration: none;
+  color: #bdbdbd;
+  font-size: 18px;
+  font-weight: 400;
+  transition: color 0.2s;
+  font-family: "Inter", sans-serif !important;
+  width: 100%;
+  display: block;
+  text-align: left;
+}
+
+.mobileNavLink.active {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.mobileButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+  width: 100%;
+}
+
+.mobileLoginButton {
+  color: #e2e8f0;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 10px 14px;
+  border-radius: 6px;
+  text-align: center;
+  background-color: rgba(51, 65, 85, 0.1);
+  border: 1px solid rgba(71, 85, 105, 0.3);
+  transition: all 0.2s ease;
+}
+
+.mobileLoginButton:hover {
+  border-color: #64748b;
+  color: #e2e8f0;
+}
+
+.mobileDiscordButton {
+  color: #5865f2;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 10px 14px;
+  border-radius: 6px;
+  text-align: center;
+  background-color: rgba(88, 101, 242, 0.1);
+  border: 1px solid rgba(88, 101, 242, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.mobileDiscordButton:hover {
+  border-color: #5865f2;
+}
+
+.mobileSignupButton {
+  background-color: #00d992;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 12px;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.mobileNavLink button {
+  font-family: "Inter", sans-serif !important;
+  font-weight: 400;
+  color: #bdbdbd;
+  font-size: 18px;
+}
+
+.mobileNavLink button:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 1024px) {
+  .navLinks {
+    display: none;
+  }
+
+  .menuButton {
+    display: block;
+  }
+
+  .mobileMenu {
+    display: flex;
+  }
+
+  .loginButton,
+  .signupButton {
+    display: none;
+  }
+
+  .navbarInner {
+    padding: 0 20px;
+  }
+}
+
+/* ===== Docs Navbar Styles =====
+   Drawn in the DESIGN.md system: canvas bar, hairline rules, square controls,
+   the black button for the call to action and black fill for the active tab. */
+.docsNavbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  background-color: #efeeea;
+  border-bottom: 1px solid #cbcbc8;
+  color: #0d110f;
+  font-family: "Host Grotesk", "Inter", system-ui, sans-serif;
+  font-weight: 400;
+}
+
+.docsNavbarTop {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 60px;
+  padding: 0;
+  border-bottom: 1px solid #cbcbc8;
+}
+
+.docsNavbarBottom {
+  display: flex;
+  align-items: stretch;
+  min-height: 44px;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.docsNavbarBottom::-webkit-scrollbar {
+  display: none;
+}
+
+/* Left section - Logo */
+.docsLeftSection {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  /* same inset as the site nav logo cell */
+  padding: 0 24px;
+  border-right: 1px solid #cbcbc8;
+}
+
+.docsLogoLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #0d110f;
+  text-decoration: none;
+}
+
+.docsLogoLink:hover {
+  color: #0d110f;
+  text-decoration: none;
+}
+
+.docsLogoIcon {
+  flex-shrink: 0;
+  /* the site logo mark: a 28px black circle holding a 15px bolt */
+  width: 28px;
+  height: 28px;
+  padding: 6.5px;
+  border-radius: 50%;
+  background: #000000;
+  color: #0aeb9d;
+}
+
+/* the wordmark and its "Docs" label sit on one baseline, lifted 1px so the
+   lowercase letters centre on the round mark (same lift as the site nav) */
+.docsLogoWords {
+  position: relative;
+  top: -1px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.docsLogoText {
+  color: #0d110f;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: -0.6px;
+}
+
+.docsFrameworkText,
+.docsDocsText {
+  color: #515351;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Center section - Version + Search */
+.docsCenterSection {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin-left: 0;
+  padding: 0 24px;
+}
+
+.docsSearchWrapper {
+  position: relative;
+  width: 100%;
+  min-width: 240px;
+  max-width: 320px;
+}
+
+.docsSearchHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.docsSearchButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 8px 0 12px;
+  border: 1px solid #cbcbc8;
+  border-radius: 0;
+  background: #efeeea;
+  color: #515351;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.docsSearchButton:hover {
+  background: #d7d6d3;
+}
+
+.docsSearchIcon {
+  width: 16px;
+  height: 16px;
+  color: #515351;
+}
+
+.docsSearchText {
+  flex: 1;
+  text-align: left;
+}
+
+.docsSearchShortcut {
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 0;
+  background: #d7d6d3;
+  color: #0d110f;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.docsVersionBadge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid #cbcbc8;
+  border-radius: 0;
+  background: transparent;
+  color: #515351;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Right section - Actions: square hairline cells, the call to action in black */
+.docsRightSection {
+  display: flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  gap: 0;
+}
+
+.docsSocialButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  border: 0;
+  border-left: 1px solid #cbcbc8;
+  border-radius: 0;
+  background: transparent;
+  color: #0d110f;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.docsSocialButton:hover {
+  background: #d7d6d3;
+  color: #0d110f;
+  text-decoration: none;
+}
+
+.docsCtaButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  padding: 0 32px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.docsCtaButton:hover {
+  background: #1a1a1a;
+  color: #ffffff;
+}
+
+.docsCtaIcon {
+  width: 16px;
+  height: 16px;
+  color: #0aeb9d;
+}
+
+.docsSocialIconHome,
+.docsSocialIconDiscord,
+.docsSocialIconGitHub {
+  width: 18px;
+  height: 18px;
+  color: #0d110f;
+}
+
+/* Bottom row - one cell per docs section, the current one filled black */
+.docsTabList {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.docsTab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  border-right: 1px solid #cbcbc8;
+  color: #515351;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* the first tab starts on the same 24px edge as the logo and the sidebar */
+.docsTab:first-child {
+  padding-left: 24px;
+}
+
+.docsTab:hover {
+  background: #d7d6d3;
+  color: #0d110f;
+  text-decoration: none;
+}
+
+.docsTab.docsTabActive,
+.docsTab.docsTabActive:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+@media (max-width: 1024px) {
+  .docsNavbar {
+    display: none;
+  }
+}

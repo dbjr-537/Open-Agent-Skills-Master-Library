@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/coqui-ai/TTS",
+  "repository": "coqui-ai/TTS",
+  "source_commit": "dbf1a08a0d4e47fdad6172e433eeb34bc6b13b4e",
+  "license_spdx": "MPL-2.0",
+  "license_name": "Mozilla Public License 2.0",
+  "category": "text-to-speech",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "dev"
+}

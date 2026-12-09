@@ -1,0 +1,64 @@
+"""Provider-independent identity carried by a person's thread operations."""
+
+from dataclasses import dataclass
+from typing import Self
+from uuid import UUID
+
+from openswe.input_messages import PersonIdentity
+from openswe.users import User
+
+
+@dataclass(frozen=True)
+class ThreadIdentity:
+    subject: str
+
+    @classmethod
+    def of_sender(cls, sender_id: str) -> Self | None:
+        """The person a message's recorded sender (:attr:`sender_id`) names; ``None`` for a
+        sender that is no person, such as ``system:…``."""
+        if sender_id.startswith("user:"):
+            return cls(sender_id)
+        if sender_id.startswith("github:") and (login := sender_id.removeprefix("github:")):
+            return cls(login)
+        return None
+
+    @property
+    def user_id(self) -> UUID | None:
+        if not self.subject.startswith("user:"):
+            return None
+        return UUID(self.subject.removeprefix("user:"))
+
+    @property
+    def github_login(self) -> str | None:
+        return None if self.user_id is not None else self.subject
+
+    @property
+    def sender_id(self) -> str:
+        return self.subject if self.user_id is not None else f"github:{self.subject}"
+
+    @property
+    def person(self) -> PersonIdentity:
+        person: PersonIdentity = {"id": self.sender_id}
+        if self.github_login:
+            person["github_login"] = self.github_login
+        return person
+
+    def is_admin(self, email: str | None = None) -> bool:
+        from openswe.dashboard.admin import is_admin
+
+        return self.github_login is not None and is_admin(email, login=self.subject)
+
+    async def authorize(self) -> None:
+        from fastapi import HTTPException
+
+        from openswe.dashboard.langsmith_login import LangSmithLogin
+
+        user = await self.user()
+        if user is None:
+            raise HTTPException(401, "Sign in with LangSmith to use Robin")
+        await LangSmithLogin().authorize_user(user)
+
+    async def user(self) -> User | None:
+        if self.user_id is not None:
+            return await User.get(self.user_id)
+        return await User.for_login("github", self.subject)

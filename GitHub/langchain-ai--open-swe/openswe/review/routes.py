@@ -1,0 +1,588 @@
+"""HTTP API for the PR review feature: reviews, review chat, and review styles."""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Any
+
+from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.responses import StreamingResponse
+from pydantic import AliasGenerator, BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
+
+from openswe.audit_logs.middleware import audit_endpoint
+from openswe.dashboard.deps import ADMIN_DEP, SESSION_DEP, filter_repo_models_for_user
+from openswe.dashboard.repo_access import require_repo_access_for_user
+from openswe.github.http import GitHubClient, RepoClient
+from openswe.github.pull_request_key import PullRequestKey
+from openswe.github.pull_request_status import pull_request_identity
+from openswe.github.repo_names import normalize_repo_full_name
+from openswe.github.repos import accessible_repo_full_names
+from openswe.review.approvals import ApprovalPolicy
+from openswe.review.assessment_feedback import (
+    AssessmentFeedback,
+    FeedbackSubmission,
+    PublishedAssessment,
+)
+from openswe.review.chat import (
+    ReviewChat,
+    get_review_chat,
+)
+from openswe.review.enabled_repos import list_enabled_review_repos, set_review_repo_enabled
+from openswe.review.labels import LabelChange, PullRequestLabels
+from openswe.review.reviews import (
+    PendingReview,
+    PendingReviewCommentInput,
+    PostedReviewComment,
+    PullRequestPreview,
+    PullRequestReviewEvent,
+    ReviewCheck,
+    ReviewScoutTrigger,
+    ReviewSummary,
+    SubmittedReview,
+    get_pull_request_preview,
+    get_review,
+    get_review_diff,
+    get_review_file_contents,
+    get_review_summaries,
+    list_reviews,
+    proxy_pr_media,
+    trigger_re_review,
+    trigger_review_scout,
+)
+from openswe.review.session import ReviewSession
+from openswe.review.styles import (
+    REVIEW_STYLES,
+    ReviewStyle,
+    ReviewStyleCreate,
+    ReviewStylePromptUpdate,
+)
+from openswe.review_scout.launch import RepositoryNotAllowed
+from openswe.threads.handlers import mark_review_session_viewed
+from openswe.ui_invalidations.topics import Topic
+from openswe.walkthrough.record import Walkthrough
+
+router = APIRouter(tags=["review"])
+
+REVIEWS_PAGE_SIZE = 20
+
+
+class EnabledReviewRepoUpdate(BaseModel):
+    full_name: str
+    enabled: bool
+
+
+@router.get("/enabled-review-repos")
+async def api_list_enabled_review_repos(
+    _session: dict[str, Any] = SESSION_DEP,
+) -> dict[str, list[str]]:
+    return {"repos": await list_enabled_review_repos()}
+
+
+@router.put("/enabled-review-repos")
+@audit_endpoint
+async def api_set_enabled_review_repo(
+    update: EnabledReviewRepoUpdate,
+    _admin: dict[str, Any] = ADMIN_DEP,
+) -> dict[str, list[str]]:
+    repos = await set_review_repo_enabled(update.full_name, update.enabled)
+    return {"repos": repos}
+
+
+@router.get("/review-styles")
+async def api_list_review_styles(
+    session: dict[str, Any] = SESSION_DEP,
+) -> list[ReviewStyle]:
+    return await filter_repo_models_for_user(session["sub"], await REVIEW_STYLES.list_all())
+
+
+class ReviewSummaryRef(BaseModel):
+    repo: str = Field(max_length=140)
+    number: int = Field(ge=1)
+
+
+class ReviewSummariesRequest(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=AliasGenerator(validation_alias=to_camel), populate_by_name=True
+    )
+
+    pull_requests: list[ReviewSummaryRef] = Field(max_length=100)
+
+
+@router.post("/reviews/summaries")
+async def api_get_review_summaries(
+    payload: ReviewSummariesRequest,
+    session: dict[str, Any] = SESSION_DEP,
+) -> dict[str, ReviewSummary | None]:
+    identities: list[tuple[str, str, int]] = []
+    for ref in payload.pull_requests:
+        identity = pull_request_identity({"repo_full_name": ref.repo, "number": ref.number})
+        if identity is None:
+            raise HTTPException(422, "invalid pull request reference")
+        identities.append(identity)
+    accessible = await accessible_repo_full_names(session["sub"])
+    authorized = [
+        (owner, repo, number)
+        for owner, repo, number in identities
+        if f"{owner}/{repo}".lower() in accessible
+    ]
+    return await get_review_summaries(authorized) if authorized else {}
+
+
+@router.get("/reviews")
+async def api_list_reviews(
+    page: int = 0,
+    mine: bool = True,
+    session: dict[str, Any] = SESSION_DEP,
+) -> dict[str, Any]:
+    login = session["sub"]
+    accessible = await accessible_repo_full_names(login)
+
+    async def is_accessible(summary: dict[str, Any]) -> bool:
+        return summary["full_name"].lower() in accessible
+
+    page = max(page, 0)
+    reviews, has_more = await list_reviews(
+        REVIEWS_PAGE_SIZE,
+        offset=page * REVIEWS_PAGE_SIZE,
+        author=login if mine else None,
+        is_accessible=is_accessible,
+    )
+    return {"reviews": reviews, "page": page, "has_more": has_more}
+
+
+@router.get("/reviews/{owner}/{repo}/{pr_number}")
+async def api_get_review(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    session: dict[str, Any] = SESSION_DEP,
+) -> dict[str, Any]:
+    await require_repo_access_for_user(session["sub"], f"{owner}/{repo}")
+    return await get_review(owner, repo, pr_number)
+
+
+@router.get("/reviews/{owner}/{repo}/{pr_number}/checks")
+async def api_get_review_checks(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    session: dict[str, Any] = SESSION_DEP,
+) -> list[ReviewCheck]:
+    await require_repo_access_for_user(session["sub"], f"{owner}/{repo}")
+    async with GitHubClient.as_app(owner, repo) as github:
+        return await ReviewCheck.on_head(github.repo(owner, repo).pull_request(pr_number))
+
+
+@router.get("/reviews/{owner}/{repo}/{pr_number}/feedback/{review_id}")
+async def get_assessment_feedback(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    review_id: int,
+    session: dict[str, object] = SESSION_DEP,
+) -> AssessmentFeedback | None:
+    login = str(session["sub"])
+    assessment = await PublishedAssessment.for_viewer(owner, repo, pr_number, review_id, login)
+    return await assessment.feedback_from(login)
+
+
+@router.put("/reviews/{owner}/{repo}/{pr_number}/feedback/{review_id}")
+@audit_endpoint
+async def submit_assessment_feedback(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    review_id: int,
+    submission: FeedbackSubmission,
+    session: dict[str, object] = SESSION_DEP,
+) -> AssessmentFeedback:
+    login = str(session["sub"])
+    assessment = await PublishedAssessment.for_viewer(owner, repo, pr_number, review_id, login)
+    return await assessment.record_feedback(login, submission)
+
+
+@router.get("/reviews/{owner}/{repo}/{pr_number}/preview")
+async def api_get_pull_request_preview(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    session: dict[str, Any] = SESSION_DEP,
+) -> PullRequestPreview:
+    async with _as_viewer(session, owner, repo) as repository:
+        return await get_pull_request_preview(repository.pull_request(pr_number))
+
+
+class PullRequestTitleUpdate(BaseModel):
+    title: str = Field(min_length=1, max_length=256, pattern=r"\S")
+
+
+@router.patch("/reviews/{owner}/{repo}/{pr_number}/title", status_code=204)
+@audit_endpoint
+async def api_update_pull_request_title(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    update: PullRequestTitleUpdate,
+    session: dict[str, str] = SESSION_DEP,
+) -> None:
+    async with _as_viewer(session, owner, repo) as repository:
+        await repository.pull_request(pr_number).update_title(update.title)
+    await Topic.wrote_to_github(PullRequestKey.of(owner, repo, pr_number))
+
+
+class PullRequestDescriptionUpdate(BaseModel):
+    body: str = Field(max_length=65_536)
+
+
+@router.patch("/reviews/{owner}/{repo}/{pr_number}/description", status_code=204)
+@audit_endpoint
+async def api_update_pull_request_description(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    update: PullRequestDescriptionUpdate,
+    session: dict[str, str] = SESSION_DEP,
+) -> None:
+    async with _as_viewer(session, owner, repo) as repository:
+        await repository.pull_request(pr_number).update_description(update.body)
+
+
+@router.get("/reviews/{owner}/{repo}/{pr_number}/labels")
+async def api_get_pull_request_labels(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    session: dict[str, Any] = SESSION_DEP,
+    selected_only: bool = False,
+) -> PullRequestLabels:
+    async with _as_viewer(session, owner, repo) as repository:
+        return await PullRequestLabels.read(
+            repository.pull_request(pr_number), selected_only=selected_only
+        )
+
+
+@router.patch("/reviews/{owner}/{repo}/{pr_number}/labels", status_code=204)
+@audit_endpoint
+async def api_change_pull_request_label(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    change: LabelChange,
+    session: dict[str, Any] = SESSION_DEP,
+) -> None:
+    async with _as_viewer(session, owner, repo) as repository:
+        await change.apply(repository.pull_request(pr_number))
+
+
+@router.get("/reviews/{owner}/{repo}/{pr_number}/diff")
+async def api_get_review_diff(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    session: dict[str, Any] = SESSION_DEP,
+) -> dict[str, Any]:
+    async with _as_viewer(session, owner, repo) as repository:
+        return await get_review_diff(repository.pull_request(pr_number))
+
+
+@router.get("/reviews/{owner}/{repo}/{pr_number}/file-contents")
+async def api_get_review_file_contents(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    path: str,
+    base_sha: str,
+    head_sha: str,
+    original_path: str = "",
+    session: dict[str, Any] = SESSION_DEP,
+) -> dict[str, str | None]:
+    async with _as_viewer(session, owner, repo) as repository:
+        return await get_review_file_contents(repository, path, original_path, base_sha, head_sha)
+
+
+# Serves videos too; the path keeps its name for dashboard pages already open.
+@router.get("/reviews/{owner}/{repo}/{pr_number}/image")
+async def api_get_review_image(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    url: str,
+    request: Request,
+    session: dict[str, Any] = SESSION_DEP,
+) -> StreamingResponse:
+    await require_repo_access_for_user(session["sub"], f"{owner}/{repo}")
+    return await proxy_pr_media(owner, repo, pr_number, url, request.headers.get("Range"))
+
+
+@router.post("/reviews/{owner}/{repo}/{pr_number}/re-review")
+@audit_endpoint
+async def api_re_review(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    session: dict[str, Any] = SESSION_DEP,
+) -> dict[str, Any]:
+    await require_repo_access_for_user(session["sub"], f"{owner}/{repo}")
+    return await trigger_re_review(owner, repo, pr_number, session["sub"])
+
+
+@router.post("/reviews/{owner}/{repo}/{pr_number}/scout")
+@audit_endpoint
+async def api_run_review_scout(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    session: dict[str, Any] = SESSION_DEP,
+) -> ReviewScoutTrigger:
+    await require_repo_access_for_user(session["sub"], f"{owner}/{repo}")
+    try:
+        return await trigger_review_scout(owner, repo, pr_number, session["sub"])
+    except RepositoryNotAllowed as exc:
+        raise HTTPException(403, str(exc)) from exc
+
+
+@router.post("/reviews/{owner}/{repo}/{pr_number}/viewed", status_code=204)
+async def api_mark_review_viewed(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    session: dict[str, Any] = SESSION_DEP,
+) -> Response:
+    await mark_review_session_viewed(
+        ReviewSession(owner=owner, repo=repo, pr_number=pr_number, login=session["sub"])
+    )
+    return Response(status_code=204)
+
+
+class WalkthroughDismissed(BaseModel):
+    dismissed: bool
+
+
+@router.delete("/reviews/{owner}/{repo}/{pr_number}/walkthrough")
+@audit_endpoint
+async def api_dismiss_walkthrough(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    session: dict[str, Any] = SESSION_DEP,
+) -> WalkthroughDismissed:
+    """Drop the stored walkthrough so the next scout run rebuilds it."""
+    await require_repo_access_for_user(session["sub"], f"{owner}/{repo}")
+    return WalkthroughDismissed(dismissed=await Walkthrough.dismiss(owner, repo, pr_number))
+
+
+@router.post("/reviews/{owner}/{repo}/{pr_number}/comments")
+@audit_endpoint
+async def api_post_review_comment(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    comment: PendingReviewCommentInput,
+    session: dict[str, Any] = SESSION_DEP,
+) -> PostedReviewComment:
+    async with _as_viewer(session, owner, repo) as repository:
+        posted = await PostedReviewComment.post(repository.pull_request(pr_number), comment)
+    await Topic.wrote_to_github(PullRequestKey.of(owner, repo, pr_number))
+    return posted
+
+
+class PullRequestReviewSubmit(BaseModel):
+    event: PullRequestReviewEvent
+    body: str = Field(default="", max_length=65_000)
+
+
+@router.post("/reviews/{owner}/{repo}/{pr_number}/submit-review")
+@audit_endpoint
+async def api_submit_pull_request_review(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    review: PullRequestReviewSubmit,
+    session: dict[str, Any] = SESSION_DEP,
+) -> SubmittedReview:
+    async with _as_viewer(session, owner, repo) as repository:
+        submitted = await SubmittedReview.submit(
+            repository.pull_request(pr_number),
+            login=session["sub"],
+            event=review.event,
+            body=review.body.strip(),
+        )
+    # Its reviewers and review decision changed; don't wait on GitHub's webhook.
+    await Topic.wrote_to_github(PullRequestKey.of(owner, repo, pr_number))
+    return submitted
+
+
+@asynccontextmanager
+async def _as_viewer(session: dict[str, Any], owner: str, repo: str) -> AsyncIterator[RepoClient]:
+    await require_repo_access_for_user(session["sub"], f"{owner}/{repo}")
+    async with GitHubClient.as_user(session["sub"]) as github:
+        yield github.repo(owner, repo)
+
+
+@router.get("/reviews/{owner}/{repo}/{pr_number}/pending-review")
+async def api_get_pending_review(
+    owner: str, repo: str, pr_number: int, session: dict[str, Any] = SESSION_DEP
+) -> PendingReview | None:
+    async with _as_viewer(session, owner, repo) as repository:
+        return await PendingReview.load(repository.pull_request(pr_number), login=session["sub"])
+
+
+@router.post("/reviews/{owner}/{repo}/{pr_number}/pending-review/comments")
+@audit_endpoint
+async def api_add_pending_review_comment(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    comment: PendingReviewCommentInput,
+    session: dict[str, Any] = SESSION_DEP,
+) -> PendingReview:
+    async with _as_viewer(session, owner, repo) as repository:
+        return await PendingReview.add_comment(
+            repository.pull_request(pr_number), comment, login=session["sub"]
+        )
+
+
+class PendingReviewCommentUpdate(BaseModel):
+    body: str = Field(max_length=65_000)
+
+
+@router.patch("/reviews/{owner}/{repo}/{pr_number}/pending-review/comments/{comment_id}")
+@audit_endpoint
+async def api_update_pending_review_comment(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    comment_id: int,
+    update: PendingReviewCommentUpdate,
+    session: dict[str, Any] = SESSION_DEP,
+) -> PendingReview:
+    async with _as_viewer(session, owner, repo) as repository:
+        return await PendingReview.update_comment(
+            repository.pull_request(pr_number),
+            comment_id,
+            update.body.strip(),
+            login=session["sub"],
+        )
+
+
+@router.delete("/reviews/{owner}/{repo}/{pr_number}/pending-review/comments/{comment_id}")
+@audit_endpoint
+async def api_delete_pending_review_comment(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    comment_id: int,
+    session: dict[str, Any] = SESSION_DEP,
+) -> PendingReview | None:
+    async with _as_viewer(session, owner, repo) as repository:
+        return await PendingReview.delete_comment(
+            repository, repository.pull_request(pr_number), comment_id, login=session["sub"]
+        )
+
+
+class PendingReviewDiscarded(BaseModel):
+    discarded: bool
+
+
+@router.delete("/reviews/{owner}/{repo}/{pr_number}/pending-review")
+@audit_endpoint
+async def api_discard_pending_review(
+    owner: str, repo: str, pr_number: int, session: dict[str, Any] = SESSION_DEP
+) -> PendingReviewDiscarded:
+    async with _as_viewer(session, owner, repo) as repository:
+        discarded = await PendingReview.discard(
+            repository.pull_request(pr_number), login=session["sub"]
+        )
+    return PendingReviewDiscarded(discarded=discarded)
+
+
+# --- PR chat (main agent) ---------------------------------------------------
+# The review page shows the pull request's main agent thread in the thread view.
+
+
+@router.get("/reviews/{owner}/{repo}/{pr_number}/chat")
+async def api_get_review_chat(
+    owner: str,
+    repo: str,
+    pr_number: int,
+    session: dict[str, Any] = SESSION_DEP,
+) -> ReviewChat:
+    return await get_review_chat(owner, repo, pr_number, session["sub"], session.get("email"))
+
+
+@router.post("/review-styles")
+@audit_endpoint
+async def api_create_review_style(
+    body: ReviewStyleCreate,
+    session: dict[str, Any] = SESSION_DEP,
+) -> ReviewStyle:
+    await require_repo_access_for_user(session["sub"], body.full_name)
+    return await REVIEW_STYLES.create(body.full_name, session["sub"])
+
+
+class ApprovalsFileStatus(BaseModel):
+    found: bool
+
+
+# Declared before the detail route, whose ``{full_name:path}`` would otherwise swallow the suffix.
+@router.get("/review-styles/{full_name:path}/approvals-file")
+async def api_get_review_style_approvals_file(
+    full_name: str,
+    session: dict[str, Any] = SESSION_DEP,
+) -> ApprovalsFileStatus:
+    full_name = normalize_repo_full_name(full_name)
+    token = await require_repo_access_for_user(session["sub"], full_name)
+    owner, _, name = full_name.partition("/")
+    return ApprovalsFileStatus(
+        found=(await ApprovalPolicy.load(owner, name, token=token)).configured
+    )
+
+
+@router.get("/review-styles/{full_name:path}")
+async def api_get_review_style(
+    full_name: str,
+    session: dict[str, Any] = SESSION_DEP,
+) -> ReviewStyle:
+    full_name = normalize_repo_full_name(full_name)
+    await require_repo_access_for_user(session["sub"], full_name)
+    record = await REVIEW_STYLES.get(full_name)
+    if not record:
+        raise HTTPException(404, "review style not found")
+    return record
+
+
+@router.put("/review-styles/{full_name:path}")
+@audit_endpoint
+async def api_update_review_style_prompt(
+    full_name: str,
+    body: ReviewStylePromptUpdate,
+    session: dict[str, Any] = SESSION_DEP,
+) -> ReviewStyle:
+    full_name = normalize_repo_full_name(full_name)
+    await require_repo_access_for_user(session["sub"], full_name)
+    if not await REVIEW_STYLES.get(full_name):
+        raise HTTPException(404, "review style not found")
+    if "approval_mode" in body.model_fields_set:
+        from openswe.dashboard.deps import require_admin
+
+        require_admin(session)
+    return await REVIEW_STYLES.update_prompts(full_name, body)
+
+
+@router.delete("/review-styles/{full_name:path}")
+@audit_endpoint
+async def api_delete_review_style(
+    full_name: str,
+    session: dict[str, Any] = SESSION_DEP,
+) -> Response:
+    full_name = normalize_repo_full_name(full_name)
+    await require_repo_access_for_user(session["sub"], full_name)
+    record = await REVIEW_STYLES.get(full_name)
+    if not record:
+        raise HTTPException(404, "review style not found")
+    if record.approval_mode is not None:
+        from openswe.dashboard.deps import require_admin
+
+        require_admin(session)
+    await REVIEW_STYLES.delete(full_name)
+    return Response(status_code=204)

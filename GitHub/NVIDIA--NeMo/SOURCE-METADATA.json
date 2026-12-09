@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/NVIDIA-NeMo/Speech",
+  "repository": "NVIDIA/NeMo",
+  "source_commit": "a2d7553cb2bcec5e10d48abf377beb9595b26e39",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "model-training",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

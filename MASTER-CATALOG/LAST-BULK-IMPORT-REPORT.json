@@ -1,144 +1,179 @@
 {
   "imported": [
     {
-      "repository": "agno-agi/agno",
+      "repository": "block/goose",
       "license": "Apache-2.0",
-      "commit": "cac2dc3bda6d1d887074ffc5d0a85137ddf289f2"
+      "commit": "93805ef5c4746b867010e5bf8d01a3569e21cb82"
     },
     {
-      "repository": "pydantic/pydantic-ai",
+      "repository": "plandex-ai/plandex",
       "license": "MIT",
-      "commit": "241d47d55e8b3cc58c54aaa0f729653281d833fa"
+      "commit": "e2d772072efadbe41d2946d97d79be55532dbab5"
     },
     {
-      "repository": "stanfordnlp/dspy",
+      "repository": "langchain-ai/open-swe",
       "license": "MIT",
-      "commit": "4b5fe7c313e503739e4375b325ffbf0d2d55ea67"
+      "commit": "14ee9d107768b153d8df91ba301f42d761f419d4"
     },
     {
-      "repository": "deepset-ai/haystack",
+      "repository": "VoltAgent/voltagent",
+      "license": "MIT",
+      "commit": "067b472715c863e08dd70db5f761d040b141e43b"
+    },
+    {
+      "repository": "bytedance/UI-TARS-desktop",
       "license": "Apache-2.0",
-      "commit": "3eee683bc1caa32f67672423e55111797fef3909"
+      "commit": "3ac2cb8d946d78d5ff92ad17b318eaafa18c178c"
     },
     {
-      "repository": "run-llama/llama_deploy",
-      "license": "MIT",
-      "commit": "c0ce080c10f8eff23d929b2ce95a1b9203f80a8e"
-    },
-    {
-      "repository": "microsoft/graphrag",
-      "license": "MIT",
-      "commit": "ad2c4f33cbb2c4b981bab7c0be23613c339b7d13"
-    },
-    {
-      "repository": "instructor-ai/instructor",
-      "license": "MIT",
-      "commit": "b01fff4e01ecab2bdcea6ad24e795bc3f549b89d"
-    },
-    {
-      "repository": "guidance-ai/guidance",
-      "license": "MIT",
-      "commit": "21b1d90dfbebff4b141df70c714c8af15aa5f4af"
-    },
-    {
-      "repository": "dottxt-ai/outlines",
+      "repository": "nanobrowser/nanobrowser",
       "license": "Apache-2.0",
-      "commit": "38a453c85ec108ab2e4e90c0323b94bebc386f06"
+      "commit": "09ffdf47e53b1f2b35ccc815fbc83c56f266965f"
     },
     {
-      "repository": "mlflow/mlflow",
+      "repository": "danny-avila/LibreChat",
+      "license": "MIT",
+      "commit": "5ced58ed657d322aa3809b69e16ab506de921392"
+    },
+    {
+      "repository": "eosphoros-ai/DB-GPT",
+      "license": "MIT",
+      "commit": "6d9554e040683c7b5ad10465c7a8a356b04793b4"
+    },
+    {
+      "repository": "botpress/botpress",
+      "license": "MIT",
+      "commit": "ce262ab4476f1f1f905a343bf2f7ae14335849d9"
+    },
+    {
+      "repository": "nomic-ai/gpt4all",
+      "license": "MIT",
+      "commit": "b666d16db5aeab8b91aaf7963adcee9c643734d7"
+    },
+    {
+      "repository": "InternLM/lmdeploy",
       "license": "Apache-2.0",
-      "commit": "073772880391d8bb40302655397a4b22b8c65506"
+      "commit": "dbf2a38971fb65d47fe567eb20b0c5a18e044653"
     },
     {
-      "repository": "wandb/wandb",
-      "license": "MIT",
-      "commit": "efb92bf0326ddc0b995c317f50a6b17d3b99c9da"
-    },
-    {
-      "repository": "astral-sh/uv",
+      "repository": "huggingface/text-generation-inference",
       "license": "Apache-2.0",
-      "commit": "94318d93ad5e546a36d31a48930f7531503f27f0"
+      "commit": "b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed"
     },
     {
-      "repository": "astral-sh/ruff",
+      "repository": "OpenBMB/MiniCPM",
+      "license": "Apache-2.0",
+      "commit": "8f2016e2220fd2c97ac4063d7cf5579dedd69034"
+    },
+    {
+      "repository": "OpenGVLab/InternVL",
       "license": "MIT",
-      "commit": "9cf43b8e5f04ca115bc9a60162454f2db170cc3a"
+      "commit": "2410d1dbf208f0e799459aff9376e5747dbf41a2"
     },
     {
-      "repository": "pytest-dev/pytest",
+      "repository": "deepseek-ai/DeepSeek-R1",
       "license": "MIT",
-      "commit": "29fb1dbcbb1355b15a60022a5670f3c8620789f8"
+      "commit": "0cf78561f1d51c84a21b2190626b21116d5c68bb"
     },
     {
-      "repository": "jupyter/notebook",
+      "repository": "microsoft/onnxruntime",
+      "license": "MIT",
+      "commit": "07d73dfdcb2df53715deaa59577e350c63fd080f"
+    },
+    {
+      "repository": "NVIDIA/NeMo",
+      "license": "Apache-2.0",
+      "commit": "a2d7553cb2bcec5e10d48abf377beb9595b26e39"
+    },
+    {
+      "repository": "bitsandbytes-foundation/bitsandbytes",
+      "license": "MIT",
+      "commit": "003a9ca6fd6f5b350aac40bd456f3a68d5cbd083"
+    },
+    {
+      "repository": "AutoGPTQ/AutoGPTQ",
+      "license": "MIT",
+      "commit": "9f7d37072917ab3a7545835f23e808294a542153"
+    },
+    {
+      "repository": "Dao-AILab/flash-attention",
       "license": "BSD-3-Clause",
-      "commit": "36ba494220be97415778c0c5dc4b2a45c543aed8"
+      "commit": "c3d14b2d2a112236824c13106848dbfb73d10087"
     },
     {
-      "repository": "ipython/ipython",
+      "repository": "Lightning-AI/pytorch-lightning",
+      "license": "Apache-2.0",
+      "commit": "7333bd6b4c22de226223b27f5ed918e7e7833f69"
+    },
+    {
+      "repository": "tensorflow/tensorflow",
+      "license": "Apache-2.0",
+      "commit": "f9351e4862059b1fa572278b44dfd4d46d5f3a2a"
+    },
+    {
+      "repository": "keras-team/keras",
+      "license": "Apache-2.0",
+      "commit": "53ee1bbfff6cf9c8afb9f6501e119296d650263f"
+    },
+    {
+      "repository": "scikit-learn/scikit-learn",
       "license": "BSD-3-Clause",
-      "commit": "65fa4887fa7ae76f87c958202f57b01d635aed61"
+      "commit": "af191ca5432184fcb863edc65582079fd87726a4"
     },
     {
-      "repository": "pallets/flask",
-      "license": "BSD-3-Clause",
-      "commit": "49943b5a94413a530761350f04e896f76e8d620e"
-    },
-    {
-      "repository": "encode/httpx",
-      "license": "BSD-3-Clause",
-      "commit": "e347fb5e93b91f7cf63a575f595f33db8d90fe20"
-    },
-    {
-      "repository": "psf/requests",
+      "repository": "opencv/opencv",
       "license": "Apache-2.0",
-      "commit": "76dfda3dbbe33933fa68700320ad889a3b97aa6a"
+      "commit": "6b7541b6a3ad48bdb0620fe25978ba0ef3b4e565"
     },
     {
-      "repository": "huggingface/datasets",
+      "repository": "ultralytics/ultralytics",
+      "license": "AGPL-3.0",
+      "commit": "7124f21d1f44b028f60b1eb970d566537d9653e0"
+    },
+    {
+      "repository": "PaddlePaddle/PaddleOCR",
       "license": "Apache-2.0",
-      "commit": "4d18714123d95dae1b3b7374428d5e0b23fa6857"
+      "commit": "5cf92330404ea5860077b488557bdce2268e980e"
     },
     {
-      "repository": "huggingface/tokenizers",
+      "repository": "JaidedAI/EasyOCR",
       "license": "Apache-2.0",
-      "commit": "6586a83923678810c5a2dbbbadac1d3ce285eaae"
+      "commit": "2f77e2e8125d666af859a57d49014731ecbf40c6"
     },
     {
-      "repository": "huggingface/accelerate",
-      "license": "Apache-2.0",
-      "commit": "bcc1fe6c8a53945effd3987caf6ee2069148ae84"
-    },
-    {
-      "repository": "huggingface/evaluate",
-      "license": "Apache-2.0",
-      "commit": "a5db2ad54aaeadf15c7aa1f056bc6f7bbeeb7e5f"
-    },
-    {
-      "repository": "google/adk-python",
-      "license": "Apache-2.0",
-      "commit": "2b46f6625aefdc51e57531f1770572ea1f8e9c5b"
-    },
-    {
-      "repository": "microsoft/markitdown",
+      "repository": "SYSTRAN/faster-whisper",
       "license": "MIT",
-      "commit": "06dd724d5ea980f03a25de87a02f5d25c68addd3"
+      "commit": "6cb639e70786aea42b9233006ae60eaf07190bdb"
     },
     {
-      "repository": "microsoft/TypeChat",
-      "license": "MIT",
-      "commit": "6aec049df51840233943a48848a35ddff51f638e"
+      "repository": "coqui-ai/TTS",
+      "license": "MPL-2.0",
+      "commit": "dbf1a08a0d4e47fdad6172e433eeb34bc6b13b4e"
     },
     {
-      "repository": "geekan/MetaGPT",
+      "repository": "myshell-ai/OpenVoice",
       "license": "MIT",
-      "commit": "11cdf466d042aece04fc6cfd13b28e1a70341b1f"
+      "commit": "74a1d147b17a8c3092dd5430504bd83ef6c7eb23"
     },
     {
-      "repository": "mindsdb/mindsdb",
+      "repository": "RVC-Project/Retrieval-based-Voice-Conversion-WebUI",
       "license": "MIT",
-      "commit": "3f7d3c690295c52b64f512333c59465d20bce0b9"
+      "commit": "81eed5e8f68b6bed1789f682fe78cdd324495afc"
+    },
+    {
+      "repository": "facebookresearch/audiocraft",
+      "license": "MIT",
+      "commit": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d"
+    },
+    {
+      "repository": "RVC-Boss/GPT-SoVITS",
+      "license": "MIT",
+      "commit": "6d51ffceafbf240145619af4c92408a6e54b7924"
+    },
+    {
+      "repository": "invoke-ai/InvokeAI",
+      "license": "Apache-2.0",
+      "commit": "c9fad55d0ba93421b0c791ea116327d73324ac18"
     }
   ],
   "skipped": [
@@ -355,6 +390,42 @@
       "reason": "destination already exists"
     },
     {
+      "repository": "agno-agi/agno",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "pydantic/pydantic-ai",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "stanfordnlp/dspy",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "deepset-ai/haystack",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "run-llama/llama_deploy",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "microsoft/graphrag",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "instructor-ai/instructor",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "guidance-ai/guidance",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "dottxt-ai/outlines",
+      "reason": "destination already exists"
+    },
+    {
       "repository": "vercel/ai",
       "reason": "license not on allowlist: NOASSERTION"
     },
@@ -363,17 +434,113 @@
       "reason": "license not on allowlist: NOASSERTION"
     },
     {
+      "repository": "mlflow/mlflow",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "wandb/wandb",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "ray-project/ray",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "astral-sh/uv",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "astral-sh/ruff",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "pytest-dev/pytest",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "jupyter/notebook",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "ipython/ipython",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "pallets/flask",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "encode/httpx",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "psf/requests",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "huggingface/datasets",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "huggingface/tokenizers",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "huggingface/accelerate",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "huggingface/evaluate",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "google/adk-python",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "microsoft/markitdown",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "microsoft/TypeChat",
+      "reason": "destination already exists"
+    },
+    {
       "repository": "Significant-Gravitas/AutoGPT",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "geekan/MetaGPT",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "mindsdb/mindsdb",
+      "reason": "destination already exists"
+    },
+    {
+      "repository": "TEN-framework/ten-framework",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "NVIDIA/TensorRT-LLM",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "QwenLM/Qwen3",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "pytorch/pytorch",
       "reason": "license not on allowlist: NOASSERTION"
     }
   ],
   "failed": [
     {
-      "repository": "ray-project/ray",
-      "error": "[('/tmp/tmp2mlyztgn/src/release/workspace_templates', '/home/runner/work/Open-Agent-Skills-Master-Library/Open-Agent-Skills-Master-Library/GitHub/ray-project--ray/release/workspace_templates', \"[Errno 2] No such file or directory: '/tmp/tmp2mlyztgn/src/release/workspace_templates'\")]"
+      "repository": "openai/agents-python",
+      "error": "HTTP Error 404: Not Found"
     },
     {
-      "repository": "openai/agents-python",
+      "repository": "Stability-AI/stablediffusion",
       "error": "HTTP Error 404: Not Found"
     }
   ]

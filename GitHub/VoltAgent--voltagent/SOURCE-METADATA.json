@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/VoltAgent/voltagent",
+  "repository": "VoltAgent/voltagent",
+  "source_commit": "067b472715c863e08dd70db5f761d040b141e43b",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "agent-framework",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

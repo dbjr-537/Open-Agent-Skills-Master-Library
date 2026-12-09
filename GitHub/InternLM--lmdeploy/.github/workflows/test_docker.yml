@@ -1,0 +1,156 @@
+name: test-docker
+
+on:
+  push:
+    paths:
+      - 'docker/**'
+      - '.github/workflows/*docker.yml'
+  pull_request:
+    paths:
+      - 'docker/**'
+      - '.github/workflows/*docker.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test_docker_image:
+    permissions:
+      pull-requests: write
+    runs-on: ubuntu-latest
+    strategy:
+      # Complete every configuration even if another build loses its runner.
+      fail-fast: false
+      matrix:
+        cuda_build_target: [cu130, cu128]
+        python_version: ['3.10', '3.11', '3.12', '3.13']
+    env:
+      CUDA_BUILD_TARGET: ${{ matrix.cuda_build_target }}
+      PYTHON_VERSION: ${{ matrix.python_version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+        with:
+          ref: ${{github.event.inputs.repo_ref}}
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # main
+        with:
+          # This might remove tools that are actually needed, if set to "true" but frees about 6 GB
+          tool-cache: false
+          docker-images: false
+          # All of these default to true, but feel free to set to "false" if necessary for your workflow
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: false
+      - name: Add swap for CUDA compilation
+        run: |
+          sudo fallocate -l 32G /swapfile-lmdeploy-build
+          sudo chmod 600 /swapfile-lmdeploy-build
+          sudo mkswap /swapfile-lmdeploy-build
+          sudo swapon /swapfile-lmdeploy-build
+      - name: Get docker info
+        run: |
+          docker info
+          # remove http extraheader
+          git config --local --unset "http.https://github.com/.extraheader"
+      - name: Build Docker image
+        run: |
+          # All CUDA/Python combinations build native wheels on the same size hosted runner.
+          docker build . -t lmdeploy:latest -f docker/Dockerfile \
+            --build-arg "CUDA_VERSION=$CUDA_BUILD_TARGET" --build-arg "PYTHON_VERSION=$PYTHON_VERSION" \
+            --build-arg MAX_JOBS=1 --build-arg CMAKE_BUILD_PARALLEL_LEVEL=1
+      - name: Test image with lmdeploy check_env
+        run: |
+          docker images
+          docker run --rm lmdeploy:latest lmdeploy check_env
+      - name: Dive
+        if: ${{ matrix.cuda_build_target == 'cu128' }}
+        uses: MaxymVlasov/dive-action@v1.5.0
+        with:
+          image: lmdeploy:latest
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  test_ascend_docker_image:
+    permissions:
+      pull-requests: write
+    runs-on: ubuntu-22.04-arm
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+        with:
+          ref: ${{github.event.inputs.repo_ref}}
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # main
+        with:
+          # This might remove tools that are actually needed, if set to "true" but frees about 6 GB
+          tool-cache: false
+          docker-images: false
+          # All of these default to true, but feel free to set to "false" if necessary for your workflow
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: false
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Get docker info
+        run: |
+          docker info
+          # remove http extraheader
+          git config --local --unset "http.https://github.com/.extraheader"
+      - name: Build Docker image
+        run: |
+          docker build . -t lmdeploy:ascend -f docker/Dockerfile_ascend_a3
+#      - name: Test image with lmdeploy check_env
+#        run: |
+#          docker images
+#          docker run --rm lmdeploy:ascend lmdeploy check_env
+      - name: Dive
+        uses: MaxymVlasov/dive-action@v1.5.0
+        with:
+          image: lmdeploy:ascend
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  test_jetson_docker_image:
+    permissions:
+      pull-requests: write
+    runs-on: ubuntu-22.04-arm
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+        with:
+          ref: ${{github.event.inputs.repo_ref}}
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # main
+        with:
+          # This might remove tools that are actually needed, if set to "true" but frees about 6 GB
+          tool-cache: false
+          docker-images: false
+          # All of these default to true, but feel free to set to "false" if necessary for your workflow
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: false
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Get docker info
+        run: |
+          docker info
+          # remove http extraheader
+          git config --local --unset "http.https://github.com/.extraheader"
+      - name: Build Docker image
+        run: |
+          docker build . -t lmdeploy:jetson -f docker/Dockerfile.jetson
+      - name: Test image with lmdeploy check_env
+        run: |
+          docker images
+          docker run --rm lmdeploy:jetson lmdeploy check_env
+      - name: Dive
+        uses: MaxymVlasov/dive-action@v1.5.0
+        with:
+          image: lmdeploy:jetson
+          github-token: ${{ secrets.GITHUB_TOKEN }}

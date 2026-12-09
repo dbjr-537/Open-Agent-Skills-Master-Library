@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/ultralytics/ultralytics",
+  "repository": "ultralytics/ultralytics",
+  "source_commit": "7124f21d1f44b028f60b1eb970d566537d9653e0",
+  "license_spdx": "AGPL-3.0",
+  "license_name": "GNU Affero General Public License v3.0",
+  "category": "computer-vision",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

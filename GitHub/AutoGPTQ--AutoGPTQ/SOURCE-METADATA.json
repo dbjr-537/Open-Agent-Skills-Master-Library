@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/AutoGPTQ/AutoGPTQ",
+  "repository": "AutoGPTQ/AutoGPTQ",
+  "source_commit": "9f7d37072917ab3a7545835f23e808294a542153",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "quantization",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

@@ -1,0 +1,52 @@
+# Base images
+FROM nvcr.io/nvidia/l4t-base:r36.2.0
+# The Jetson Torch wheel links cuDSS SONAME 0. The unversioned cudss
+# metapackage now selects SONAME 1, so keep the compatible runtime explicit.
+ARG CUDSS_VERSION=0.8.0.10-1
+ENV CUDA_VER=12.6 \
+    PYTHON_VERSION=3.10 \
+    PATH=/opt/py3/bin:/root/.local/bin:/usr/local/cuda/bin:${PATH}
+
+# The cuDSS runtime package does not register its versioned library directory.
+RUN --mount=type=cache,target=/root/.cache \
+    --mount=type=cache,target=/tmp/download \
+    export CUDA_SUFFIX=$(echo $CUDA_VER | sed 's/\./-/g') && \
+    cd /tmp/download && \
+    mkdir -p /opt/nvidia/l4t-packages/ && \
+    touch /opt/nvidia/l4t-packages/.nv-l4t-disable-boot-fw-update-in-preinstall && \
+    wget -q "https://repo.download.nvidia.com/jetson/t234/pool/main/n/nvidia-l4t-core/nvidia-l4t-core_36.2.0-20231218214829_arm64.deb" && \
+    wget -q "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/arm64/cuda-keyring_1.1-1_all.deb" && \
+    yes | dpkg -i nvidia-l4t-core_*.deb cuda-keyring_*.deb && \
+    rm -rf *.deb *.deb.* && \
+    apt update -y && \
+    apt-get install -y --no-install-recommends \
+        cuda-toolkit-${CUDA_SUFFIX} cuda-compat-${CUDA_SUFFIX} libcudnn9-cuda-12 libcusparselt0 \
+        libcudss0-cuda-12=${CUDSS_VERSION} \
+        git libopenblas-dev python${PYTHON_VERSION}-dev python${PYTHON_VERSION}-venv && \
+    echo "/usr/lib/aarch64-linux-gnu/libcudss/${CUDA_VER%%.*}" > /etc/ld.so.conf.d/cudss.conf && \
+    ldconfig && \
+    apt-get clean -y && \
+    rm -rf /var/lib/apt/lists/* && \
+    python${PYTHON_VERSION} -m venv /opt/py3 && \
+    mkdir -p /wheels
+
+# Should be in the lmdeploy root directory when building docker image
+COPY . /opt/lmdeploy
+WORKDIR /opt/lmdeploy
+
+# Install the Jetson-specific Torch stack from the Jetson AI Lab index first.
+# Resolve generic LMDeploy dependencies from PyPI so packages missing from the
+# Jetson index, such as pydantic, do not fail dependency resolution.
+RUN --mount=type=cache,target=/root/.cache \
+    pip install --upgrade pip && \
+    pip install build change-wheel-version && \
+    python -m build -w -o /wheels -v . && \
+    change_wheel_version --local-version cu126 --delete-old-wheel /wheels/lmdeploy*.whl && \
+    grep -E '^torch(vision)?([<>=]|$)' requirements/runtime_cuda.txt > /tmp/requirements_torch.txt && \
+    mkdir -p /tmp/pytorch-wheels && \
+    pip download --no-deps --only-binary=:all: -r /tmp/requirements_torch.txt -d /tmp/pytorch-wheels \
+        --index-url https://pypi.jetson-ai-lab.io/jp6/cu126/+simple/ && \
+    pip install -v /tmp/pytorch-wheels/*.whl --index-url https://pypi.org/simple/ && \
+    pip install -v --no-deps --only-binary=:all: xgrammar==0.1.33 \
+        --index-url https://pypi.org/simple/ && \
+    pip install -v /wheels/lmdeploy*.whl --index-url https://pypi.org/simple/

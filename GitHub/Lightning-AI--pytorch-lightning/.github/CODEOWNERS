@@ -1,0 +1,20 @@
+# This is a comment.
+# Each line is a file pattern followed by one or more owners.
+
+# These owners will be the default owners for everything in
+# the repo. Unless a later match takes precedence,
+# @global-owner1 and @global-owner2 will be requested for
+# review when someone opens a pull request.
+* @ethanwharris @justusperillieux @rusenask @tchaton
+
+# Docs
+/.github/*.md                               @ethanwharris @justusperillieux
+/docs/source-fabric/index.rst               @ethanwharris @justusperillieux
+/docs/source-pytorch/index.rst              @ethanwharris @justusperillieux
+/docs/source-pytorch/levels                 @ethanwharris @justusperillieux
+
+/.github/CODEOWNERS                  @ethanwharris
+/SECURITY.md                         @ethanwharris
+/README.md                           @ethanwharris
+/src/pytorch_lightning/__about__.py  @ethanwharris
+/src/lightning_fabric/__about__.py   @ethanwharris

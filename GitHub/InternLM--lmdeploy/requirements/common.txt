@@ -1,0 +1,23 @@
+cloudpickle
+einops
+fastapi
+fire
+mmengine-lite
+numpy
+openai >= 2.45.0
+openai_harmony
+partial_json_parser
+pillow
+protobuf
+pybase64
+pydantic>2.0.0
+pyzmq
+ray
+rdkit
+safetensors
+sentencepiece
+shortuuid
+tiktoken
+transformers >= 5.17.0
+uvicorn
+xgrammar >= 0.2.8

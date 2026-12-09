@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/deepseek-ai/DeepSeek-R1",
+  "repository": "deepseek-ai/DeepSeek-R1",
+  "source_commit": "0cf78561f1d51c84a21b2190626b21116d5c68bb",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "open-models",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

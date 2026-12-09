@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/nomic-ai/gpt4all",
+  "repository": "nomic-ai/gpt4all",
+  "source_commit": "b666d16db5aeab8b91aaf7963adcee9c643734d7",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "local-llm-runtime",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

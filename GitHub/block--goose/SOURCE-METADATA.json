@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/aaif-goose/goose",
+  "repository": "block/goose",
+  "source_commit": "93805ef5c4746b867010e5bf8d01a3569e21cb82",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "coding-agent",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

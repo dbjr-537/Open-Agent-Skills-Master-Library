@@ -1,0 +1,259 @@
+import asyncio
+from contextlib import suppress
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+import ray
+
+from lmdeploy.messages import EngineOutput, ResponseType
+from lmdeploy.pytorch.engine.engine_instance import SharedStore
+from lmdeploy.pytorch.engine.mp_engine.base_worker import (
+    EngineOutputGather,
+    StreamMailbox,
+    StreamPollResult,
+)
+from lmdeploy.pytorch.engine.mp_engine.ray_engine import RayEngineWorker, RayMPEngine
+
+
+@pytest.mark.parametrize('settings,expected', [
+    ({}, 1),
+    (dict(tp=4), 4),
+    (dict(tp=8, dp=2), 4),
+    (dict(tp=8, dp=2, mlp_tp_size=4), 2),
+    (dict(tp=4, dp=4, ep=8), 2),
+    (dict(tp=1, dp=2, ep=8), 4),
+])
+@pytest.mark.parametrize('external', [False, True])
+def test_ray_mp_allocates_attention_workers(monkeypatch, settings, expected, external):
+    from lmdeploy.messages import PytorchEngineConfig
+    from lmdeploy.pytorch import ray as ray_utils
+
+    external_pg = SimpleNamespace(bundle_specs=[{'GPU': 1.0}] * 8) if external else None
+    monkeypatch.setattr(ray, 'is_initialized', lambda: True)
+    monkeypatch.setattr(ray, 'cluster_resources', lambda: {'GPU': 8})
+    monkeypatch.setattr(ray.util, 'get_current_placement_group', lambda: external_pg)
+    monkeypatch.setattr(ray.util, 'get_node_ip_address', lambda: '127.0.0.1')
+    placement_group = Mock(side_effect=lambda specs, **kwargs: SimpleNamespace(bundle_specs=specs))
+    monkeypatch.setattr(ray.util, 'placement_group', placement_group)
+    monkeypatch.setattr(ray_utils, '_wait_until_pg_ready', Mock())
+    config = PytorchEngineConfig(**settings) if settings else None
+    ctx = RayMPEngine._init_ray(None, config)
+    if external:
+        assert ctx.get_placement_group() is external_pg
+        placement_group.assert_not_called()
+    else:
+        assert len(ctx.get_placement_group().bundle_specs) == expected
+
+
+def test_shared_store_returns_a_consumable_ref_for_the_accepted_prefix(monkeypatch):
+    objects = {}
+
+    def put(data):
+        ref = ray.ObjectRef.from_random()
+        objects[ref] = data
+        return ref
+
+    monkeypatch.setattr(ray, 'put', put)
+    monkeypatch.setattr(ray, 'get', objects.__getitem__)
+    store = SharedStore()
+    key = store.put([10, 20, 30])
+    assert store.truncate(key, 3) == key
+    prefix = store.truncate(key, 2)
+    assert objects[ray.ObjectRef(bytes.fromhex(prefix))] == [10, 20]
+    assert store.get(prefix) == [10, 20]
+    with pytest.raises(KeyError):
+        store.get(key)
+
+
+def test_trimming_a_legacy_store_does_not_lease_an_engine_instance(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from lmdeploy.pytorch.engine import engine_instance
+    from lmdeploy.pytorch.engine.mp_engine.base_worker import EngineWorkerBase
+
+    get = AsyncMock(return_value=[10, 20, 30])
+    put = AsyncMock(return_value='prefix')
+    store = SimpleNamespace(get=SimpleNamespace(remote=get), put=SimpleNamespace(remote=put))
+    monkeypatch.setattr(engine_instance, '_SHARED_STORE', store)
+    worker = EngineWorkerBase.__new__(EngineWorkerBase)
+    assert asyncio.run(worker.trim_routed_experts('full', 2)) == 'prefix'
+    get.assert_awaited_once_with('full')
+    put.assert_awaited_once_with([10, 20])
+
+
+def _make_worker(stream=None):
+    worker = RayEngineWorker.__new__(RayEngineWorker)
+    worker._stream_id = 0
+    worker._stream_aiter = {}
+    worker._stream_task = {}
+    worker._engine_output_gather = EngineOutputGather()
+    if stream is not None:
+        worker.instance_async_stream_infer = stream
+    return worker
+
+
+class _FakeRayMPEngine(RayMPEngine):
+
+    def __init__(self):
+        self.create_started = asyncio.Event()
+        self.allow_create = asyncio.Event()
+        self.get_started = asyncio.Event()
+        self.allow_get = asyncio.Event()
+        self.drop_called = asyncio.Event()
+        self.drop_stream_ids = []
+        self.stream_id = 260606
+        self.wait_for_create = True
+        self.poll_result = StreamPollResult(
+            output=EngineOutput(ResponseType.FINISH, [1]),
+            has_output=True,
+            done=True,
+        )
+
+    async def _collective_rpc_async(self, func, *args, **kwargs):
+        if func == 'create_stream_task':
+            self.create_started.set()
+            if self.wait_for_create:
+                await self.allow_create.wait()
+            return self.stream_id
+        if func == 'get_stream_task_result':
+            self.get_started.set()
+            await self.allow_get.wait()
+            return self.poll_result
+        if func == 'drop_stream_task':
+            self.drop_stream_ids.append(args[0])
+            self.drop_called.set()
+            return None
+        raise AssertionError(f'Unexpected fake Ray RPC: {func}')
+
+
+class _LocalRayMPEngine(RayMPEngine):
+
+    def __init__(self, worker):
+        self.worker = worker
+
+    async def _collective_rpc_async(self, func, *args, **kwargs):
+        return await getattr(self.worker, func)(*args, **kwargs)
+
+
+async def _async_test_ray_stream_startup_cancel_drops_remote_stream():
+    engine = _FakeRayMPEngine()
+    init_done = asyncio.Event()
+    stream = engine._collective_rpc_streaming_async('instance_async_stream_infer', init_done)
+    stream_task = asyncio.create_task(stream.__anext__())
+
+    await asyncio.wait_for(engine.create_started.wait(), timeout=1)
+    stream_task.cancel()
+    with suppress(asyncio.CancelledError):
+        await stream_task
+
+    assert not init_done.is_set()
+    engine.allow_create.set()
+    await asyncio.wait_for(init_done.wait(), timeout=1)
+    await asyncio.wait_for(engine.drop_called.wait(), timeout=1)
+    assert engine.drop_stream_ids == [engine.stream_id]
+
+
+def test_ray_stream_startup_cancel_drops_remote_stream():
+    asyncio.run(_async_test_ray_stream_startup_cancel_drops_remote_stream())
+
+
+async def _async_test_ray_stream_cancel_after_start_drops_remote_stream():
+    engine = _FakeRayMPEngine()
+    engine.wait_for_create = False
+    init_done = asyncio.Event()
+    stream = engine._collective_rpc_streaming_async('instance_async_stream_infer', init_done)
+    stream_task = asyncio.create_task(stream.__anext__())
+
+    await asyncio.wait_for(init_done.wait(), timeout=1)
+    await asyncio.wait_for(engine.get_started.wait(), timeout=1)
+    stream_task.cancel()
+    with suppress(asyncio.CancelledError):
+        await stream_task
+
+    await asyncio.wait_for(engine.drop_called.wait(), timeout=1)
+    assert engine.drop_stream_ids == [engine.stream_id]
+
+
+def test_ray_stream_cancel_after_start_drops_remote_stream():
+    asyncio.run(_async_test_ray_stream_cancel_after_start_drops_remote_stream())
+
+
+async def _async_test_ray_get_stream_task_result_after_drop_is_idempotent():
+    worker = _make_worker()
+
+    poll_result = await worker.get_stream_task_result(404)
+    assert poll_result == StreamPollResult(done=True)
+
+    stream_id = 123
+    stream_out = StreamMailbox()
+    worker._stream_aiter[stream_id] = stream_out
+
+    get_task = asyncio.create_task(worker.get_stream_task_result(stream_id))
+    await asyncio.sleep(0)
+    worker._stream_aiter.pop(stream_id)
+
+    stream_out.publish(None)
+    stream_out.finish()
+    poll_result = await asyncio.wait_for(get_task, timeout=1)
+
+    assert poll_result == StreamPollResult(output=None, has_output=True, done=True)
+
+
+def test_ray_get_stream_task_result_after_drop_is_idempotent():
+    asyncio.run(_async_test_ray_get_stream_task_result_after_drop_is_idempotent())
+
+
+async def _async_test_ray_stream_does_not_repeat_final_output():
+    allow_close = asyncio.Event()
+
+    async def fake_stream(notify_add_msg_func=None):
+        notify_add_msg_func()
+        yield EngineOutput(ResponseType.FINISH, [3, 4, 5])
+        # Keep the generator alive after its final yield, matching async
+        # session cleanup in EngineInstance.async_stream_infer.
+        await allow_close.wait()
+
+    engine = _LocalRayMPEngine(_make_worker(fake_stream))
+    stream = engine._collective_rpc_streaming_async('instance_async_stream_infer', asyncio.Event())
+    outputs_task = asyncio.create_task(anext(stream))
+    output = await asyncio.wait_for(outputs_task, timeout=1)
+    assert output.token_ids == [3, 4, 5]
+
+    allow_close.set()
+    with suppress(StopAsyncIteration):
+        await asyncio.wait_for(anext(stream), timeout=1)
+        raise AssertionError('final output was repeated')
+
+
+def test_ray_stream_does_not_repeat_final_output():
+    asyncio.run(_async_test_ray_stream_does_not_repeat_final_output())
+
+
+async def _async_test_ray_stream_error_before_first_output():
+
+    async def failing_stream(notify_add_msg_func=None):
+        notify_add_msg_func()
+        raise RuntimeError('injected stream failure')
+        yield
+
+    engine = _LocalRayMPEngine(_make_worker(failing_stream))
+    outputs = [
+        output async for output in engine._collective_rpc_streaming_async(
+            'instance_async_stream_infer', asyncio.Event())
+    ]
+    assert [output.status for output in outputs] == [ResponseType.INTERNAL_ENGINE_ERROR]
+
+
+def test_ray_stream_error_before_first_output():
+    asyncio.run(_async_test_ray_stream_error_before_first_output())
+
+
+def test_engine_output_gather_preserves_logprob_carrier_states():
+    for carrier in [None, [], [{2: -0.5}]]:
+        gather = EngineOutputGather()
+        final = EngineOutput(ResponseType.FINISH, [], logprobs=carrier)
+        gather.add(1, final)
+        assert gather.pop(1, final).logprobs == carrier
+        assert 1 not in gather._output

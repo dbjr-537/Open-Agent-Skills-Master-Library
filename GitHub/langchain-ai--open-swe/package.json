@@ -1,0 +1,25 @@
+{
+  "name": "open-swe",
+  "private": true,
+  "packageManager": "pnpm@11.22.0",
+  "scripts": {
+    "dev": "turbo run dev --filter=open-swe-dashboard",
+    "dev:desktop": "pnpm --dir ../smith-frontend run build:robin-desktop && OPEN_SWE_DESKTOP_UI_ARCHIVE=\"$PWD/../smith-frontend/build/robin-desktop-ui/ui.json.gz\" pnpm --dir desktop run dev",
+    "dev:mock": "bash tests/e2e/dev-mock.sh",
+    "dev:prod": "node scripts/dev-prod.mjs",
+    "build": "turbo run build",
+    "check": "turbo run check",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "format": "oxfmt"
+  },
+  "devDependencies": {
+    "@tanstack/eslint-plugin-query": "^5.102.8",
+    "@tanstack/eslint-plugin-router": "^1.162.0",
+    "oxfmt": "^0.65.0",
+    "oxlint": "^1.80.0",
+    "turbo": "^2.10.11"
+  }
+}

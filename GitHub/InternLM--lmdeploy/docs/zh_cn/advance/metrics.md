@@ -1,0 +1,255 @@
+# 生产环境指标监控
+
+LMDeploy 通过 Prometheus 暴露监控指标，并通过 Grafana 提供可视化界面。
+
+对于 PyTorch 后端，`lmdeploy:gpu_cache_usage_perc` 默认仅统计仍被活跃请求引用的 GPU 逻辑块。
+同一逻辑块被多个请求共享时只计算一次，仅由前缀缓存或已停止会话持有的逻辑块不会被计算，适合跨副本路由时比较请求负载。
+启动服务前设置 `LMDEPLOY_ENABLE_REQUEST_CACHE_USAGE_METRIC=0` 后，同一指标将改为 GPU 逻辑块总占用率，
+其中包括为前缀复用保留的逻辑块。
+
+PyTorch 后端分别统计本地前缀缓存和 Mooncake Store，均沿用当前引擎的累计统计方式：
+
+- `Prefix cache hit rate` / `lmdeploy:prefix_cache_hit_rate` 统计本地命中 token 数与本地查询 token 数之比。
+- 开启 Mooncake Store 后，日志额外打印 `External prefix cache hit rate`，包括命中率为 `0.0%` 的情况。
+  外部查询 token 数为扣除本地已采用前缀后的剩余 token 数，外部命中 token 数为 connector 新增的命中 token 数。
+  例如输入 21 个 token，本地采用 4 个，远端前缀到第 16 个，则本地命中率为 `4/21 = 19.0%`，
+  外部命中率为 `(16-4)/(21-4) = 70.6%`。远端加载覆盖的本地不完整块归入外部命中。
+
+外部查询在请求获准调度时计数，包括命中和未命中；等待异步查询或资源分配被拒绝时不计数，
+重计算驱逐也不重复计数。它衡量查询命中率：后续加载失败或取消不会撤销已计入的查询和命中。
+关闭本地前缀缓存时仍统计外部缓存。日志中的两项命中率不能直接相加。
+
+新增 Prometheus 指标均带有 `model_name` 和 `engine` 标签：
+
+| 指标                                                 | 类型    | 含义                                          |
+| ---------------------------------------------------- | ------- | --------------------------------------------- |
+| `lmdeploy:external_prefix_cache_hit_rate`            | Gauge   | 当前引擎累计外部命中率，范围为 0–1            |
+| `lmdeploy:external_prefix_cache_queries_total`       | Counter | 累计外部查询 token 数，排除本地采用的前缀     |
+| `lmdeploy:external_prefix_cache_hits_total`          | Counter | 累计外部命中 token 数                         |
+| `lmdeploy:external_prefix_cache_loaded_tokens_total` | Counter | 所有 worker 完成 KV 加载后发布的累计 token 数 |
+| `lmdeploy:external_prefix_cache_load_failures_total` | Counter | 加载失败并回退至本地计算的累计次数            |
+| `lmdeploy:external_prefix_cache_save_failures_total` | Counter | 至少一个 worker 写入失败的已完成写入操作数    |
+
+吞吐日志中的 `External KV (loaded tokens/load failures/save failures)` 同时打印以上三个累计传输指标。
+加载 token 数包含块重叠和重试产生的传输。加载失败次数排除已取消的请求。多个 worker
+同时报告失败时，同一写入操作只计一次。
+
+例如，下列 PromQL 按模型汇总各 DP 引擎最近 5 分钟的外部 token 命中率：
+
+```promql
+sum by (model_name) (rate(lmdeploy:external_prefix_cache_hits_total[5m]))
+/
+sum by (model_name) (rate(lmdeploy:external_prefix_cache_queries_total[5m]))
+```
+
+对于 Turbomind 后端，`lmdeploy:gpu_cache_usage_perc` 表示存活的前缀缓存和检查点对象所占字节数与已配置缓存区域大小的比值。
+前缀缓存命中指标统计请求首次被调度时实际跳过的 prompt token。Turbomind 目前仅在 DP 1 时报告调度指标，
+尚不支持 DP 大于 1 时的逐 rank Turbomind 指标。
+
+## 独立监控端口
+
+使用 `--monitoring-port`，可在每个 API 进程内通过独立线程提供 `/health` 和
+`/metrics`，减少同步预处理阻塞推理 API 事件循环时对监控请求的影响：
+
+```bash
+lmdeploy serve api_server /path/to/model --server-port 9200 --monitoring-port 9300
+```
+
+PyTorch DP 部署会为本机各 API 进程分配连续监控端口。例如
+`--dp 8 --monitoring-port 9300` 在单机上使用 `9300～9307`；多机时按每台机器的本地
+DP 数量分配。请预留与 API 端口不重叠的监控端口；监控端口被占用时，服务启动失败。
+不传此参数时，不启动额外监听器。
+
+需要将 Prometheus 抓取地址和健康检查地址改为监控端口。原 API 端口上的接口仍然保留，
+也仍然受推理事件循环阻塞影响；router 不会自动切换到新的健康检查地址。
+监控服务沿用 API 服务的监听主机、API key 和 TLS 配置。`/health` 无需认证，
+配置 API key 后，访问 `/metrics` 需要携带该 key。设置 `--disable-metrics` 后，
+监控端口仅提供 `/health`。
+
+指标读取同一进程内的 Prometheus Registry。指标更新仍在 API 事件循环执行，
+因此抓取响应快不代表数据立即更新。`lmdeploy:scheduler_last_update_timestamp_seconds`
+表示最近一次调度指标更新的 Unix 时间戳，首次更新前为 0；它不表示所有 token 级指标的更新时间。
+调度指标正常情况下约每 10 秒更新一次。
+
+监控端口的 `/health` 直接读取后台探测快照，不等待 API 事件循环。
+响应中的 `snapshot_age_seconds` 表示距最近一次快照更新经过的秒数，
+首次探测完成前为 `null`。健康和休眠快照超过 `LMDEPLOY_HEALTH_UNHEALTHY_AFTER`
+（默认 90 秒）后返回 HTTP 503，直到后台探测刷新，避免 API 事件循环停止推进时一直报告健康。
+API 监听器开始停止接收新请求时，监控端口的 `/health` 立即返回 HTTP 503，
+即使后台快照仍然健康。
+监控线程仍共享进程的 Python GIL，因此无法隔离长时间持有 GIL 的代码；
+该选项也不会加速推理或 abort 请求。
+
+## 配置指南
+
+本节介绍如何设置 `lmdeploy/monitoring` 目录中提供的监控套件（Prometheus + Grafana）
+
+## 前提条件
+
+- 已安装 [Docker](https://docs.docker.com/engine/install/) 和 [Docker Compose](https://docs.docker.com/compose/install/)
+
+- 已启用指标系统的 LMDeploy 服务正在运行
+
+## 使用说明 (DP = 1)
+
+1. **启动已启用指标的 LMDeploy 服务**
+
+```
+lmdeploy serve api_server Qwen/Qwen2.5-7B-Instruct
+```
+
+请根据需求替换模型路径。默认 metrics endpoint 位于 `http://<lmdeploy_server_host>:23333/metrics`。
+
+2. **进入监控目录**
+
+```
+cd lmdeploy/monitoring
+```
+
+3. **启动监控套件**
+
+```
+docker compose up
+```
+
+此命令将在后台启动 Prometheus 和 Grafana。
+
+4. **访问监控界面**
+
+- Prometheus：浏览器访问 http://localhost:9090.
+
+- Grafana：浏览器访问 http://localhost:3000.
+
+5. **登录 Grafana**
+
+- 默认用户名：`admin`
+
+- 默认密码：`admin` （首次登录后会提示修改密码）
+
+6. **查看仪表盘**
+
+预配置的 LMDeploy 仪表盘将自动加载。
+
+## 使用说明 (DP > 1)
+
+1. **启动已启用指标的 LMDeploy 服务**
+
+以模型 `Qwen/Qwen2.5-7B-Instruct` 为例，使用 `DP=2，TP=2` 启动服务：
+
+请先按照[安装说明](../llm/proxy_server.md#安装)安装 LMDeploy Router。
+
+```bash
+# LMDeploy Router
+lmdeploy-router --host 0.0.0.0 --port 8000 --policy round_robin
+
+# API server
+LMDEPLOY_DP_MASTER_ADDR=127.0.0.1 \
+LMDEPLOY_DP_MASTER_PORT=29555 \
+lmdeploy serve api_server \
+    Qwen/Qwen2.5-7B-Instruct \
+    --backend pytorch \
+    --tp 2 \
+    --dp 2 \
+    --proxy-url http://127.0.0.1:8000 \
+    --nnodes 1 \
+    --node-rank 0
+```
+
+访问 `http://127.0.0.1:8000/list_workers` 可以查询 Router 管理的所有 API 服务实例地址。
+
+例如，您可能会看到如下 API 服务地址：
+
+```
+http://$host_ip:$api_server_port1
+
+http://$host_ip:$api_server_port2
+```
+
+2. **修改 Prometheus 配置**
+
+当 DP > 1 时，LMDeploy 会为每个 DP Rank 启动一个 API 服务。如果你想监控其中某个 API 服务，例如：`http://$host_ip:$api_server_port1`，请修改配置文件 `lmdeploy/monitoring/prometheus.yaml` 如下所示。
+
+> 注意：这里应使用实际主机的 IP 地址而非 127.0.0.1，因为当 DP > 1 时，LMDeploy 是通过实际主机 IP 启动 API 服务的。
+
+```
+global:
+  scrape_interval: 5s
+  evaluation_interval: 30s
+
+scrape_configs:
+  - job_name: lmdeploy
+    static_configs:
+      - targets:
+          - '$host_ip:$api_server_port1' # <= 修改此处
+```
+
+3. **进入监控目录并执行上述相同步骤**
+
+## 故障排除
+
+1. **端口冲突**
+
+检查端口 `23333` (LMDeploy 服务端口)、`9090` (Prometheus 端口) 或 `3000` (Grafana 端口) 是否被占用。解决方案，关闭冲突的端口或如下修改配置文件：
+
+- 修改 Prometheus 抓取的 LMDeploy 服务端口
+
+在 `lmdeploy/monitoring/prometheus.yaml` 中
+
+```
+global:
+  scrape_interval: 5s
+  evaluation_interval: 30s
+
+scrape_configs:
+  - job_name: lmdeploy
+    static_configs:
+      - targets:
+          - '127.0.0.1:23333' # <= 修改此处的 LMDeploy 服务端口 23333，需与实际运行端口一致
+```
+
+- 修改 Prometheus 端口
+
+在 `lmdeploy/monitoring/grafana/datasources/datasource.yaml` 中
+
+```
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://localhost:9090 # <= 修改此处的 Prometheus 接口端口 9090
+    isDefault: true
+    editable: false
+```
+
+- 修改 Grafana 端口
+
+在 `lmdeploy/monitoring/docker-compose.yaml` 中操作（例如改为 3090 端口）:
+
+方案一：在环境变量中添加 `GF_SERVER_HTTP_PORT`
+
+```
+  environment:
+- GF_AUTH_ANONYMOUS_ENABLED=true
+- GF_SERVER_HTTP_PORT=3090  # <= 添加此行
+```
+
+方案二：使用端口映射
+
+```
+grafana:
+  image: grafana/grafana:latest
+  container_name: grafana
+  ports:
+  - "3090:3000"  # <= 主机端口:容器端口映射
+```
+
+- **仪表盘无数据**
+
+尝试向 LMDeploy 服务发送请求生成流量：
+
+```
+python3 benchmark/profile_restful_api.py --backend lmdeploy --num-prompts 5000 --dataset-path ShareGPT_V3_unfiltered_cleaned_split.json
+```
+
+刷新后仪表盘应显示数据。

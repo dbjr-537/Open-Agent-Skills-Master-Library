@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/botpress/botpress",
+  "repository": "botpress/botpress",
+  "source_commit": "ce262ab4476f1f1f905a343bf2f7ae14335849d9",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "chatbot-platform",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "master"
+}

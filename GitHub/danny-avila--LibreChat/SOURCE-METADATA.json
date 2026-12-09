@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/LibreChat-AI/LibreChat",
+  "repository": "danny-avila/LibreChat",
+  "source_commit": "5ced58ed657d322aa3809b69e16ab506de921392",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "chat-interface",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

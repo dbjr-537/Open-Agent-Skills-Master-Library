@@ -1,0 +1,198 @@
+/* Copyright 2017 The OpenXLA Authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+==============================================================================*/
+
+#ifndef XLA_SERVICE_LLVM_IR_LLVM_UTIL_H_
+#define XLA_SERVICE_LLVM_IR_LLVM_UTIL_H_
+
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+
+#include "absl/status/statusor.h"
+#include "absl/strings/string_view.h"
+#include "absl/types/span.h"
+#include "llvm/ADT/StringRef.h"
+#include "llvm/IR/IRBuilder.h"
+#include "llvm/IR/InstrTypes.h"
+#include "llvm/IR/Instructions.h"
+#include "llvm/IR/Intrinsics.h"
+#include "llvm/IR/LLVMContext.h"
+#include "llvm/IR/Module.h"
+#include "llvm/IR/Value.h"
+#include "llvm/Support/raw_ostream.h"
+#include "mlir/IR/BuiltinOps.h"
+#include "mlir/IR/Location.h"
+#include "mlir/IR/OwningOpRef.h"
+#include "xla/hlo/ir/hlo_module.h"
+#include "xla/service/hlo_module_config.h"
+#include "xla/xla_data.pb.h"
+
+namespace llvm {
+class FastMathFlags;
+}  // namespace llvm
+
+namespace xla {
+namespace llvm_ir {
+
+// Overload for pointer types.
+template <typename T>
+inline std::string DumpToString(T* entity) {
+  std::string s;
+  llvm::raw_string_ostream ostream(s);
+  ostream << *entity;
+  return s;
+}
+
+template <typename T>
+inline std::string DumpToString(const T& entity) {
+  std::string s;
+  llvm::raw_string_ostream ostream(s);
+  ostream << entity;
+  return s;
+}
+
+// Construct a module from the given location with an optional name.
+//
+// The underlying "create" method is unsafe, because it leaks the new module by
+// default. This function avoids this by always returning an OwningOpRef.
+mlir::OwningOpRef<mlir::ModuleOp> CreateMlirModuleOp(
+    mlir::Location loc, std::optional<llvm::StringRef> name = std::nullopt);
+
+// Removes special characters from a function name.
+//
+// Note that this can cause different inputs to map to the same output, so after
+// sanitizing a function name, you must run it through a uniquer.
+std::string SanitizeFunctionName(std::string function_name);
+
+// Emits a call to the specified intrinsic with the given operands. Overloaded
+// intrinsics (for example, "minnum") must include a type in overloaded_types
+// for each overloaded type. Typically, overloaded intrinsics have only a single
+// overloaded type.
+llvm::CallInst* EmitCallToIntrinsic(
+    llvm::Intrinsic::ID intrinsic_id, absl::Span<llvm::Value* const> operands,
+    absl::Span<llvm::Type* const> overloaded_types, llvm::IRBuilderBase* b,
+    absl::string_view name = "");
+
+// Emit float max. Emit maxnum intrinsic is fast math is disabled, or
+// fcmp+select otherwise
+llvm::Value* EmitFloatMax(llvm::Value* lhs_value, llvm::Value* rhs_value,
+                          llvm::IRBuilderBase* b, bool enable_fast_min_max,
+                          absl::string_view name = "");
+
+// Emit float min. Emit minnum intrinsic is fast math is disabled, or
+// fcmp+select otherwise
+llvm::Value* EmitFloatMin(llvm::Value* lhs_value, llvm::Value* rhs_value,
+                          llvm::IRBuilderBase* b, bool enable_fast_min_max,
+                          absl::string_view name = "");
+
+// Returns the LLVM type which represents the given XLA primitive type.
+llvm::Type* PrimitiveTypeToIrType(PrimitiveType element_type,
+                                  llvm::LLVMContext& context);
+
+// Returns the XLA primitive type which represents the given LLVM type.
+// If `default_to_signed_for_integers` is true, then integer types will be
+// treated as signed if they are not explicitly specified as unsigned.
+PrimitiveType PrimitiveTypeFromIrType(
+    llvm::Type* type, bool default_to_signed_for_integers = true);
+
+// Copies `module` into `context` through a bitcode round trip, naming the copy
+// `module_id`. Types, constants and metadata belong to one context, so linking
+// or JIT compiling modules together requires them to share it, and LLVM has no
+// direct way to copy a module across contexts.
+absl::StatusOr<std::unique_ptr<llvm::Module>> CloneModuleToContext(
+    const llvm::Module& module, llvm::LLVMContext& context,
+    absl::string_view module_id);
+
+// Adds alignment metadata to a load instruction using the given alignment.
+// The alignment refers to the result of the load, not the load itself.
+void SetAlignmentMetadataForLoad(llvm::LoadInst* load, uint64_t alignment);
+
+// Adds dereferenceable metadata to a load instruction using the given
+// the number of dereferenceable bytes.
+// Dereferenceable refers to the result of the load, not the load itself.
+void SetDereferenceableMetadataForLoad(llvm::LoadInst* load,
+                                       uint64_t dereferenceable_bytes);
+
+// Tells LLVM `inst >= lower && inst < upper`. Returns `inst` for convenience.
+llvm::Instruction* AddRangeMetadata(int32_t lower, int32_t upper,
+                                    llvm::Instruction* inst,
+                                    llvm::Module* module);
+
+// Gets an llvm::FastMathFlags that reflects the settings in the given
+// module config.
+llvm::FastMathFlags GetCpuFastMathFlags(const HloModuleConfig& module_config);
+
+// Function attribute marking bitcode functions (such as CppGen / YNNPACK
+// intrinsics) whose explicit FMA / non-FMA rounding boundaries must not be
+// altered by `SetAllowContractOnFpArithmetic`.
+inline constexpr llvm::StringLiteral kNoFpContractAttr = "xla_no_fp_contract";
+
+// Sets the `contract` fast-math flag on every floating-point add, subtract and
+// multiply in `module`, skipping functions carrying `kNoFpContractAttr`.
+//
+// Upstream LLVM is removing `TargetOptions::AllowFPOpFusion` as a global gate
+// on FMA formation, and XLA:CPU depends on that gate for all of its
+// contraction; the per-instruction flag is the replacement.
+//
+// Long term, XLA:CPU emitters and handwritten intrinsics should emit explicit
+// `@llvm.fma` (or opt into `contract` when emitting IR) so that
+// `SetAllowContractOnFpArithmetic` and `kNoFpContractAttr` can be removed; see
+// b/560320144.
+//
+// Callers must run this after the main optimization pipeline (because
+// middle-end passes read `contract` and change what they do when it is set:
+// InstCombine folds `tan(x) * cos(x)` to `sin(x)` for a contractable fmul at
+// InstCombineMulDivRem.cpp:1127, and Reassociate keeps a contractable
+// fadd/fmul pair together as a leaf instead of linearizing it at
+// Reassociate.cpp:191) and before inlining functions tagged with
+// `kNoFpContractAttr`. Post-inline cleanup passes (`InstCombine`, `EarlyCSE`)
+// in `RunInlineAndOptPasses` do see `contract` on caller instructions; this is
+// accepted because `EarlyCSE` intersects flags and inner tagged-callee
+// expressions carry no `contract` flag.
+void SetAllowContractOnFpArithmetic(llvm::Module& module);
+
+// Moves every single-use `fmul contract` to immediately before its
+// `fadd contract` / `fsub contract` user when both are in the same basic block.
+//
+// Sanitizer instrumentation (e.g. msan's checks on loads/stores) inserts
+// branches that split blocks. If this instrumentation is inserted between
+// the fmul and its user, they no longer are in the same basic block, which
+// prevents LLVM from fusing them into an fma. This transformation avoids that.
+//
+// Without sanitizers this changes the order of pure arithmetic within a block.
+// The only observable effect is a different (order-based) tie-breaking in
+// instruction scheduling.
+//
+// This is a workaround until XLA:CPU stops relying on LLVM passes to emit
+// fma's; see b/560320144.
+void SinkContractableFMulToFAddFSub(llvm::Module& module);
+
+// Dumps out `llvm_module` to the path specified in DebugOptions, if dumping is
+// enabled for the given HLO module and the "llvm" emitter.
+//
+// A sanitized version of `hlo_module_name` is incorporated into the file name.
+// If `optimized` is true then a suffix of "-with-opt.ll" is used, else a suffix
+// of "-no-opt.ll" is used.
+void DumpIrIfEnabled(const HloModule& hlo_module,
+                     const llvm::Module& llvm_module, bool optimized,
+                     absl::string_view filename_suffix = "");
+
+}  // namespace llvm_ir
+}  // namespace xla
+
+#endif  // XLA_SERVICE_LLVM_IR_LLVM_UTIL_H_

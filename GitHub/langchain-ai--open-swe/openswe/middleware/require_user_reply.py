@@ -1,0 +1,68 @@
+"""Which surface a turn owes its answer to, and what asks the model again for it.
+
+A model that narrates its answer instead of calling the reply tool leaves the
+asker with nothing while the run is still recorded a success; MDA's loop nudges it
+(``ReplyRules``). Which surface owes an answer is carried in `reply_surface`, resolved
+per run and flipped mid-run when the conversation moves between Slack and the web.
+"""
+
+import logging
+from collections.abc import Mapping
+from typing import Any, Literal
+
+from runtime_api.catalog import Nudge
+
+from openswe.input_messages import (
+    SystemIdentity,
+    build_input_messages,
+)
+from openswe.prompts import prompt
+
+logger = logging.getLogger(__name__)
+
+# Tools that post a card as the turn's final Slack reply.
+CARD_TOOLS = frozenset({"add_managed_tools_server", "connect_managed_tools"})
+WAKEUP_TOOLS: dict[str, str | None] = {
+    "background_execute": None,
+    "monitor": "start",
+    "listen_events": "subscribe",
+    "schedule_thread_wakeup": None,
+    "start_async_task": None,
+}
+
+ReplySurface = Literal["slack", "web"]
+
+SLACK_REPLY_SURFACE: ReplySurface = "slack"
+WEB_REPLY_SURFACE: ReplySurface = "web"
+
+REPLY_GUARD: SystemIdentity = {
+    "id": "system:reply-guard",
+    "display_name": "Reply guard",
+    "platform": "open-swe",
+}
+
+
+def current_reply_surface(state: Mapping[str, Any]) -> ReplySurface:
+    """The surface this thread currently owes its answer to."""
+    return (
+        SLACK_REPLY_SURFACE
+        if state.get("reply_surface") == SLACK_REPLY_SURFACE
+        else WEB_REPLY_SURFACE
+    )
+
+
+def reply_nudge(
+    tool_name: str, no_reply_tool_name: str, introduced: set[str] | None = None
+) -> list[Nudge]:
+    """What asks the model again for the reply it owes, introducing the guard unless ``introduced``."""
+    instruction = prompt(
+        "runs/missing-user-reply",
+        {"reply_tool": tool_name, "no_reply_tool": no_reply_tool_name},
+    )
+    built = build_input_messages(
+        instruction,
+        {"sender_id": REPLY_GUARD["id"], "surface": "automation", "kind": "system"},
+        systems=[REPLY_GUARD],
+        injected_dynamic_context_hashes=set(introduced or ()),
+    )
+    return [Nudge.of(message) for message in built]

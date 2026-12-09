@@ -1,0 +1,11 @@
+{% if failures %}Managed tool catalog unavailable; discovery failed (this is not an empty catalog):
+{% for reason in failures %}- {{ reason }}
+{% endfor %}{% endif %}{% if connectable %}{% if failures %}
+{% endif %}LangSmith Managed Tools services the requester has not connected yet: {{ connectable | join(", ") }}.
+Their tools may be missing from `search_tools`, and those listed fail until connected.
+When the requester asks for one of these services, call `connect_managed_tools` with its name instead of saying you lack access.
+{% endif %}
+{% if pending %}{% if failures or connectable %}
+{% endif %}{% if loading %}MCP connections still loading when this run started: {{ loading | join(", ") }}. {% else %}MCP discovery was still running when this run started. {% endif %}Use `search_tools` to find connected services such as Notion or Linear; their tools can become available in this run.
+Do not tell the requester to connect or enable a service just because its tools are still loading.
+{% endif %}

@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI",
+  "repository": "RVC-Project/Retrieval-based-Voice-Conversion-WebUI",
+  "source_commit": "81eed5e8f68b6bed1789f682fe78cdd324495afc",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "voice-conversion",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

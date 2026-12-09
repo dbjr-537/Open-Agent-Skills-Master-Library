@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/facebookresearch/audiocraft",
+  "repository": "facebookresearch/audiocraft",
+  "source_commit": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "audio-generation",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

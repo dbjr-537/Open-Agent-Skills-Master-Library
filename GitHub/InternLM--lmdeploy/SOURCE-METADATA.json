@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/InternLM/lmdeploy",
+  "repository": "InternLM/lmdeploy",
+  "source_commit": "dbf2a38971fb65d47fe567eb20b0c5a18e044653",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "model-serving",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

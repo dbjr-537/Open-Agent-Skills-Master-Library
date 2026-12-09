@@ -1,0 +1,66 @@
+/* Layout only. The drawing itself (stone cell, nodes, wires) comes from
+   src/css/mermaid-theme.css through the global `va-mermaid` class. */
+
+.container {
+  position: relative;
+  width: 100%;
+  margin: 32px 0;
+}
+
+.mermaidWrapper {
+  position: relative;
+}
+
+.diagram {
+  width: 100%;
+  overflow: visible;
+}
+
+/* mermaid caps the svg at its design width, so a small diagram is centred
+   in the cell instead of being blown up to fill it */
+.diagram :global(svg) {
+  display: block;
+  height: auto;
+  margin: 0 auto;
+}
+
+.mermaidWrapper.zoomed {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1000;
+  width: 95vw;
+  height: 90vh;
+  margin: 0 !important;
+  overflow: auto;
+  transform: translate(-50%, -50%);
+}
+
+.zoomed .diagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.zoomed .diagram :global(svg) {
+  width: 100% !important;
+  max-width: 1400px !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+@media (max-width: 768px) {
+  .zoomed {
+    width: 100vw;
+    height: 100vh;
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/scikit-learn/scikit-learn",
+  "repository": "scikit-learn/scikit-learn",
+  "source_commit": "af191ca5432184fcb863edc65582079fd87726a4",
+  "license_spdx": "BSD-3-Clause",
+  "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+  "category": "machine-learning",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

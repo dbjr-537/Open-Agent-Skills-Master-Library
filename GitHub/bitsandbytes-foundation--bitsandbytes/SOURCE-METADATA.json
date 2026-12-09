@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/bitsandbytes-foundation/bitsandbytes",
+  "repository": "bitsandbytes-foundation/bitsandbytes",
+  "source_commit": "003a9ca6fd6f5b350aac40bd456f3a68d5cbd083",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "quantization",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/keras-team/keras",
+  "repository": "keras-team/keras",
+  "source_commit": "53ee1bbfff6cf9c8afb9f6501e119296d650263f",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "deep-learning-framework",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "master"
+}

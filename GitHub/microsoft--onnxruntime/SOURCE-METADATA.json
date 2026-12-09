@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/microsoft/onnxruntime",
+  "repository": "microsoft/onnxruntime",
+  "source_commit": "07d73dfdcb2df53715deaa59577e350c63fd080f",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "model-runtime",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

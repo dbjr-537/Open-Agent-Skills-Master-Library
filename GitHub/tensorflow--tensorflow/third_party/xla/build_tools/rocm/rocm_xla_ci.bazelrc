@@ -1,0 +1,2 @@
+# CI related imports
+try-import %workspace%/build_tools/rocm/rocm_xla.bazelrc

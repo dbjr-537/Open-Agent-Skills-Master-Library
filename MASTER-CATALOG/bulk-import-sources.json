@@ -1,0 +1,322 @@
+{
+  "sources": [
+    {
+      "repository": "ollama/ollama",
+      "category": "local-ai-runtime",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "category": "local-ai-runtime",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "vllm-project/vllm",
+      "category": "local-ai-runtime",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "sgl-project/sglang",
+      "category": "local-ai-runtime",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "mudler/LocalAI",
+      "category": "local-ai-runtime",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "open-webui/open-webui",
+      "category": "local-ai-interface",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "oobabooga/text-generation-webui",
+      "category": "local-ai-interface",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "mlc-ai/mlc-llm",
+      "category": "local-ai-runtime",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "ml-explore/mlx",
+      "category": "local-ai-runtime",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "huggingface/transformers",
+      "category": "llm-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "huggingface/diffusers",
+      "category": "genai-media",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "huggingface/peft",
+      "category": "llm-training",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "huggingface/trl",
+      "category": "llm-training",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "langchain-ai/langchain",
+      "category": "agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "langchain-ai/langgraph",
+      "category": "agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "run-llama/llama_index",
+      "category": "agent-framework-rag",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "crewAIInc/crewAI",
+      "category": "agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "microsoft/autogen",
+      "category": "agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "huggingface/smolagents",
+      "category": "agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "microsoft/semantic-kernel",
+      "category": "agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "BerriAI/litellm",
+      "category": "api-gateway",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "openai/openai-python",
+      "category": "python-sdk",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "anthropics/anthropic-sdk-python",
+      "category": "python-sdk",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "googleapis/python-genai",
+      "category": "python-sdk",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "fastapi/fastapi",
+      "category": "python-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "pydantic/pydantic",
+      "category": "python-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "modelcontextprotocol/python-sdk",
+      "category": "mcp-sdk",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "n8n-io/n8n",
+      "category": "automation",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "browser-use/browser-use",
+      "category": "browser-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "microsoft/playwright",
+      "category": "browser-automation",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "chroma-core/chroma",
+      "category": "vector-database",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "qdrant/qdrant",
+      "category": "vector-database",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "milvus-io/milvus",
+      "category": "vector-database",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "weaviate/weaviate",
+      "category": "vector-database",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "facebookresearch/faiss",
+      "category": "vector-database",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "Unstructured-IO/unstructured",
+      "category": "document-ai",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "docling-project/docling",
+      "category": "document-ai",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "comfyanonymous/ComfyUI",
+      "category": "genai-media",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "openai/whisper",
+      "category": "speech-ai",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "ggml-org/whisper.cpp",
+      "category": "speech-ai",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "Aider-AI/aider",
+      "category": "coding-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "continuedev/continue",
+      "category": "coding-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "cline/cline",
+      "category": "coding-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "RooVetGit/Roo-Code",
+      "category": "coding-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "TabbyML/tabby",
+      "category": "coding-assistant",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "SWE-agent/SWE-agent",
+      "category": "coding-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "All-Hands-AI/OpenHands",
+      "category": "coding-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "anomalyco/opencode",
+      "category": "coding-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "modelcontextprotocol/servers",
+      "category": "mcp-servers",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "langfuse/langfuse",
+      "category": "observability",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "Arize-ai/phoenix",
+      "category": "observability",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "comet-ml/opik",
+      "category": "observability",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "openlit/openlit",
+      "category": "observability",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    }
+  ]
+}

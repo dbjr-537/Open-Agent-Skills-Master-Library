@@ -78,3 +78,11 @@ These are research indexes and citations. No new binaries were downloaded in thi
 - Added `catalog/spacecraft-gnc-propulsion-testing-batch-11.json` with 15 structured source records.
 - This adds a fifteenth subject collection to the NASA Public Research Library.
 - The batch is an index/source-link import. No new PDFs, CAD files or image binaries were copied. Records with uncertain or third-party rights remain link-only; even Public Use Permitted records require full-document review before mirroring.
+
+
+## Expansion batch 12 — NASA CAD, engineering drawings, blueprints and 3D models
+
+- Added `16_CAD_Engineering_Drawings_Blueprints_and_3D_Models/README.md` with official NASA source portals for 3D models, spacecraft visuals, historical rocket-engine test-facility drawings, HAER documentation, facility systems and propulsion test capabilities.
+- Added `catalog/cad-drawings-blueprints-3d-models.json` with nine structured source records.
+- This expands the NASA Public Research Library to sixteen subject collections.
+- Source links are indexed only; no CAD, STL, STEP, PDF or image binaries were downloaded or copied in this batch. Per-asset rights, units, scale, revision and engineering validity must be checked before reuse.

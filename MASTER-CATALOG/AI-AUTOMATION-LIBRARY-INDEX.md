@@ -108,3 +108,15 @@ For each candidate:
 ## Status
 
 This index and the local templates are original catalog/engineering material. The linked upstream repositories are discovery leads unless the import log explicitly records a successful import.
+
+
+## Local template files
+
+- [Workflow definition template](../Automation/Templates/WORKFLOW-TEMPLATE.md)
+- [Document OCR workflow template](../Automation/Templates/DOCUMENT-OCR-WORKFLOW.md)
+- [Agent pipeline coding template](../Developer-Tools/Coding-Templates/AGENT-PIPELINE-TEMPLATE.md)
+- [Python API automation template](../Developer-Tools/Coding-Templates/PYTHON-API-AUTOMATION-TEMPLATE.md)
+- [Agent pipeline R&D template](../Agent-Workflows/PIPELINE-RD-TEMPLATE.md)
+- [Document processing and OCR guide](../Research-and-Science/Document-Processing-OCR/README.md)
+
+These are original starter templates, not imported or production-validated third-party code.

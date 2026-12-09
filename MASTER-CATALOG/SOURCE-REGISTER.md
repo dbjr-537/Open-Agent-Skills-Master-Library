@@ -120,3 +120,20 @@ See [Biomedical AI, Neuroscience, Quantum Computing & Robotics — Research Pass
 ## Advanced materials, protein design, medical imaging & quantum chemistry — December 9, 2026
 
 See [Advanced Materials, Protein Design, Medical Imaging & Quantum Chemistry — Research Pass 8](ADVANCED-MATERIALS-PROTEIN-DESIGN-MEDICAL-IMAGING-QUANTUM-CHEMISTRY-PASS-8.md). Includes materials-science workflows and APIs, quantum chemistry, protein prediction/design, medical imaging, neuroimaging, and multicellular simulation. Root licenses were fetched for PySCF, AlphaFold 2/3 code, ProteinMPNN, MONAI, TorchIO and Nilearn; model weights, databases, data assets, and other components have separate terms. No source trees or datasets were imported.
+
+
+## Fifth expansion — software engineering benchmarks and datasets
+
+| Resource | Upstream | Status | Notes |
+|---|---|---|---|
+| SWE-bench | https://github.com/SWE-bench/SWE-bench | License indicated: MIT; catalogued | Review dataset, task image, and artifact terms separately |
+| SWE-bench Verified | https://www.swebench.com/verified | Catalogued | 500 human-validated tasks; check current leaderboard submission policy |
+| SWE-bench Multimodal | https://github.com/SWE-bench/SWE-bench | Catalogued | 480-task v2 collection announced as open source; inspect image/data terms |
+| SWE-bench Multilingual | https://www.swebench.com/ | Catalogued | Cross-language issue repair; validate language/task split |
+| SWE-bench Lite | https://www.swebench.com/ | Catalogued | Smaller evaluation subset |
+| SWE-smith | https://github.com/SWE-bench/SWE-smith | Discovered; not imported | Synthetic software-engineering training data; inspect provenance and license |
+| SWE-ReX | https://github.com/SWE-bench/SWE-ReX | Discovered; not imported | Sandboxed code execution infrastructure |
+| SWE-bench Experiments | https://github.com/SWE-bench/experiments | Discovered; not imported | Public result/trajectory index; inspect artifact-specific rights |
+| CodeClash | https://github.com/SWE-bench/CodeClash | Discovered; not imported | Goal-oriented SWE-agent evaluation; verify public release and terms |
+| ProgramBench | https://www.swebench.com/ | Discovered; not imported | Software artifact generation benchmark; verify release artifacts and task license |
+| Zero2Repo | https://arxiv.org/abs/2609.38269 | Research paper catalogued | Repository-from-spec benchmark; paper is not proof of code/dataset redistribution rights |

@@ -138,3 +138,13 @@ These are original starter templates, not imported or production-validated third
 - [Kestra](https://github.com/kestra-io/kestra)
 - [Microsoft MarkItDown](https://github.com/microsoft/markitdown)
 - [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF)
+
+
+## 16. Autonomous coding agents and local coding models
+
+- Coding agent research catalog: `AI-Agents/CODING-AGENT-RESEARCH-CATALOG.md`
+- Coding agent sandbox architecture: `AI-Agents/CODING-AGENT-SANDBOX-ARCHITECTURE.md`
+- Repository repair task template: `Developer-Tools/Coding-Templates/REPOSITORY-REPAIR-TASK-TEMPLATE.md`
+- Local coding model evaluation: `AI-Models/LOCAL-CODING-MODEL-EVALUATION.md`
+
+Focus areas: autonomous repository repair, terminal/IDE coding agents, local model inference, benchmark design, sandboxing, permissions, and human-reviewed patch delivery.

@@ -32,8 +32,11 @@ def main():
         if folder.exists() and (folder/"SOURCE-METADATA.json").is_file():
             skipped.append({"repository":repo,"reason":"destination already exists and has source metadata"})
             continue
+        staging=DEST/(folder.name+".importing")
         if folder.exists():
             shutil.rmtree(folder)
+        if staging.exists():
+            shutil.rmtree(staging)
         try:
             meta=api(repo)
             lic=(meta.get("license") or {}).get("spdx_id") or "NOASSERTION"
@@ -44,12 +47,18 @@ def main():
                 checkout=Path(tmp)/"src"
                 subprocess.run(["git","clone","--depth","1","https://github.com/"+repo+".git",str(checkout)],check=True,stdout=subprocess.DEVNULL)
                 rev=subprocess.check_output(["git","-C",str(checkout),"rev-parse","HEAD"],text=True).strip()
-                (checkout/".git").exists() and shutil.rmtree(checkout/".git")
-                shutil.copytree(checkout,folder,ignore=shutil.ignore_patterns(".git"))
+                if (checkout/".git").exists():
+                    shutil.rmtree(checkout/".git")
+                # Stage beside the destination and publish atomically only after
+                # every upstream file has copied successfully.
+                shutil.copytree(checkout,staging,ignore=shutil.ignore_patterns(".git"))
             provenance={"upstream":meta.get("html_url"),"repository":repo,"source_commit":rev,"license_spdx":lic,"license_name":(meta.get("license") or {}).get("name"),"category":item.get("category"),"import_method":"shallow-clone snapshot; upstream files retained","source_default_branch":meta.get("default_branch")}
-            (folder/"SOURCE-METADATA.json").write_text(json.dumps(provenance,indent=2)+"\n")
+            (staging/"SOURCE-METADATA.json").write_text(json.dumps(provenance,indent=2)+"\\n")
+            os.replace(staging,folder)
             imported.append({"repository":repo,"license":lic,"commit":rev})
         except Exception as e:
+            if staging.exists():
+                shutil.rmtree(staging,ignore_errors=True)
             failed.append({"repository":repo,"error":str(e)})
     report={"imported":imported,"skipped":skipped,"failed":failed}
     (ROOT/"MASTER-CATALOG"/"LAST-BULK-IMPORT-REPORT.json").write_text(json.dumps(report,indent=2)+"\n")

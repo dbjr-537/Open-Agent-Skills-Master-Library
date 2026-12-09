@@ -64,3 +64,11 @@ The new catalog and templates are local documentation and original starter mater
 - [AI skill evaluation framework](Research-and-Science/AI-SKILL-EVALUATION/README.md)
 - [Agentic RAG workflow template](Automation/Templates/AGENTIC-RAG-WORKFLOW.md)
 - [OCR benchmark and test plan](Research-and-Science/Document-Processing-OCR/BENCHMARK-AND-TEST-PLAN.md)
+
+
+## Autonomous coding agents and local coding models
+
+- [Coding agent research catalog](AI-Agents/CODING-AGENT-RESEARCH-CATALOG.md)
+- [Coding agent sandbox architecture](AI-Agents/CODING-AGENT-SANDBOX-ARCHITECTURE.md)
+- [Repository repair task template](Developer-Tools/Coding-Templates/REPOSITORY-REPAIR-TASK-TEMPLATE.md)
+- [Local coding model evaluation](AI-Models/LOCAL-CODING-MODEL-EVALUATION.md)

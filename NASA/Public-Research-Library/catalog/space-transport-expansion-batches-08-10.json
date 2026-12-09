@@ -1,0 +1,200 @@
+{
+  "source": "NASA Technical Reports Server",
+  "imported_at": "2026-12-09",
+  "import_type": "metadata_and_source_links_only",
+  "batches": [
+    {
+      "batch": "08",
+      "collection": "12_Spacecraft_Engineering_Design_and_Development",
+      "records": [
+        [
+          "20260003140",
+          "State of the Art Small Spacecraft Technology",
+          "https://ntrs.nasa.gov/citations/20260003140",
+          "Public",
+          "SOA 2026_final.pdf"
+        ],
+        [
+          "20240001462",
+          "State-of-the-Art Small Spacecraft Technology",
+          "https://ntrs.nasa.gov/citations/20240001462",
+          "Portions may include copyright protected material",
+          "2023 SOA_final.pdf"
+        ],
+        [
+          "20240002641",
+          "Considerations For Aerospace Vehicle Design: Systems, Structures And Materials",
+          "https://ntrs.nasa.gov/citations/20240002641",
+          "Public Use Permitted",
+          "02-Systems_rev3.pdf"
+        ],
+        [
+          "19890009135",
+          "Conceptual design of a manned orbital transfer vehicle",
+          "https://ntrs.nasa.gov/citations/19890009135",
+          "Public Use Permitted",
+          "19890009135.pdf"
+        ],
+        [
+          "20260007985",
+          "SR-1 Freedom Thermal Architecture Challenges",
+          "https://ntrs.nasa.gov/citations/20260007985",
+          "Public Use Permitted",
+          "TFAWS-2026 SR-1 Freedom Thermal Challenges.pptx"
+        ],
+        [
+          "19660011778",
+          "Spacecraft configuration, deployed and stowed components (engineering drawing)",
+          "https://ntrs.nasa.gov/citations/19660011778",
+          "Inspect record before reuse",
+          "19660011778.pdf p.130"
+        ],
+        [
+          "20000085870",
+          "In-Space Transportation Propulsion Architecture Assessment",
+          "https://ntrs.nasa.gov/citations/20000085870",
+          "Public Use Permitted",
+          "20000085870.pdf"
+        ],
+        [
+          "20260005760",
+          "Mission Design Considerations for a Low-Thrust Spacecraft",
+          "https://ntrs.nasa.gov/citations/20260005760",
+          "Public Use Permitted",
+          "AAS26_657 Manuscript Final.pdf"
+        ],
+        [
+          "19800057727",
+          "Orbital transfer of large space structures with nuclear electric rockets",
+          "https://ntrs.nasa.gov/citations/19800057727",
+          "Public; no download listed",
+          null
+        ]
+      ]
+    },
+    {
+      "batch": "09",
+      "collection": "13_Launch_Vehicles_Rockets_Engines_and_Testing",
+      "records": [
+        [
+          "20250000643",
+          "NASA’s Rotating Detonation Rocket Engine Development",
+          "https://ntrs.nasa.gov/citations/20250000643",
+          "Public Use Permitted",
+          "NASAs RDRE Dev AAS Teasley Final.pdf"
+        ],
+        [
+          "20250011679",
+          "NASA’s SLS Super Heavy-Lift Rocket in Process for Artemis II and Beyond",
+          "https://ntrs.nasa.gov/citations/20250011679",
+          "Public Use Permitted",
+          "Final - JANNAF 2025 Paper.pdf"
+        ],
+        [
+          "19850026912",
+          "Status of advanced orbital transfer propulsion",
+          "https://ntrs.nasa.gov/citations/19850026912",
+          "Public Use Permitted",
+          "19850026912.pdf"
+        ],
+        [
+          "20240008389",
+          "SLS First Flight: Assessment of Artemis-I Motor Performance",
+          "https://ntrs.nasa.gov/citations/20240008389",
+          "Public Use Permitted",
+          "AIAA_ArtemisI_V001cr.docx"
+        ],
+        [
+          "20260008921",
+          "NASA’s Artemis II Test Flight: Lessons Learned",
+          "https://ntrs.nasa.gov/citations/20260008921",
+          "Public Use Permitted",
+          "IAC-26-111000.pdf"
+        ],
+        [
+          "20210026743",
+          "Development of Advanced Manufacturing Approaches for Single-Piece Launch Vehicle Structures",
+          "https://ntrs.nasa.gov/citations/20210026743",
+          "Public; verify full copyright field",
+          "NASA-TM-20210026743.pdf"
+        ],
+        [
+          "20170001809",
+          "Chapter 7: Materials for Launch Vehicle Structures",
+          "https://ntrs.nasa.gov/citations/20170001809",
+          "AIAA book chapter; link only",
+          "20170001809.pdf"
+        ]
+      ]
+    },
+    {
+      "batch": "10",
+      "collection": "14_Rocket_Propellants_Cryogenics_and_In_Space_Refueling",
+      "records": [
+        [
+          "20240015535",
+          "New Solid Propellant Additives: Evaluation for NASA Mission Use Cases",
+          "https://ntrs.nasa.gov/citations/20240015535",
+          "Public Use Permitted",
+          "JANNAF 9871 Propellants for Space Kibbey.pdf"
+        ],
+        [
+          "20250003540",
+          "Guidelines for In-Space Cryogenic Propellant Transfer",
+          "https://ntrs.nasa.gov/citations/20250003540",
+          "Public Use Permitted",
+          null
+        ],
+        [
+          "20240000479",
+          "Solid-State Thermodynamic Vent System for Control of Cryogenic Propellants",
+          "https://ntrs.nasa.gov/citations/20240000479",
+          "Check full record rights",
+          null
+        ],
+        [
+          "20240004844",
+          "Cryogenic Fluid Management Using CFD - Development and Applications",
+          "https://ntrs.nasa.gov/citations/20240004844",
+          "Check full record rights",
+          null
+        ],
+        [
+          "20240006191",
+          "Validation & Verification of CFD Models for Cryogenic Fluid Management of Propellant Tanks in Space",
+          "https://ntrs.nasa.gov/citations/20240006191",
+          "Public Use Permitted",
+          "Model_Valid-COLDFACTS2024-MKassemi-4-16-2024-Final.pdf"
+        ],
+        [
+          "20250003325",
+          "In-Space Cryogenic Propellant Transfer: Modeling and Validation of Two-Phase Flow Dynamics in Low-Gravity",
+          "https://ntrs.nasa.gov/citations/20250003325",
+          "Use by or on behalf of US Gov permitted",
+          "In-Space Cryogenic_Hauser.pdf"
+        ],
+        [
+          "20250010964",
+          "In-Space No-Vent Fill Operations for Cryogenic Propellants",
+          "https://ntrs.nasa.gov/citations/20250010964",
+          "Public Use Permitted",
+          "In-Space No-Vent Fill Ops for Cryo Propellants.pdf"
+        ],
+        [
+          "20250010518",
+          "Porous Screen for Gas-Free Fluid Transfer and Gas Breakthrough in Microgravity",
+          "https://ntrs.nasa.gov/citations/20250010518",
+          "Check full record rights",
+          null
+        ]
+      ]
+    }
+  ],
+  "fields": [
+    "ntrs_id",
+    "title",
+    "official_record",
+    "rights_note",
+    "listed_download"
+  ]
+}

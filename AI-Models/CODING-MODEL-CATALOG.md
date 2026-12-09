@@ -21,7 +21,7 @@ Every row is a discovery lead. Confirm the exact checkpoint, current model card,
 | CodeGemma / Gemma code-capable models | https://huggingface.co/google ; https://ai.google.dev/gemma | Completion, instruction following, small-device use | Gemma terms are distinct from Apache/MIT; preserve terms and use restrictions |
 | Granite Code | https://huggingface.co/ibm-granite ; https://github.com/ibm-granite | Enterprise code tasks, tool use, language coverage | Verify each model's card and license, including bundled assets |
 | Mistral Codestral / Devstral | https://huggingface.co/mistralai ; https://github.com/mistralai | FIM, IDE completion, coding agents, local small variants | Mistral model terms have changed across releases; verify exact checkpoint terms, including commercial/API conditions |
-| OpenCoder | https://huggingface.co/ infly/OpenCoder | Open code-model training and data disclosures | Verify the canonical repo URL, model license, and dataset terms before import |
+| OpenCoder | https://huggingface.co/infly/OpenCoder | Open code-model training and data disclosures | Verify the canonical repo URL, model license, and dataset terms before import |
 | Replit code models | https://huggingface.co/replit | Code completion and instruction tasks | Verify checkpoint-specific license and intended deployment terms |
 | Microsoft Phi code-capable models | https://huggingface.co/microsoft | Small-model coding, edge inference | Microsoft model license is version-specific; do not infer from other Phi releases |
 | Meta Code Llama / Llama code-capable models | https://huggingface.co/meta-llama | Completion, code generation, local ecosystem | Llama Community License is not Apache/MIT; assess thresholds, attribution, acceptable-use terms |

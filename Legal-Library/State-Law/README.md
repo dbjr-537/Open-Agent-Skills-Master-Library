@@ -94,3 +94,5 @@ Do not assume that a code website is official merely because it looks government
 - [Georgia](Georgia/README.md) — initial source map, agency directory, courts, session-law history, administrative law, and statutory subject map.
 
 - [Florida](Florida/README.md) — initial source map, agency directory, courts, session-law history, administrative law, and statutory subject map.
+
+- [New York](New-York/README.md) — initial source map, agency directory, courts, session-law history, administrative law, and statutory subject map.

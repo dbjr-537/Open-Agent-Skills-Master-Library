@@ -130,3 +130,8 @@ See [Batteries, Electromagnetics, Semiconductor TCAD & Scientific Materials Work
 ## Nanotechnology, superconductivity, AI materials discovery & robotics simulation — December 9, 2026
 
 See [Nanotechnology, Superconductivity, AI Materials Discovery & Robotics Simulation — Research Pass 10](NANOTECHNOLOGY-SUPERCONDUCTIVITY-AI-MATERIALS-ROBOTICS-SIMULATION-PASS-10.md). Covers atomistic simulation, materials ML and catalysis, quantum transport and superconductivity, robot simulation and robot model assets. License screening notes include ASE LGPL, GPAW GPL-3.0-or-later, pyiron_atomistics BSD-3-Clause, and per-robot-directory licensing in MuJoCo Menagerie. No third-party source trees, weights, datasets or robot assets imported.
+
+
+## Battery systems, semiconductor design, humanoid control & scientific agents — December 9, 2026
+
+See [Battery Systems, Semiconductor Design, Humanoid Control & Scientific Agents — Research Pass 11](BATTERY-SEMICONDUCTOR-HUMANOID-CONTROL-SCIENTIFIC-AGENTS-PASS-11.md). Adds BattMo, PyBOP and liionpack battery simulation; OpenROAD and OpenLane semiconductor design; ROS 2 control, OCS2, Pinocchio and Drake robotics; and scientific-agent discovery leads. Exact upstream licenses fetched for PyBOP (BSD-3-Clause), liionpack (MIT), OpenROAD (BSD-3-Clause), OpenLane (Apache-2.0), OCS2 (BSD-3-Clause), Pinocchio (BSD-2-Clause), Drake (BSD-3-Clause), and BattMo's GitHub listing (GPL-3.0). ROS 2 control README advertises Apache-2.0. PDKs, model weights, datasets, robot assets and third-party dependencies remain separate rights checks. No third-party source trees, PDKs, datasets, weights or robot assets imported.

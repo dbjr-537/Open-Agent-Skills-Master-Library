@@ -13,7 +13,6 @@ This pass extends the library beyond general-purpose agent frameworks into scien
 |---|---|---|---|
 | Agent Laboratory | https://github.com/SamuelSchmidgall/AgentLaboratory | LLM-agent workflow spanning literature review, experiment planning/execution, and research-report writing | README and LICENSE located; MIT source-code license stated. Catalogued; not imported. |
 | DeepChem | https://github.com/deepchem/deepchem | ML toolchain for drug discovery, quantum chemistry, materials science, and biology | README and MIT LICENSE fetched. Catalogued; not imported. |
-| ChemBench | https://github.com/ FutureHouse / ChemBench | Chemistry reasoning benchmark lead | Repository identity and exact upstream path require confirmation; discovery lead only. Do not import. |
 
 **Scientific reliability boundary:** research agents can draft hypotheses, code, and reports; their outputs are not validated scientific findings. Any generated literature claims, calculations, experimental protocols, and results require source checking, reproducible execution, domain review, and independent validation. External model/API access, model weights, datasets, and service terms are separate from a repository's code license.
 
@@ -50,7 +49,7 @@ This pass extends the library beyond general-purpose agent frameworks into scien
 | FreeCAD | https://github.com/FreeCAD/FreeCAD | Parametric 3D CAD and engineering model authoring | Candidate; verify current root and component licensing, bundled libraries, and asset terms before import. |
 | OpenFOAM Foundation | https://github.com/OpenFOAM/OpenFOAM-dev | Computational fluid dynamics | OpenFOAM Foundation states GPL distribution. Distinguish Foundation upstream from other vendor/community forks. |
 | FEniCSx / DOLFINx | https://github.com/FEniCS/dolfinx | Finite-element scientific computing | Candidate; inspect exact release license and third-party dependencies. |
-| Gmsh | https://github.com/live-clones/gmsh | 3D finite-element mesh generation | Discovery lead only; identify authoritative upstream and current license before cataloguing as verified. |
+| Gmsh | https://gitlab.onelab.info/gmsh/gmsh | 3D finite-element mesh generation | Official GitLab upstream lead; inspect exact license and third-party components before import. |
 | ParaView | https://github.com/Kitware/ParaView | Scientific visualization and analysis | Candidate; verify license and bundled third-party components. |
 
 ## F. Intake decisions and next checks

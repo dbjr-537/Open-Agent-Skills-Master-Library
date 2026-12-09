@@ -138,3 +138,15 @@ These are original starter templates, not imported or production-validated third
 - [Kestra](https://github.com/kestra-io/kestra)
 - [Microsoft MarkItDown](https://github.com/microsoft/markitdown)
 - [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF)
+
+
+## 11. Speech, voice, audio and music AI
+
+- [Speech and voice model catalog](../Audio-AI/SPEECH-AND-VOICE-MODEL-CATALOG.md) — ASR, TTS, voice conversion, diarization, translation and enhancement.
+- [Audio and music generation catalog](../Audio-AI/AUDIO-MUSIC-GENERATION-CATALOG.md) — text-to-music, lyrics-to-song, sound effects and audio editing.
+- [Audio processing and source separation catalog](../Audio-AI/AUDIO-PROCESSING-AND-SEPARATION-CATALOG.md) — stem separation, denoising, restoration, analysis and DAW tools.
+- [Audio dataset provenance checklist](../Research-and-Science/AUDIO-DATASET-PROVENANCE.md) — speech, music and environmental audio datasets.
+- [Local audio pipeline template](../Audio-AI/LOCAL-AUDIO-PIPELINE-TEMPLATE.md)
+- [Audio model evaluation runbook](../Research-and-Science/AUDIO-MODEL-EVALUATION-RUNBOOK.md)
+
+For every model, separate code licensing from model-weight and dataset licensing. For voice cloning, require documented permission from the speaker and rights to the source recordings. Never treat vocal isolation as permission to reuse the underlying recording. For generated music, do not promise copyright-free output or automatic commercial clearance.

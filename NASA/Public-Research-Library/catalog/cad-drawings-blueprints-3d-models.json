@@ -1,0 +1,60 @@
+{
+  "collection": "16_NASA_CAD_Engineering_Drawings_Blueprints_and_3D_Models",
+  "source": "NASA official websites and NASA NTRS",
+  "records": [
+    {
+      "title": "NASA 3D Resources portal",
+      "url": "https://www.nasa.gov/stem-content/nasa-3d-resources/",
+      "type": "3D models, images, textures and visualizations",
+      "rights": "Per-asset terms and attribution must be checked"
+    },
+    {
+      "title": "Rocket Engine Test Facility — Historic Documents",
+      "url": "https://www.nasa.gov/rocket-engine-test-facility-historic-documents/",
+      "type": "Historical facility drawings, specifications, test reports and flow diagrams",
+      "rights": "Check each linked document"
+    },
+    {
+      "title": "Rocket Engine Test Facility — Buildings and Systems",
+      "url": "https://www.nasa.gov/rocket-engine-test-facility-buildings-and-systems/",
+      "type": "Facility layout, systems documentation and linked building drawings",
+      "rights": "Check each linked document"
+    },
+    {
+      "title": "Rocket Engine Test Facility — Publications",
+      "url": "https://www.nasa.gov/rocket-engine-test-facility-publications/",
+      "type": "HAER reports, photographs and historical drawings",
+      "rights": "Check NASA/Library of Congress/NPS rights"
+    },
+    {
+      "title": "Rocket Engine Test Facility overview",
+      "url": "https://www.nasa.gov/rocket-engine-test-facility/",
+      "type": "Facility history, imagery and cutaway illustration",
+      "rights": "Check asset-level terms"
+    },
+    {
+      "title": "In-Space Propulsion Facility",
+      "url": "https://www.nasa.gov/centers-and-facilities/glenn/in-space-propulsion-facility/",
+      "type": "Full-scale upper-stage/engine simulated-space testing",
+      "rights": "NASA webpage; check individual assets"
+    },
+    {
+      "title": "Glenn Research Center ISP test capabilities",
+      "url": "https://www.nasa.gov/directorates/space-operations/rpt/propulsion-test-capabilities/test-capabilities-grc-isp/",
+      "type": "Facility capability description",
+      "rights": "NASA webpage; check individual assets"
+    },
+    {
+      "title": "JSC Propulsion Subsystems / White Sands Test Facility",
+      "url": "https://www.nasa.gov/reference/jsc-propulsion-subsystems/",
+      "type": "Propulsion test capabilities and facility overview",
+      "rights": "NASA webpage; check individual assets"
+    },
+    {
+      "title": "Historical spacecraft configuration drawing, NTRS 19660011778",
+      "url": "https://ntrs.nasa.gov/api/citations/19660011778/downloads/19660011778.pdf#page=130",
+      "type": "Historical spacecraft configuration drawing",
+      "rights": "Verify record rights and third-party content"
+    }
+  ]
+}

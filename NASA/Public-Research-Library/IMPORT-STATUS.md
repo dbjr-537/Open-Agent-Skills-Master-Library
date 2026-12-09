@@ -32,3 +32,13 @@ The initial research index is a starting batch. The NTRS service describes a muc
 - [Rights and mirroring policy](policy/rights-and-mirroring.md)
 - [NASA NTRS](https://ntrs.nasa.gov/)
 - [NASA STI API documentation](https://sti.nasa.gov/docs/20221122_OpenAPI_Documentation.pdf)
+
+
+## Expansion batches committed on 2026-12-09
+
+- `01_Robotics_and_Autonomous_Systems/EXPANSION-BATCH-02.md`: nine additional 2024–2026 records covering LASAR robotic laser welding, ABDOM-N, soft-robot control, ARMADAS multi-agent construction and Valkyrie humanoid demonstrations.
+- `02_Engines_Combustion_and_Propulsion/EXPANSION-BATCH-03.md`: eight records on hybrid-electric turbofans, engine transient control, distributed electric propulsion, superconducting electrical systems and low-NOx combustors.
+- `07_Sound_Acoustics_Vibration_and_Ultrasound/EXPANSION-BATCH-04.md`: four records/resources on lithium battery ultrasonic/guided-wave NDE, NASA NDE capabilities, EMAT and ceramic matrix composites.
+- Machine-readable indexes: `catalog/robotics-expansion-batch-02.json` and `catalog/propulsion-waves-materials-batches-03-04.json`.
+
+These are catalog/index additions. No new PDF, PPTX or video binaries were copied in these batches. Records with Public Use Permitted metadata are identified as candidates for later mirroring, subject to inspecting the full document for third-party material and checking current redistribution status.

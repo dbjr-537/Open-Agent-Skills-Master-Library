@@ -82,7 +82,7 @@ This pass broadens the collection beyond skills to local AI, coding agents, LLM 
 - https://github.com/comfyanonymous/ComfyUI — node-based generative media workflows.
 - https://github.com/AUTOMATIC1111/stable-diffusion-webui — Stable Diffusion web interface.
 - https://github.com/lllyasviel/Fooocus — image generation interface.
-- https://github.com/ coqui-ai/TTS — speech synthesis project; verify repository URL and current maintenance before import.
+- https://github.com/coqui-ai/TTS — speech synthesis project; verify repository URL and current maintenance before import.
 - https://github.com/SYSTRAN/faster-whisper — speech recognition inference.
 - https://github.com/ggerganov/whisper.cpp — optimized Whisper inference.
 - https://github.com/rhasspy/piper — local neural text-to-speech.
@@ -101,7 +101,7 @@ This pass broadens the collection beyond skills to local AI, coding agents, LLM 
 - https://huggingface.co/docs/hub/local-apps — official local deployment guide covering llama.cpp, LM Studio, Jan, Ollama, vLLM, SGLang, MLX-LM and other runtimes.
 - https://huggingface.co/docs/hub/en/agents-local — local agents connected to llama.cpp and compatible model endpoints.
 - https://huggingface.co/models?pipeline_tag=text-generation — text-generation model discovery.
-- https://huggingface.co/models?pipeline_tag= image-text-to-text — multimodal model discovery; validate exact URL syntax before using in automation.
+- https://huggingface.co/models?pipeline_tag=image-text-to-text — multimodal model discovery; validate exact URL syntax before using in automation.
 
 ## Bitbucket discovery note
 

@@ -115,3 +115,8 @@ See [Scientific AI, Chemistry, Biology, Robotics & Engineering — Research Pass
 ## Biomedical AI, neuroscience, quantum computing & robotics — December 9, 2026
 
 See [Biomedical AI, Neuroscience, Quantum Computing & Robotics — Research Pass 7](BIOMEDICAL-AI-NEUROSCIENCE-QUANTUM-ROBOTICS-PASS-7.md) for biomedical research agents, laboratory automation, neural simulation, quantum SDKs, and robotics/biomechanics simulation. Exact license files were fetched for Biomni, ToolUniverse, PyLabRobot, Brian 2, NEST, Cirq, PennyLane and MuJoCo; other entries remain metadata-only pending further verification. No upstream source trees or datasets were imported.
+
+
+## Advanced materials, protein design, medical imaging & quantum chemistry — December 9, 2026
+
+See [Advanced Materials, Protein Design, Medical Imaging & Quantum Chemistry — Research Pass 8](ADVANCED-MATERIALS-PROTEIN-DESIGN-MEDICAL-IMAGING-QUANTUM-CHEMISTRY-PASS-8.md). Includes materials-science workflows and APIs, quantum chemistry, protein prediction/design, medical imaging, neuroimaging, and multicellular simulation. Root licenses were fetched for PySCF, AlphaFold 2/3 code, ProteinMPNN, MONAI, TorchIO and Nilearn; model weights, databases, data assets, and other components have separate terms. No source trees or datasets were imported.

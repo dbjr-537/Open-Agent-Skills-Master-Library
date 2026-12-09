@@ -110,3 +110,20 @@ See [AI Agent Frameworks, Electromagnetics & Aerospace Simulation — Research P
 ## Scientific AI, chemistry, biology, robotics & engineering — December 9, 2026
 
 See [Scientific AI, Chemistry, Biology, Robotics & Engineering — Research Pass 6](SCIENTIFIC-AI-CHEMISTRY-BIOLOGY-ROBOTICS-ENGINEERING-PASS-6.md) for scientific research agents, computational chemistry, molecular simulation, bioinformatics workflows, robotics middleware/simulation, CAD/CAE, CFD, and numerical physics. License checks are mixed: some exact root licenses were fetched; others remain metadata-only pending package-level or component-level review. No third-party source trees were imported in this pass.
+
+
+## Fourth expansion — autonomous coding agents
+
+| Source project | Upstream | Status | Notes |
+|---|---|---|---|
+| OpenCode | https://github.com/anomalyco/opencode | License indicated: MIT; not imported | GitHub repository page displays MIT; inspect exact current LICENSE and nested components before redistribution |
+| mini-SWE-agent | https://github.com/SWE-agent/mini-swe-agent | Discovered; not imported | SWE-agent maintainers identify this as their primary current development direction |
+| SWE-agent | https://github.com/SWE-agent/SWE-agent | License indicated: MIT; not imported | Upstream README recommends mini-SWE-agent for new use; retain as research baseline |
+| Aider | https://github.com/Aider-AI/aider | Discovered; not imported | Verify current license and dependencies |
+| Goose | https://github.com/block/goose | Discovered; not imported | Verify current license and execution/security boundaries |
+| Qwen Code | https://github.com/QwenLM/qwen-code | Discovered; not imported | Verify current license and bundled components |
+| Cline | https://github.com/cline/cline | Discovered; not imported | Verify current license and extension dependencies |
+| Kilo Code | https://github.com/Kilo-Org/kilocode | Discovered; not imported | Verify current license and components |
+| Codex CLI | https://github.com/openai/codex | Discovered; not imported | Verify current license and sandbox/approval configuration |
+| Gemini CLI | https://github.com/google-gemini/gemini-cli | Discovered; not imported | Verify current license and provider/runtime coupling |
+| AgentSWE benchmark | https://github.com/VectorSpaceLab/AgentSWE | Discovered; not imported | Benchmark for agent creation, editing, and optimization; inspect task/data terms |

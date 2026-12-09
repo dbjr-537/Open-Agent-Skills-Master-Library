@@ -170,6 +170,6 @@ These are original starter templates, not imported or production-validated third
 - SMPL-X: https://github.com/vchoutas/smplx
 - HY-Motion: https://github.com/Tencent-Hunyuan/HY-Motion-1.0
 
-See the [generative model catalog](../AI-3D/GENERATIVE-3D-MODEL-CATALOG.md), [geometry toolkit](../AI-3D/3D-RECONSTRUCTION-MESH-AND-GEOMETRY-TOOLKIT.md), [CAD catalog](../AI-3D/CAD-PROCEDURAL-MODELING-AND-ENGINEERING-CATALOG.md), [rigging and motion catalog](../AI-3D/RIGGING-MOTION-CAPTURE-AND-CHARACTER-ANIMATION-CATALOG.md), [local production pipeline](../AI-3D/LOCAL-3D-ASSET-PRODUCTION-PIPELINE.md), and [dataset/evaluation register](3D-MODEL-DATASET-PROVENANCE-AND-EVALUATION.md).
+See the [generative model catalog](../AI-3D/GENERATIVE-3D-MODEL-CATALOG.md), [geometry toolkit](../AI-3D/3D-RECONSTRUCTION-MESH-AND-GEOMETRY-TOOLKIT.md), [CAD catalog](../AI-3D/CAD-PROCEDURAL-MODELING-AND-ENGINEERING-CATALOG.md), [rigging and motion catalog](../AI-3D/RIGGING-MOTION-CAPTURE-AND-CHARACTER-ANIMATION-CATALOG.md), [local production pipeline](../AI-3D/LOCAL-3D-ASSET-PRODUCTION-PIPELINE.md), and [dataset/evaluation register](../Research-and-Science/3D-MODEL-DATASET-PROVENANCE-AND-EVALUATION.md).
 
 Record source, code, weights, model assets, datasets and dependencies separately. Do not infer commercial rights from an open repository.

@@ -138,3 +138,13 @@ These are original starter templates, not imported or production-validated third
 - [Kestra](https://github.com/kestra-io/kestra)
 - [Microsoft MarkItDown](https://github.com/microsoft/markitdown)
 - [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF)
+
+
+## 17. Software engineering benchmarks and evaluation
+
+- Benchmark catalog: `Research-and-Science/SOFTWARE-ENGINEERING-BENCHMARK-CATALOG.md`
+- Benchmark runbook: `Research-and-Science/SOFTWARE-ENGINEERING-BENCHMARK-RUNBOOK.md`
+- AI code review checklist: `Developer-Tools/Coding-Templates/AI-CODE-REVIEW-CHECKLIST.md`
+- Agent benchmark task specification: `AI-Agents/AGENT-BENCHMARK-TASK-SPECIFICATION.md`
+
+Coverage includes real-world issue repair, multimodal and multilingual software tasks, synthetic engineering data, sandbox execution, repository construction from requirements, code review, and reproducible evaluation.

@@ -37,6 +37,11 @@ This register tracks candidate upstream projects for staged import. **A listing 
 - https://gitlab.com/explore/projects/topics/skills
 - https://about.gitlab.com/gitlab-duo/prompt-library/
 
+
+## AI software candidate intake — December 2026
+
+See [AI Software Candidate Intake — Research Pass 2](AI-SOFTWARE-CANDIDATES-PASS-2.md) for candidate GitHub projects, GitLab discovery leads, model-card requirements and the Bitbucket search status. These are catalogued candidates only; no source files are claimed imported.
+
 ## Import policy
 
 1. Preserve each upstream repository as its own named folder; do not merge source trees.

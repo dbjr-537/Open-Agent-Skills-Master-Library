@@ -164,4 +164,4 @@ See [Battery Systems, Semiconductor Design, Humanoid Control & Scientific Agents
 | SMPL-X | https://github.com/vchoutas/smplx | Catalogued; not imported | Model assets and access terms are separate |
 | HY-Motion | https://github.com/Tencent-Hunyuan/HY-Motion-1.0 | Catalogued; not imported | Verify current code and weight license |
 
-See [3D dataset provenance and evaluation](3D-MODEL-DATASET-PROVENANCE-AND-EVALUATION.md) for Objaverse, ShapeNet, ScanNet, motion-capture datasets and per-asset rights checks. No upstream source trees, checkpoints, datasets or 3D assets were imported in this pass.
+See [3D dataset provenance and evaluation](../Research-and-Science/3D-MODEL-DATASET-PROVENANCE-AND-EVALUATION.md) for Objaverse, ShapeNet, ScanNet, motion-capture datasets and per-asset rights checks. No upstream source trees, checkpoints, datasets or 3D assets were imported in this pass.

@@ -44,3 +44,15 @@ Each imported source folder should retain the upstream repository's original str
 ## Import log
 
 See [MASTER-CATALOG/IMPORT-LOG.md](MASTER-CATALOG/IMPORT-LOG.md).
+
+
+## AI automation and engineering library
+
+- [AI Models, Skills, Agents & Automation Master Index](MASTER-CATALOG/AI-AUTOMATION-LIBRARY-INDEX.md)
+- [Local AI Model Runtime Guide](AI-Models/LOCAL-MODEL-RUNTIME-GUIDE.md)
+- [Agent Skill Development Template](Skills/SKILL-DEVELOPMENT-TEMPLATE.md)
+- [Agent Design Template](AI-Agents/AGENT-DESIGN-TEMPLATE.md)
+- [Agent Pipeline R&D Template](Agent-Workflows/PIPELINE-RD-TEMPLATE.md)
+- [Document OCR Workflow Template](Automation/Templates/DOCUMENT-OCR-WORKFLOW.md)
+
+The new catalog and templates are local documentation and original starter materials. Upstream candidate projects remain catalogued only until rights-aware import is completed and recorded in the import log.

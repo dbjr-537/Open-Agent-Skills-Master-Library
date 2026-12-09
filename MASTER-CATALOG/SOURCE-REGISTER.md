@@ -101,3 +101,7 @@ The candidates above are discovery records, not imported source trees. Confirm c
 | Awesome AI Radar | https://github.com/mmaxpo/awesome-ai-radar | Found through current web research | Discovery index only; each upstream project must be separately reviewed | Catalogued only |
 
 Searches also surfaced Microsoft MarkItDown, PaddleOCR, Tesseract, Docling, Unstructured, Scrapling and Firecrawl as document-ingestion and web-data candidates. These are catalogued as leads; this pass did not import their source trees.
+
+## AI agents, electromagnetics and aerospace simulation — December 9, 2026
+
+See [AI Agent Frameworks, Electromagnetics & Aerospace Simulation — Research Pass 5](AI-AGENTS-ELECTROMAGNETICS-AEROSPACE-PASS-5.md) for agent framework candidates, Meep/openEMS/CSXCAD, OpenMagnetics discovery, RocketPy and spacecraft simulation leads. All are catalogued candidates; no third-party source trees were imported in this pass.

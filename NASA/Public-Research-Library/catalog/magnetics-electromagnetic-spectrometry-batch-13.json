@@ -1,0 +1,124 @@
+{
+  "collection": "17_Magnetics_Electromagnetic_Manipulation_and_Spectrometry",
+  "records": [
+    {
+      "ntrs_id": "20200000447",
+      "title": "Magnetic Levitation for Long-Life Space Mechanisms: Technology Assessment and Remaining Challenges",
+      "url": "https://ntrs.nasa.gov/citations/20200000447",
+      "topic": "magnetic levitation and bearings",
+      "rights": "Public; verify complete record"
+    },
+    {
+      "ntrs_id": "19730003772",
+      "title": "Magnetic bearings for spacecraft",
+      "url": "https://ntrs.nasa.gov/archive/nasa/casi.ntrs.nasa.gov/19730003772.pdf",
+      "topic": "permanent magnets and electromagnetic rotor control",
+      "rights": "Work of US Government; Public Use Permitted"
+    },
+    {
+      "ntrs_id": "19930018367",
+      "title": "Magnetic bearings: Fifty years of progress",
+      "url": "https://ntrs.nasa.gov/citations/19930018367",
+      "topic": "passive and active magnetic bearings",
+      "rights": "Work of US Government; Public Use Permitted"
+    },
+    {
+      "ntrs_id": "19980237975",
+      "title": "Magnetic Suspension Technology Development",
+      "url": "https://ntrs.nasa.gov/citations/19980237975",
+      "topic": "magnetic suspension, eddy currents, controls",
+      "rights": "Work of US Government; Public Use Permitted"
+    },
+    {
+      "ntrs_id": "20240006323",
+      "title": "Development of Data Reduction Methods for Dynamic Stability Tests in a Magnetic Suspension and Balance System",
+      "url": "https://ntrs.nasa.gov/citations/20240006323",
+      "topic": "magnetic suspension, motion tracking, dynamic stability",
+      "rights": "Check record"
+    },
+    {
+      "ntrs_id": "20000025497",
+      "title": "Magnetically Actuated Propellant Orientation",
+      "url": "https://ntrs.nasa.gov/archive/nasa/casi.ntrs.nasa.gov/20000025497.pdf",
+      "topic": "magnetic manipulation of fluids in low gravity",
+      "rights": "Check record"
+    },
+    {
+      "ntrs_id": "20000036592",
+      "title": "Magnetically Actuated Propellant Orientation Experiment",
+      "url": "https://ntrs.nasa.gov/search.jsp?R=20000036592",
+      "topic": "ferrofluid analog experiments",
+      "rights": "Check record"
+    },
+    {
+      "ntrs_id": "20020039337",
+      "title": "Dynamics of a Finite Liquid Oxygen Column in a Pulsed Magnetic Field",
+      "url": "https://ntrs.nasa.gov/citations/20020039337",
+      "topic": "pulsed electromagnets and LOX transport",
+      "rights": "Work of US Government; Public Use Permitted"
+    },
+    {
+      "ntrs_id": "20170003329",
+      "title": "The Magnetospheric Multiscale Magnetometers",
+      "url": "https://ntrs.nasa.gov/citations/20170003329",
+      "topic": "fluxgate magnetometer architecture and calibration",
+      "rights": "Check record"
+    },
+    {
+      "ntrs_id": "20120009632",
+      "title": "Search Coil vs. Fluxgate Magnetometer Measurements at Interplanetary Shocks",
+      "url": "https://ntrs.nasa.gov/citations/20120009632",
+      "topic": "sensor bandwidth and high-rate magnetic fluctuations",
+      "rights": "Work of US Government; Public Use Permitted"
+    },
+    {
+      "ntrs_id": "20170003326",
+      "title": "Wave Telescope Technique for MMS Magnetometer",
+      "url": "https://ntrs.nasa.gov/citations/20170003326",
+      "topic": "wave vectors and magnetic fluctuation spectra",
+      "rights": "Check record"
+    },
+    {
+      "ntrs_id": "19990095605",
+      "title": "Principles of Space Plasma Wave Instrument Design",
+      "url": "https://ntrs.nasa.gov/citations/19990095605",
+      "topic": "magnetic antennas and wave instrumentation",
+      "rights": "Third-party copyright; link only"
+    },
+    {
+      "ntrs_id": "19960016982",
+      "title": "The Polar Plasma Wave Instrument",
+      "url": "https://ntrs.nasa.gov/api/citations/19960016982/downloads/19960016982.pdf",
+      "topic": "electric and magnetic wave sensors",
+      "rights": "Inspect record"
+    },
+    {
+      "ntrs_id": "20160014655",
+      "title": "Exploring the Use of Alfvén Waves in Magnetometer Calibration at Geosynchronous Orbit",
+      "url": "https://ntrs.nasa.gov/citations/20160014655",
+      "topic": "wave-based sensor calibration",
+      "rights": "Check record"
+    },
+    {
+      "ntrs_id": "20110013322",
+      "title": "The Solar Wind as a Laboratory for the Study of Magnetofluid Turbulence",
+      "url": "https://ntrs.nasa.gov/archive/nasa/casi.ntrs.nasa.gov/20110013322.pdf",
+      "topic": "magnetized plasma turbulence",
+      "rights": "Check record"
+    },
+    {
+      "ntrs_id": "20210011071",
+      "title": "2020 MSFC Research and Technology Report — Correlated Electromagnetic Levitation Actuator",
+      "url": "https://ntrs.nasa.gov/api/citations/20210011071/downloads/2020%20R%26T%20Report%202021_0401.pdf",
+      "topic": "reaction sphere, permanent magnets, electromagnets and Hall sensing",
+      "rights": "Inspect full report"
+    },
+    {
+      "ntrs_id": "20210022527",
+      "title": "Correlated Electromagnetic Levitation Actuator: A Reaction Sphere",
+      "url": "https://ntrs.nasa.gov/api/citations/20210022527/downloads/CELA_AIAA_ASCEND_Full_Paper_NASA_Marshall.pdf",
+      "topic": "multi-axis levitation and drive architecture",
+      "rights": "Review publication rights"
+    }
+  ]
+}

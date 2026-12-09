@@ -1,0 +1,7 @@
+# Core exercises
+numpy>=1.26
+scikit-learn>=1.4
+pytest>=8.0
+
+# Optional mini-LLM dependency; install a platform-appropriate PyTorch build separately.
+# torch>=2.2

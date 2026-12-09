@@ -125,3 +125,38 @@ See [Advanced Materials, Protein Design, Medical Imaging & Quantum Chemistry —
 ## Batteries, electromagnetics, semiconductors & scientific workflows — December 9, 2026
 
 See [Batteries, Electromagnetics, Semiconductor TCAD & Scientific Materials Workflows — Research Pass 9](BATTERIES-ELECTROMAGNETICS-SEMICONDUCTORS-SCIENTIFIC-WORKFLOWS-PASS-9.md). Includes battery modeling, multiphysics and electromagnetic solvers, semiconductor TCAD, materials-data interoperability, scientific workflow orchestration, and molecular/particle simulation. PyBaMM BSD-3-Clause, DEVSIM Apache-2.0, OPTIMADE specification CC BY 4.0, LAMMPS GPL-2.0 and Elmer's reported GPL/LGPL component terms are recorded with appropriate caveats. No third-party source trees or datasets imported.
+
+
+## Coding models, local inference and code datasets — December 9, 2026
+
+| Source project / family | Upstream | Import status | Notes |
+|---|---|---|---|
+| Qwen coder model families | https://huggingface.co/Qwen ; https://github.com/QwenLM | Catalogued; not imported | Verify exact model-card and checkpoint license; family-level assumptions prohibited |
+| DeepSeek Coder model families | https://huggingface.co/deepseek-ai ; https://github.com/deepseek-ai | Catalogued; not imported | Verify checkpoint-specific terms, architecture and training-data disclosures |
+| BigCode / StarCoder / StarCoder2 | https://huggingface.co/bigcode ; https://github.com/bigcode-project | Catalogued; not imported | OpenRAIL-M terms; not equivalent to MIT/Apache |
+| Google CodeGemma / Gemma | https://huggingface.co/google ; https://ai.google.dev/gemma | Catalogued; not imported | Gemma terms are distinct; inspect exact release |
+| IBM Granite Code | https://huggingface.co/ibm-granite ; https://github.com/ibm-granite | Catalogued; not imported | Check individual model and bundled assets |
+| Mistral Codestral / Devstral | https://huggingface.co/mistralai ; https://github.com/mistralai | Catalogued; not imported | Terms vary by checkpoint and release; verify commercial conditions |
+| OpenCoder | https://huggingface.co/infly/OpenCoder | Catalogued; not imported | Verify canonical repo, license and dataset terms |
+| Replit code models | https://huggingface.co/replit | Catalogued; not imported | Verify exact checkpoint license |
+| Microsoft Phi | https://huggingface.co/microsoft | Catalogued; not imported | License varies by release |
+| Meta Llama code-capable models | https://huggingface.co/meta-llama | Catalogued; not imported | Llama Community License; not Apache/MIT |
+| OpenAI gpt-oss | https://huggingface.co/openai | Catalogued; not imported | Verify model card and separate components |
+| llama.cpp | https://github.com/ggml-org/llama.cpp | Catalogued; not imported | Local CPU/GPU inference; check build/backend support |
+| Ollama | https://github.com/ollama/ollama | Catalogued; not imported | Local model manager/API; check packaged model terms |
+| vLLM | https://github.com/vllm-project/vllm | Catalogued; not imported | High-throughput serving; check architecture support |
+| SGLang | https://github.com/sgl-project/sglang | Catalogued; not imported | Serving and structured generation |
+| MLX | https://github.com/ml-explore/mlx | Catalogued; not imported | Apple silicon runtime/framework |
+| ExLlamaV2 | https://github.com/turboderp-org/exllamav2 | Catalogued; not imported | Specialized quantized inference; verify maintenance and format support |
+| TensorRT-LLM | https://github.com/NVIDIA/TensorRT-LLM | Catalogued; not imported | NVIDIA optimized serving; check version and component terms |
+| Transformers | https://github.com/huggingface/transformers | Catalogued; not imported | Model loading and research framework |
+| The Stack / BigCode datasets | https://www.bigcode-project.org/docs/about/the-stack/ | Catalogued; not imported | Individual records retain source license obligations; preserve provenance and opt-out handling |
+| CodeSearchNet | https://github.com/github/CodeSearchNet | Catalogued; not imported | Check dataset license and underlying source terms |
+| HumanEval | https://github.com/openai/human-eval | Catalogued; not imported | Benchmark code; isolate execution |
+| MBPP | https://github.com/google-research/google-research/tree/master/mbpp | Catalogued; not imported | Verify dataset-specific terms |
+| LiveCodeBench | https://github.com/LiveCodeBench/LiveCodeBench | Catalogued; not imported | Time-aware benchmark; verify release split and task terms |
+| BigCodeBench | https://github.com/bigcode-project/bigcodebench | Catalogued; not imported | Practical code benchmark; review task and execution terms |
+| Aider Polyglot | https://github.com/Aider-AI/aider | Catalogued; not imported | Edit-oriented benchmark; harness-dependent |
+| SWE-bench | https://github.com/SWE-bench/SWE-bench | Catalogued; not imported | Repository task data has source-level terms |
+
+This pass created local research guides and templates only. No model weights, datasets, or third-party source trees were copied into the repository. Current model rankings and hosted API free tiers are intentionally not hard-coded because they change frequently; re-check official model cards and provider pricing before deployment.

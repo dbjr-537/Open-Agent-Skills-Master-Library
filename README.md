@@ -64,3 +64,14 @@ The new catalog and templates are local documentation and original starter mater
 - [AI skill evaluation framework](Research-and-Science/AI-SKILL-EVALUATION/README.md)
 - [Agentic RAG workflow template](Automation/Templates/AGENTIC-RAG-WORKFLOW.md)
 - [OCR benchmark and test plan](Research-and-Science/Document-Processing-OCR/BENCHMARK-AND-TEST-PLAN.md)
+
+
+### Coding models and local inference
+
+- [Coding model catalog](AI-Models/CODING-MODEL-CATALOG.md)
+- [Local inference runtime matrix](AI-Models/LOCAL-INFERENCE-RUNTIME-MATRIX.md)
+- [Code dataset provenance checklist](Research-and-Science/CODE-DATASET-PROVENANCE.md)
+- [Local coding model deployment template](Developer-Tools/Coding-Templates/LOCAL-CODING-MODEL-DEPLOYMENT.md)
+- [Coding model evaluation runbook](Research-and-Science/CODING-MODEL-EVALUATION-RUNBOOK.md)
+
+This expansion adds original research and operational templates. Model families, runtimes and datasets are discovery leads unless the source register and import log explicitly confirm an upstream source import. Model weights and datasets have their own licenses and provenance requirements.

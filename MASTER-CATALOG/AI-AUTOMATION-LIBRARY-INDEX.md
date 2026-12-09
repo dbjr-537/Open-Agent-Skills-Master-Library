@@ -138,3 +138,16 @@ These are original starter templates, not imported or production-validated third
 - [Kestra](https://github.com/kestra-io/kestra)
 - [Microsoft MarkItDown](https://github.com/microsoft/markitdown)
 - [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF)
+
+
+## 10. Coding models, local inference and code datasets
+
+- [Coding model catalog](../AI-Models/CODING-MODEL-CATALOG.md) — model families, model-card intake fields, licensing and benchmark references.
+- [Local inference runtime matrix](../AI-Models/LOCAL-INFERENCE-RUNTIME-MATRIX.md) — llama.cpp, Ollama, vLLM, SGLang, MLX, ExLlamaV2, TensorRT-LLM, LM Studio and Transformers.
+- [Code dataset provenance checklist](../Research-and-Science/CODE-DATASET-PROVENANCE.md) — The Stack, CodeSearchNet, benchmark datasets and rights/provenance controls.
+- [Local coding model deployment template](../Developer-Tools/Coding-Templates/LOCAL-CODING-MODEL-DEPLOYMENT.md)
+- [Coding model evaluation runbook](../Research-and-Science/CODING-MODEL-EVALUATION-RUNBOOK.md)
+
+Treat open weights, open source, source-available licenses and hosted APIs as distinct categories. Verify each exact model revision's license, tokenizer, chat template, architecture support, training-data disclosure and commercial conditions. Never infer a model's license from another checkpoint in the same family.
+
+For code datasets, preserve source-level licenses and provenance. A dataset's top-level terms do not automatically erase the rights and obligations attached to individual source records.

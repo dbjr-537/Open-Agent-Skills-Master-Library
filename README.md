@@ -56,3 +56,11 @@ See [MASTER-CATALOG/IMPORT-LOG.md](MASTER-CATALOG/IMPORT-LOG.md).
 - [Document OCR Workflow Template](Automation/Templates/DOCUMENT-OCR-WORKFLOW.md)
 
 The new catalog and templates are local documentation and original starter materials. Upstream candidate projects remain catalogued only until rights-aware import is completed and recorded in the import log.
+
+
+### Research, skill curation and evaluation
+
+- [Skill ingestion and catalog pipeline](AI-Agents/SKILL-INGESTION-AND-CATALOG-PIPELINE.md)
+- [AI skill evaluation framework](Research-and-Science/AI-SKILL-EVALUATION/README.md)
+- [Agentic RAG workflow template](Automation/Templates/AGENTIC-RAG-WORKFLOW.md)
+- [OCR benchmark and test plan](Research-and-Science/Document-Processing-OCR/BENCHMARK-AND-TEST-PLAN.md)

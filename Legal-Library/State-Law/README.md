@@ -85,3 +85,7 @@ Build comparison tables for business formation, contracts, employment, wage/hour
 
 ## Validation rule
 Do not assume that a code website is official merely because it looks governmental or is linked by a legal directory. Record the publisher and official-status disclaimer. Verify high-impact provisions against the state's official legislature, secretary of state, court, or agency source.
+
+
+## State-by-state collections
+- [North Carolina](North-Carolina/README.md) — initial state collection, agency directory, courts, administrative law, session-law history, and statutory subject map.

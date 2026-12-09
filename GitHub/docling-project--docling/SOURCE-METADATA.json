@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/docling-project/docling",
+  "repository": "docling-project/docling",
+  "source_commit": "6967150595bb60d67bbca17c5bce398049c23f1f",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "document-ai",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

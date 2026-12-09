@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/milvus-io/milvus",
+  "repository": "milvus-io/milvus",
+  "source_commit": "1b05dd5d8cad4d2355eef498f8e789765359c1e6",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "vector-database",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "master"
+}

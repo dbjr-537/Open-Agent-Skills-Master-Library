@@ -1,0 +1,74 @@
+name: Docs - Test cookbooks
+env:
+  # Retry transient PyPI/network failures longer before failing the build.
+  PIP_RETRIES: 8
+  PIP_DEFAULT_TIMEOUT: 30
+  UV_HTTP_TIMEOUT: 30
+  UV_HTTP_RETRIES: 8
+on:
+  workflow_dispatch:
+    inputs:
+      install_opik:
+        description: 'Enable opik installation from source files'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+permissions:
+  contents: read
+
+jobs:
+  test-notebooks:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest]
+        python-version: ["3.12"]
+        notebooks:
+          - apps/opik-documentation/documentation/docs/cookbook/quickstart_notebook.ipynb
+          - apps/opik-documentation/documentation/docs/cookbook/evaluate_hallucination_metric.ipynb
+          - apps/opik-documentation/documentation/docs/cookbook/evaluate_moderation_metric.ipynb
+          - apps/opik-documentation/documentation/docs/cookbook/langchain.ipynb
+          - apps/opik-documentation/documentation/docs/cookbook/langgraph.ipynb
+          - apps/opik-documentation/documentation/docs/cookbook/llama-index.ipynb
+          - apps/opik-documentation/documentation/docs/cookbook/openai.ipynb
+          - apps/opik-documentation/documentation/docs/cookbook/litellm.ipynb
+          - apps/opik-documentation/documentation/docs/cookbook/ragas.ipynb
+          - apps/opik-documentation/documentation/docs/cookbook/dspy.ipynb
+          - apps/opik-documentation/documentation/docs/cookbook/crewai.ipynb
+          - apps/opik-documentation/documentation/docs/cookbook/instructor.ipynb
+    env:
+      NOTEBOOK_TO_TEST: ${{ matrix.notebooks }}
+      OPIK_SENTRY_ENABLE: False
+      OPIK_ANALYTICS_ENABLE: False
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Install dependencies
+        run: |
+          uv pip install --system -U ipython nbconvert
+      - name: Install opik from source files (optional)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.install_opik == 'true' }}
+        run: uv pip install --system sdks/python
+      - name: Prepare env variables
+        run: |
+          directory=$(dirname -- "${NOTEBOOK_TO_TEST}")
+          notebook=$(basename -- "${NOTEBOOK_TO_TEST}")
+          echo "TEST_DIRECTORY=${directory}"  >> "$GITHUB_ENV"
+          echo "TEST_NOTEBOOK=${notebook}" >> "$GITHUB_ENV"
+      - name: Test notebook
+        run: |
+          cd "$TEST_DIRECTORY" || exit
+          python -X faulthandler "$(which ipython)" "$TEST_NOTEBOOK"
+        env:
+          OPENAI_API_KEY: ${{ secrets.DOCS_OPENAI_API_KEY }}
+          OPIK_API_KEY: ${{ secrets.COMET_API_KEY }}
+          OPIK_WORKSPACE: ${{ secrets.COMET_WORKSPACE }}

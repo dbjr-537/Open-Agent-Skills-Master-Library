@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/OpenHands/OpenHands",
+  "repository": "All-Hands-AI/OpenHands",
+  "source_commit": "f6fad70590353622a2ece3ce3a733c569938b55d",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "coding-agent",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

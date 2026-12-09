@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/facebookresearch/faiss",
+  "repository": "facebookresearch/faiss",
+  "source_commit": "b36ac6d7a4bd5576c74bb2e980c7af06aa3c5d76",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "vector-database",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

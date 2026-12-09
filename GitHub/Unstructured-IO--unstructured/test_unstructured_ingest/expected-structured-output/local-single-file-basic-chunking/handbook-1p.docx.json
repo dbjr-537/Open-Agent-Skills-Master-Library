@@ -1,0 +1,766 @@
+[
+  {
+    "type": "CompositeElement",
+    "element_id": "85002882dd396da0b1b82c925b002be5",
+    "text": "US Trustee Handbook\n\nCHAPTER 1\n\nINTRODUCTION\n\nCHAPTER 1 – INTRODUCTION\n\nA. PURPOSE",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "emphasized_text_contents": [
+        "CHAPTER 1",
+        "INTRODUCTION"
+      ],
+      "emphasized_text_tags": [
+        "b",
+        "b"
+      ],
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJztlV1r2zAUhv+K0fWS2PKXtLvSFdKbJqTJVRuMLB07ppZkZHlLFvrfJyVN147AGNtgLbuydM57Ph+E7/YIWpCgbNEI9DFAMQdGCa8gFGlOsoyyEjBP4rSiVRoKhj4ESIJlglnm9HvkD0WvB8PhcO/AyKbvG6364kl0t0dSC++O44iQx7XLYYBrI4pWc2a1OUYyu/EtTDZawsQMSoGZfNHmYTKo3pqB28GAeH2BLZNdCyOheT/ZMCVKrR9GUTd2hi16fHSVqqYFu+t8ecS6rm1cRdfd5LMSY92B2sq20kYy2490VTUcXOjgNzJ2tUVnNAc3jqplOz55/BI2wASYotLaus+pQGcayczOC1qm6oHV0PsNIFA1Wvt2LGytV65ug6UZegsQTJ/69lGnRNNDeuQifiRUCUoJE0kiIKVpmtOYYJFn7pCXJSb87REC2W1Y33wFUfjtFFwr6+Y9Lu5yejFfXi2CCK3PSC2rj7Ly4P5LrM+gdNbOWQo1yBL8diJn6e2udSYmDw0oX6lFL6F/H+YF6pVyXUKtjR9r6ZVnqJdEhFSkCReACQlFzkRMswxCFnJeluU7o359s1zMPq0ul9ezm/cA/tU8v8w+TrOUsKTKsXDIywqHGYcy4zHGQCv89tj/67ie32lwP+AwioPf4sczwDmN3C81SoigCU7zPIoT8Nc4osl/fn+a38X43s5Xi/ns9uontNbfALi1FOU="
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "80f07bed3e4ae2a612e9180c2f1a2f6b",
+    "text": "The United States Trustee appoints and supervises standing trustees and monitors and supervises cases under chapter 13 of title 11 of the United",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJx1VNtu2zAM/RXCTymQOkmzdtn2tgLFnoZi7Z62IaAlOhYqS4ZENQ2K/vtIJ9ktHRDENsXL4eGhvj1X5KmnwGtnq/dQoW2XV4vLZknN/MLO5+3FpVm9Wb0hu1iZd9RWU6h6YrTIKP7Plb6scyzJ0Pg9UOpdzi6GvD44fXuu+mj1eLlcrFYvPyRHIhOTXftokGPaRyJ3CmHWxZ5mqYRAabaN6WFWQuZUDJdE9u8PesJ+8HRuo8mzDoNtYnw4Xwy1GJ6qlxep1DpPvBto7G4YvJOKgm72GGwdBwpPvW9j6pHzeWxbZ0hCizJSS207pGhI2gmb3tfHEyXBY9gU3FDWBisKm0rbGsSyDqVvSHtaiCXzzosJ+xFA0Eq+UlxMT6ym+47ga3BMFu4YmTLcp5KZCARtdIEzSF+QizD76LKcZxaDIALeO+4d+ihJYjrxNqj/JVhKYDocWJ6LJcQW2LEnWCzG9xMU1zKyGuBiBV/ru/q6hu9lPse3cLm6mjRncqLAPx0on4LMvEgwZhgwsaYUTYAt7H5Vfy3VFEjaabzLnfhFgegxuVaDFNIQs9NpvQ7xSNRtipuEPUwOL2cgEep+KB+3EtPsAE+oA457R2qUuykYUZXbv0Y5SGM3msMF+Ql3Anc6UvxfOP9QAzbKWYgMgwSLegRGW7wfk5io8mVSYDzu4bFTj9sP4BhyF4u3Y3xDUPKeY+mkNFkGWCRW5AueNuhBC2Ay3ZgbA/pddvmA56T1Xh6as8XeeYcJto47SeHpEYOijSIg3eMjpI8YHlIZ2OxGcUzhhmSsUvZL8TR6/eFxq4tjZUlhMh6fKWs70IX30Pz2S3q4Z1SVqn0LYBHl31JZXsgyvS4gsV7XN/WXP6z11QTPJktV6d3psggmCkbkKctqVQFt9D5uBTIalgsA7t0gA7cyDVWi1dlz5/LvkTaFlRGBq8l0NkZ4kghRD/TipZfartZ74nj1fMaU5OJ5pHvd+5cfPwHez+SQ"
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "1abe685eb8dfed0f2266d6cf793d7e6b",
+    "text": "le 11 of the United States Code. 28 U.S.C. § 586(b). The Handbook, issued as part of our duties under 28 U.S.C. § 586, establishes or clarifies the",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJx1VNtu2zAM/RXCTymQOkmzdtn2tgLFnoZi7Z62IaAlOhYqS4ZENQ2K/vtIJ9ktHRDENsXL4eGhvj1X5KmnwGtnq/dQoW2XV4vLZknN/MLO5+3FpVm9Wb0hu1iZd9RWU6h6YrTIKP7Plb6scyzJ0Pg9UOpdzi6GvD44fXuu+mj1eLlcrFYvPyRHIhOTXftokGPaRyJ3CmHWxZ5mqYRAabaN6WFWQuZUDJdE9u8PesJ+8HRuo8mzDoNtYnw4Xwy1GJ6qlxep1DpPvBto7G4YvJOKgm72GGwdBwpPvW9j6pHzeWxbZ0hCizJSS207pGhI2gmb3tfHEyXBY9gU3FDWBisKm0rbGsSyDqVvSHtaiCXzzosJ+xFA0Eq+UlxMT6ym+47ga3BMFu4YmTLcp5KZCARtdIEzSF+QizD76LKcZxaDIALeO+4d+ihJYjrxNqj/JVhKYDocWJ6LJcQW2LEnWCzG9xMU1zKyGuBiBV/ru/q6hu9lPse3cLm6mjRncqLAPx0on4LMvEgwZhgwsaYUTYAt7H5Vfy3VFEjaabzLnfhFgegxuVaDFNIQs9NpvQ7xSNRtipuEPUwOL2cgEep+KB+3EtPsAE+oA457R2qUuykYUZXbv0Y5SGM3msMF+Ql3Anc6UvxfOP9QAzbKWYgMgwSLegRGW7wfk5io8mVSYDzu4bFTj9sP4BhyF4u3Y3xDUPKeY+mkNFkGWCRW5AueNuhBC2Ay3ZgbA/pddvmA56T1Xh6as8XeeYcJto47SeHpEYOijSIg3eMjpI8YHlIZ2OxGcUzhhmSsUvZL8TR6/eFxq4tjZUlhMh6fKWs70IX30Pz2S3q4Z1SVqn0LYBHl31JZXsgyvS4gsV7XN/WXP6z11QTPJktV6d3psggmCkbkKctqVQFt9D5uBTIalgsA7t0gA7cyDVWi1dlz5/LvkTaFlRGBq8l0NkZ4kghRD/TipZfartZ74nj1fMaU5OJ5pHvd+5cfPwHez+SQ",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "a9012d27166d14371c4c502ef0b949e1",
+    "text": "es or clarifies the position of the United States Trustee Program (Program) on the duties owed by a standing trustee to the debtors, creditors, other",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJx1VNtu2zAM/RXCTymQOkmzdtn2tgLFnoZi7Z62IaAlOhYqS4ZENQ2K/vtIJ9ktHRDENsXL4eGhvj1X5KmnwGtnq/dQoW2XV4vLZknN/MLO5+3FpVm9Wb0hu1iZd9RWU6h6YrTIKP7Plb6scyzJ0Pg9UOpdzi6GvD44fXuu+mj1eLlcrFYvPyRHIhOTXftokGPaRyJ3CmHWxZ5mqYRAabaN6WFWQuZUDJdE9u8PesJ+8HRuo8mzDoNtYnw4Xwy1GJ6qlxep1DpPvBto7G4YvJOKgm72GGwdBwpPvW9j6pHzeWxbZ0hCizJSS207pGhI2gmb3tfHEyXBY9gU3FDWBisKm0rbGsSyDqVvSHtaiCXzzosJ+xFA0Eq+UlxMT6ym+47ga3BMFu4YmTLcp5KZCARtdIEzSF+QizD76LKcZxaDIALeO+4d+ihJYjrxNqj/JVhKYDocWJ6LJcQW2LEnWCzG9xMU1zKyGuBiBV/ru/q6hu9lPse3cLm6mjRncqLAPx0on4LMvEgwZhgwsaYUTYAt7H5Vfy3VFEjaabzLnfhFgegxuVaDFNIQs9NpvQ7xSNRtipuEPUwOL2cgEep+KB+3EtPsAE+oA457R2qUuykYUZXbv0Y5SGM3msMF+Ql3Anc6UvxfOP9QAzbKWYgMgwSLegRGW7wfk5io8mVSYDzu4bFTj9sP4BhyF4u3Y3xDUPKeY+mkNFkGWCRW5AueNuhBC2Ay3ZgbA/pddvmA56T1Xh6as8XeeYcJto47SeHpEYOijSIg3eMjpI8YHlIZ2OxGcUzhhmSsUvZL8TR6/eFxq4tjZUlhMh6fKWs70IX30Pz2S3q4Z1SVqn0LYBHl31JZXsgyvS4gsV7XN/WXP6z11QTPJktV6d3psggmCkbkKctqVQFt9D5uBTIalgsA7t0gA7cyDVWi1dlz5/LvkTaFlRGBq8l0NkZ4kghRD/TipZfartZ74nj1fMaU5OJ5pHvd+5cfPwHez+SQ",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "40588c4c1489058c4fec885f4696ebcc",
+    "text": "s, creditors, other parties in interest, and the United States Trustee. The Handbook does not present a full and complete statement of the law; it",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJx1VNtu2zAM/RXCTymQOkmzdtn2tgLFnoZi7Z62IaAlOhYqS4ZENQ2K/vtIJ9ktHRDENsXL4eGhvj1X5KmnwGtnq/dQoW2XV4vLZknN/MLO5+3FpVm9Wb0hu1iZd9RWU6h6YrTIKP7Plb6scyzJ0Pg9UOpdzi6GvD44fXuu+mj1eLlcrFYvPyRHIhOTXftokGPaRyJ3CmHWxZ5mqYRAabaN6WFWQuZUDJdE9u8PesJ+8HRuo8mzDoNtYnw4Xwy1GJ6qlxep1DpPvBto7G4YvJOKgm72GGwdBwpPvW9j6pHzeWxbZ0hCizJSS207pGhI2gmb3tfHEyXBY9gU3FDWBisKm0rbGsSyDqVvSHtaiCXzzosJ+xFA0Eq+UlxMT6ym+47ga3BMFu4YmTLcp5KZCARtdIEzSF+QizD76LKcZxaDIALeO+4d+ihJYjrxNqj/JVhKYDocWJ6LJcQW2LEnWCzG9xMU1zKyGuBiBV/ru/q6hu9lPse3cLm6mjRncqLAPx0on4LMvEgwZhgwsaYUTYAt7H5Vfy3VFEjaabzLnfhFgegxuVaDFNIQs9NpvQ7xSNRtipuEPUwOL2cgEep+KB+3EtPsAE+oA457R2qUuykYUZXbv0Y5SGM3msMF+Ql3Anc6UvxfOP9QAzbKWYgMgwSLegRGW7wfk5io8mVSYDzu4bFTj9sP4BhyF4u3Y3xDUPKeY+mkNFkGWCRW5AueNuhBC2Ay3ZgbA/pddvmA56T1Xh6as8XeeYcJto47SeHpEYOijSIg3eMjpI8YHlIZ2OxGcUzhhmSsUvZL8TR6/eFxq4tjZUlhMh6fKWs70IX30Pz2S3q4Z1SVqn0LYBHl31JZXsgyvS4gsV7XN/WXP6z11QTPJktV6d3psggmCkbkKctqVQFt9D5uBTIalgsA7t0gA7cyDVWi1dlz5/LvkTaFlRGBq8l0NkZ4kghRD/TipZfartZ74nj1fMaU5OJ5pHvd+5cfPwHez+SQ",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "9ddf0b109cf940de5f575acc9d9758c8",
+    "text": "ment of the law; it should not be used as a substitute for legal research and analysis. The standing trustee must be familiar with relevant provisions",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJx1VNtu2zAM/RXCTymQOkmzdtn2tgLFnoZi7Z62IaAlOhYqS4ZENQ2K/vtIJ9ktHRDENsXL4eGhvj1X5KmnwGtnq/dQoW2XV4vLZknN/MLO5+3FpVm9Wb0hu1iZd9RWU6h6YrTIKP7Plb6scyzJ0Pg9UOpdzi6GvD44fXuu+mj1eLlcrFYvPyRHIhOTXftokGPaRyJ3CmHWxZ5mqYRAabaN6WFWQuZUDJdE9u8PesJ+8HRuo8mzDoNtYnw4Xwy1GJ6qlxep1DpPvBto7G4YvJOKgm72GGwdBwpPvW9j6pHzeWxbZ0hCizJSS207pGhI2gmb3tfHEyXBY9gU3FDWBisKm0rbGsSyDqVvSHtaiCXzzosJ+xFA0Eq+UlxMT6ym+47ga3BMFu4YmTLcp5KZCARtdIEzSF+QizD76LKcZxaDIALeO+4d+ihJYjrxNqj/JVhKYDocWJ6LJcQW2LEnWCzG9xMU1zKyGuBiBV/ru/q6hu9lPse3cLm6mjRncqLAPx0on4LMvEgwZhgwsaYUTYAt7H5Vfy3VFEjaabzLnfhFgegxuVaDFNIQs9NpvQ7xSNRtipuEPUwOL2cgEep+KB+3EtPsAE+oA457R2qUuykYUZXbv0Y5SGM3msMF+Ql3Anc6UvxfOP9QAzbKWYgMgwSLegRGW7wfk5io8mVSYDzu4bFTj9sP4BhyF4u3Y3xDUPKeY+mkNFkGWCRW5AueNuhBC2Ay3ZgbA/pddvmA56T1Xh6as8XeeYcJto47SeHpEYOijSIg3eMjpI8YHlIZ2OxGcUzhhmSsUvZL8TR6/eFxq4tjZUlhMh6fKWs70IX30Pz2S3q4Z1SVqn0LYBHl31JZXsgyvS4gsV7XN/WXP6z11QTPJktV6d3psggmCkbkKctqVQFt9D5uBTIalgsA7t0gA7cyDVWi1dlz5/LvkTaFlRGBq8l0NkZ4kghRD/TipZfartZ74nj1fMaU5OJ5pHvd+5cfPwHez+SQ",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "b7d1b42646393ca0f41af0e8ec48f9a9",
+    "text": "relevant provisions of the Bankruptcy Code, Federal Rules of Bankruptcy Procedure (Rules), any local bankruptcy rules, and case law. 11 U.S.C. § 321,",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJx1VNtu2zAM/RXCTymQOkmzdtn2tgLFnoZi7Z62IaAlOhYqS4ZENQ2K/vtIJ9ktHRDENsXL4eGhvj1X5KmnwGtnq/dQoW2XV4vLZknN/MLO5+3FpVm9Wb0hu1iZd9RWU6h6YrTIKP7Plb6scyzJ0Pg9UOpdzi6GvD44fXuu+mj1eLlcrFYvPyRHIhOTXftokGPaRyJ3CmHWxZ5mqYRAabaN6WFWQuZUDJdE9u8PesJ+8HRuo8mzDoNtYnw4Xwy1GJ6qlxep1DpPvBto7G4YvJOKgm72GGwdBwpPvW9j6pHzeWxbZ0hCizJSS207pGhI2gmb3tfHEyXBY9gU3FDWBisKm0rbGsSyDqVvSHtaiCXzzosJ+xFA0Eq+UlxMT6ym+47ga3BMFu4YmTLcp5KZCARtdIEzSF+QizD76LKcZxaDIALeO+4d+ihJYjrxNqj/JVhKYDocWJ6LJcQW2LEnWCzG9xMU1zKyGuBiBV/ru/q6hu9lPse3cLm6mjRncqLAPx0on4LMvEgwZhgwsaYUTYAt7H5Vfy3VFEjaabzLnfhFgegxuVaDFNIQs9NpvQ7xSNRtipuEPUwOL2cgEep+KB+3EtPsAE+oA457R2qUuykYUZXbv0Y5SGM3msMF+Ql3Anc6UvxfOP9QAzbKWYgMgwSLegRGW7wfk5io8mVSYDzu4bFTj9sP4BhyF4u3Y3xDUPKeY+mkNFkGWCRW5AueNuhBC2Ay3ZgbA/pddvmA56T1Xh6as8XeeYcJto47SeHpEYOijSIg3eMjpI8YHlIZ2OxGcUzhhmSsUvZL8TR6/eFxq4tjZUlhMh6fKWs70IX30Pz2S3q4Z1SVqn0LYBHl31JZXsgyvS4gsV7XN/WXP6z11QTPJktV6d3psggmCkbkKctqVQFt9D5uBTIalgsA7t0gA7cyDVWi1dlz5/LvkTaFlRGBq8l0NkZ4kghRD/TipZfartZ74nj1fMaU5OJ5pHvd+5cfPwHez+SQ",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "9ee33f4141eca1f98ca4299d0fdfba31",
+    "text": "w. 11 U.S.C. § 321, 28 U.S.C. § 586, 28 C.F.R. § 58.6(a)(3). Standing trustees are encouraged to follow Practice Tips identified in this Handbook but",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJx1VNtu2zAM/RXCTymQOkmzdtn2tgLFnoZi7Z62IaAlOhYqS4ZENQ2K/vtIJ9ktHRDENsXL4eGhvj1X5KmnwGtnq/dQoW2XV4vLZknN/MLO5+3FpVm9Wb0hu1iZd9RWU6h6YrTIKP7Plb6scyzJ0Pg9UOpdzi6GvD44fXuu+mj1eLlcrFYvPyRHIhOTXftokGPaRyJ3CmHWxZ5mqYRAabaN6WFWQuZUDJdE9u8PesJ+8HRuo8mzDoNtYnw4Xwy1GJ6qlxep1DpPvBto7G4YvJOKgm72GGwdBwpPvW9j6pHzeWxbZ0hCizJSS207pGhI2gmb3tfHEyXBY9gU3FDWBisKm0rbGsSyDqVvSHtaiCXzzosJ+xFA0Eq+UlxMT6ym+47ga3BMFu4YmTLcp5KZCARtdIEzSF+QizD76LKcZxaDIALeO+4d+ihJYjrxNqj/JVhKYDocWJ6LJcQW2LEnWCzG9xMU1zKyGuBiBV/ru/q6hu9lPse3cLm6mjRncqLAPx0on4LMvEgwZhgwsaYUTYAt7H5Vfy3VFEjaabzLnfhFgegxuVaDFNIQs9NpvQ7xSNRtipuEPUwOL2cgEep+KB+3EtPsAE+oA457R2qUuykYUZXbv0Y5SGM3msMF+Ql3Anc6UvxfOP9QAzbKWYgMgwSLegRGW7wfk5io8mVSYDzu4bFTj9sP4BhyF4u3Y3xDUPKeY+mkNFkGWCRW5AueNuhBC2Ay3ZgbA/pddvmA56T1Xh6as8XeeYcJto47SeHpEYOijSIg3eMjpI8YHlIZ2OxGcUzhhmSsUvZL8TR6/eFxq4tjZUlhMh6fKWs70IX30Pz2S3q4Z1SVqn0LYBHl31JZXsgyvS4gsV7XN/WXP6z11QTPJktV6d3psggmCkbkKctqVQFt9D5uBTIalgsA7t0gA7cyDVWi1dlz5/LvkTaFlRGBq8l0NkZ4kghRD/TipZfartZ74nj1fMaU5OJ5pHvd+5cfPwHez+SQ",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "6da3b5e2a833fa5ab6685f0fa46d2d6f",
+    "text": "n this Handbook but these are not considered mandatory.",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJx1VNtu2zAM/RXCTymQOkmzdtn2tgLFnoZi7Z62IaAlOhYqS4ZENQ2K/vtIJ9ktHRDENsXL4eGhvj1X5KmnwGtnq/dQoW2XV4vLZknN/MLO5+3FpVm9Wb0hu1iZd9RWU6h6YrTIKP7Plb6scyzJ0Pg9UOpdzi6GvD44fXuu+mj1eLlcrFYvPyRHIhOTXftokGPaRyJ3CmHWxZ5mqYRAabaN6WFWQuZUDJdE9u8PesJ+8HRuo8mzDoNtYnw4Xwy1GJ6qlxep1DpPvBto7G4YvJOKgm72GGwdBwpPvW9j6pHzeWxbZ0hCizJSS207pGhI2gmb3tfHEyXBY9gU3FDWBisKm0rbGsSyDqVvSHtaiCXzzosJ+xFA0Eq+UlxMT6ym+47ga3BMFu4YmTLcp5KZCARtdIEzSF+QizD76LKcZxaDIALeO+4d+ihJYjrxNqj/JVhKYDocWJ6LJcQW2LEnWCzG9xMU1zKyGuBiBV/ru/q6hu9lPse3cLm6mjRncqLAPx0on4LMvEgwZhgwsaYUTYAt7H5Vfy3VFEjaabzLnfhFgegxuVaDFNIQs9NpvQ7xSNRtipuEPUwOL2cgEep+KB+3EtPsAE+oA457R2qUuykYUZXbv0Y5SGM3msMF+Ql3Anc6UvxfOP9QAzbKWYgMgwSLegRGW7wfk5io8mVSYDzu4bFTj9sP4BhyF4u3Y3xDUPKeY+mkNFkGWCRW5AueNuhBC2Ay3ZgbA/pddvmA56T1Xh6as8XeeYcJto47SeHpEYOijSIg3eMjpI8YHlIZ2OxGcUzhhmSsUvZL8TR6/eFxq4tjZUlhMh6fKWs70IX30Pz2S3q4Z1SVqn0LYBHl31JZXsgyvS4gsV7XN/WXP6z11QTPJktV6d3psggmCkbkKctqVQFt9D5uBTIalgsA7t0gA7cyDVWi1dlz5/LvkTaFlRGBq8l0NkZ4kghRD/TipZfartZ74nj1fMaU5OJ5pHvd+5cfPwHez+SQ",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "0a43a9535c06cfbe46bebddcdd5a46e0",
+    "text": "Nothing in this Handbook should be construed to excuse the standing trustee from complying with all duties imposed by the Bankruptcy Code and Rules,",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJyVU01v2zAM/SuEz4kTN82S7Lb1slMPa3vqikCW6FioLHkSlcQo8t9HOmnRFcWA3SR+6D2+Rz2+FOiwQ09ba4qvUKwW9eaL3izMSm3WzcbUV9fL5ZVaXjeL5apez4sJFB2SMooU178UctimkKPG8d5j7GxKNvi0vRQ9vhRdMJJeLKr1+vTEb0TUIZqtC1pRiOdORa1QmLWhw1nM3mOcHUJ8nmWfKGZNOaL5+4JH1fUOpyboNGuVN3UIz9OqLzlwLE4nRmqsQxp6gS9U3zvLiMxutvemDD36Y+eaEDtFaRqaxmrk1iyKlIxt+hg08jh+17nyNSMiOOV3We0wyYAF+l0hY/Uc2frc1SgzVRxJNDgOqW4k4AXJFcKL8EgSug3U8vNgPfAhwY/LFJDakJ2BGkGHcWY0QAHwqHNCrkVIxLXSy8lEiNDE0HE1SzJI+GCpBeUcmEwWE9iuD4lfqYex/bvyzzH3pAe4YX+AH4Of2WGagPjiIJ4vEmcpMCYIzdip2W8qAe4/I3Hh7QPZ5gz04C0x7B0pYhb3l7pDix73GMcS1nlvZWteId5k4OEbNo3SeRzJvWPHxP6HG+urNFd4UrVjvbj7nT4JSUKM8tGMCdSZwCOOcwEveQqeOwc5yvqwSIM8M0D2TIvZMJd4sOyUZQq8c2iY1DcGY1KUeekHiNhgRK/Fmo/ujznx+xOnJlBV8FDelTcl/MrzuVpBNa+A2Sf8XU7+RUFW9/U33KoY+S/s8V5W8fT0B/wsb8U="
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "685600ed24c5b0e3b34e7d639d3b1959",
+    "text": "tcy Code and Rules, local rules, and orders of the court. The standing trustee should notify the United States Trustee whenever the provision of the",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJyVU01v2zAM/SuEz4kTN82S7Lb1slMPa3vqikCW6FioLHkSlcQo8t9HOmnRFcWA3SR+6D2+Rz2+FOiwQ09ba4qvUKwW9eaL3izMSm3WzcbUV9fL5ZVaXjeL5apez4sJFB2SMooU178UctimkKPG8d5j7GxKNvi0vRQ9vhRdMJJeLKr1+vTEb0TUIZqtC1pRiOdORa1QmLWhw1nM3mOcHUJ8nmWfKGZNOaL5+4JH1fUOpyboNGuVN3UIz9OqLzlwLE4nRmqsQxp6gS9U3zvLiMxutvemDD36Y+eaEDtFaRqaxmrk1iyKlIxt+hg08jh+17nyNSMiOOV3We0wyYAF+l0hY/Uc2frc1SgzVRxJNDgOqW4k4AXJFcKL8EgSug3U8vNgPfAhwY/LFJDakJ2BGkGHcWY0QAHwqHNCrkVIxLXSy8lEiNDE0HE1SzJI+GCpBeUcmEwWE9iuD4lfqYex/bvyzzH3pAe4YX+AH4Of2WGagPjiIJ4vEmcpMCYIzdip2W8qAe4/I3Hh7QPZ5gz04C0x7B0pYhb3l7pDix73GMcS1nlvZWteId5k4OEbNo3SeRzJvWPHxP6HG+urNFd4UrVjvbj7nT4JSUKM8tGMCdSZwCOOcwEveQqeOwc5yvqwSIM8M0D2TIvZMJd4sOyUZQq8c2iY1DcGY1KUeekHiNhgRK/Fmo/ujznx+xOnJlBV8FDelTcl/MrzuVpBNa+A2Sf8XU7+RUFW9/U33KoY+S/s8V5W8fT0B/wsb8U=",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "c998f5c10c9dac92e4d3624896a603c7",
+    "text": "he provision of the Handbook conflicts with the local rules or orders of the court. The standing trustee is accountable for all duties set forth in",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJyVU01v2zAM/SuEz4kTN82S7Lb1slMPa3vqikCW6FioLHkSlcQo8t9HOmnRFcWA3SR+6D2+Rz2+FOiwQ09ba4qvUKwW9eaL3izMSm3WzcbUV9fL5ZVaXjeL5apez4sJFB2SMooU178UctimkKPG8d5j7GxKNvi0vRQ9vhRdMJJeLKr1+vTEb0TUIZqtC1pRiOdORa1QmLWhw1nM3mOcHUJ8nmWfKGZNOaL5+4JH1fUOpyboNGuVN3UIz9OqLzlwLE4nRmqsQxp6gS9U3zvLiMxutvemDD36Y+eaEDtFaRqaxmrk1iyKlIxt+hg08jh+17nyNSMiOOV3We0wyYAF+l0hY/Uc2frc1SgzVRxJNDgOqW4k4AXJFcKL8EgSug3U8vNgPfAhwY/LFJDakJ2BGkGHcWY0QAHwqHNCrkVIxLXSy8lEiNDE0HE1SzJI+GCpBeUcmEwWE9iuD4lfqYex/bvyzzH3pAe4YX+AH4Of2WGagPjiIJ4vEmcpMCYIzdip2W8qAe4/I3Hh7QPZ5gz04C0x7B0pYhb3l7pDix73GMcS1nlvZWteId5k4OEbNo3SeRzJvWPHxP6HG+urNFd4UrVjvbj7nT4JSUKM8tGMCdSZwCOOcwEveQqeOwc5yvqwSIM8M0D2TIvZMJd4sOyUZQq8c2iY1DcGY1KUeekHiNhgRK/Fmo/ujznx+xOnJlBV8FDelTcl/MrzuVpBNa+A2Sf8XU7+RUFW9/U33KoY+S/s8V5W8fT0B/wsb8U=",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "d4b750e9af7167156f369b310a8cebb8",
+    "text": "duties set forth in this Handbook, but need not personally perform any duty unless otherwise indicated. All statutory references in this Handbook",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJyVU01v2zAM/SuEz4kTN82S7Lb1slMPa3vqikCW6FioLHkSlcQo8t9HOmnRFcWA3SR+6D2+Rz2+FOiwQ09ba4qvUKwW9eaL3izMSm3WzcbUV9fL5ZVaXjeL5apez4sJFB2SMooU178UctimkKPG8d5j7GxKNvi0vRQ9vhRdMJJeLKr1+vTEb0TUIZqtC1pRiOdORa1QmLWhw1nM3mOcHUJ8nmWfKGZNOaL5+4JH1fUOpyboNGuVN3UIz9OqLzlwLE4nRmqsQxp6gS9U3zvLiMxutvemDD36Y+eaEDtFaRqaxmrk1iyKlIxt+hg08jh+17nyNSMiOOV3We0wyYAF+l0hY/Uc2frc1SgzVRxJNDgOqW4k4AXJFcKL8EgSug3U8vNgPfAhwY/LFJDakJ2BGkGHcWY0QAHwqHNCrkVIxLXSy8lEiNDE0HE1SzJI+GCpBeUcmEwWE9iuD4lfqYex/bvyzzH3pAe4YX+AH4Of2WGagPjiIJ4vEmcpMCYIzdip2W8qAe4/I3Hh7QPZ5gz04C0x7B0pYhb3l7pDix73GMcS1nlvZWteId5k4OEbNo3SeRzJvWPHxP6HG+urNFd4UrVjvbj7nT4JSUKM8tGMCdSZwCOOcwEveQqeOwc5yvqwSIM8M0D2TIvZMJd4sOyUZQq8c2iY1DcGY1KUeekHiNhgRK/Fmo/ujznx+xOnJlBV8FDelTcl/MrzuVpBNa+A2Sf8XU7+RUFW9/U33KoY+S/s8V5W8fT0B/wsb8U=",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "f4412be8c7b2624c729af85c85b3a0e4",
+    "text": "es in this Handbook refer to the Bankruptcy Code, 11 U.S.C. § 101 et seq., unless otherwise indicated.",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJyVU01v2zAM/SuEz4kTN82S7Lb1slMPa3vqikCW6FioLHkSlcQo8t9HOmnRFcWA3SR+6D2+Rz2+FOiwQ09ba4qvUKwW9eaL3izMSm3WzcbUV9fL5ZVaXjeL5apez4sJFB2SMooU178UctimkKPG8d5j7GxKNvi0vRQ9vhRdMJJeLKr1+vTEb0TUIZqtC1pRiOdORa1QmLWhw1nM3mOcHUJ8nmWfKGZNOaL5+4JH1fUOpyboNGuVN3UIz9OqLzlwLE4nRmqsQxp6gS9U3zvLiMxutvemDD36Y+eaEDtFaRqaxmrk1iyKlIxt+hg08jh+17nyNSMiOOV3We0wyYAF+l0hY/Uc2frc1SgzVRxJNDgOqW4k4AXJFcKL8EgSug3U8vNgPfAhwY/LFJDakJ2BGkGHcWY0QAHwqHNCrkVIxLXSy8lEiNDE0HE1SzJI+GCpBeUcmEwWE9iuD4lfqYex/bvyzzH3pAe4YX+AH4Of2WGagPjiIJ4vEmcpMCYIzdip2W8qAe4/I3Hh7QPZ5gz04C0x7B0pYhb3l7pDix73GMcS1nlvZWteId5k4OEbNo3SeRzJvWPHxP6HG+urNFd4UrVjvbj7nT4JSUKM8tGMCdSZwCOOcwEveQqeOwc5yvqwSIM8M0D2TIvZMJd4sOyUZQq8c2iY1DcGY1KUeekHiNhgRK/Fmo/ujznx+xOnJlBV8FDelTcl/MrzuVpBNa+A2Sf8XU7+RUFW9/U33KoY+S/s8V5W8fT0B/wsb8U=",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "c6d218f7643bbbc7b4eae0712e8fd659",
+    "text": "This Handbook does not create additional rights against the standing trustee or United States Trustee in favor of other parties.",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 1,
+      "orig_elements": "eJztUsmO2zAM/RVB58ZL7Ww99tRTUaDpaTAwaIuyhWiDRKcZBPn3UtMMMC3QP+hNIvn0FvHpJtGiQ0+DUfKTkIj7ttmN0KiPfbM/Nn2jG43H7bHV0MHYyw9COiRQQMDzN1kOQw5rmvD1HjE5k7MJPg+PoaebdEGVdte1h8P9md9IOIWkBhsmoJB+I4GWIqFegsM6rd5jqn+GdK5XnymtE60J1Z8XvIKLFjcqTLlewKsxhPOmjRUXrvJ+ZyZtLNJLLPQSYrSGGVldffGqChH91VkdkgPKm6C1mZCha0mkYm4VU5iQ7fjZ2eqtU0Kw4OcVZszFoEQ/y2IrcmXwqxuxeGq5kunFcgncqwBfmKwsugivVEqnxWTx5SFdqIBZ+EBiSgiEApQyRS5Ykcy8UBYwg+EIBC0oMjGOtQlOJBOiCEn88IZQie/E8CxOj4bxQsOF20GLwNAkIiQymKti5i2fr5ASp3PBUxHHKv9ej27U2wa2DW47NeE4jfvDTu913+0O3b4H+L8e/16P95/+PvRvPPaZf/ss78+/AE1FPRs="
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "8f411358790d6ee5b0d24f919206d3fd",
+    "text": "B. ROLE OF THE UNITED STATES TRUSTEE",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJxVkMtOwzAQRX8l8pomtGmlhB2IIJAQldp0VarIsSdpVNtj+QEpVf4dG+iCnefO49zr/YWAAAnKNQMndwlZ5oxTzss2X7S8nC/ZIudd2RZlUazY7SonNwmR4Cinjob5C4mPxqI3DH5qDUYO1g6obPM3tL8QiTy283xeFNMh3DDA0PBGIKMOze8mdcdoITuihMx4pcBkn2hOmVfWGc+cN8D/FzBSqQXMODKbHaniLeJpNtdpEEYyTYHUDQLcWUc8oVqLIRCDu+xD8RQ1qFGKDo2kzs6w6wYGYdXHH0kDm2uDDEIc1UuRXjvxEwRVvac92BiQgOpJjKWD0igvW4iZFkGx7iyCROWPARVJgkRfDkYXpYf03W3Wr1Wyfkrq5yrZvb3U1WOyre/rapvUm922rqpIvIbYqZAAejTDF/A6XpkO34U9msA="
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "6044d58375609c8802cfae16cef5cee9",
+    "text": "The Bankruptcy Reform Act of 1978 removed the bankruptcy judge from the responsibilities for daytoday administration of cases. Debtors, creditors, and",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJxdU8tu2zAQ/JWFzrFsOXXj9Nai5x6K3ILAoMiVxZrkEuTSDxj+9y4lp49cBHIfM7Oz1Ou1QYceA++sab5A0w3bbjt05qk3q81KrbrHjRqG58/r1dPwCdeb5gEaj6yMYiX116YedplK0jjdIyZvc7YU8u5e9HptPJmafnzsttvbm2Ak1JTMzpFWTGnuVDxWCcuRPC5TCQHT8kTpsCwhcyqaS0Lz/wXPykeHC0M6L0cVTE90WHSxlcC5ud2EabAO+RIrfaNidFYYRd3yGExLEcPZu4GSV5wXNAxWo7SW6kgr3CYm0ijjhL137XummuBU2Be1x1wHbDDsmzpWlMguFN9jnWktkcwXJyHlJwGhMrmm6mI8cw29jAjfVDikEllf4CdWNfBVM9AA3fPTFhJ6OqIBlsr+b+WvYvYIQyI/ZRLmKKbb3jrLFjMIDhh1YZIPKONtsOLcNHyF1ipjbgG+Yy8byA+gxVA7H8VIwbTJQFRpAjtZHgXkiCkj2MAodJyBaeKWhWRGhJOEQVPQmMIkWPGU1/I++AFOo9UjxIRHSyU7URUjVTAzMeYij+do833UO6i0UXEGAjFYP+lRrvYaMaAuE2u1TZDsfhRJKt91qlSFy6SzjBmthReSvBH5ufblP3pl7AlQ0Cc1/zp2FJ9L0NW62QobPm4jXwTezw70dpD/QZSZtj6V99f3Q6UZ7KWu/vb2GwxGQRE="
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "a4030396eaf54570462ed74f86e45bc8",
+    "text": "ors, creditors, and third parties with adverse interests to the trustee were concerned that the court, which previously appointed and supervised the",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJxdU8tu2zAQ/JWFzrFsOXXj9Nai5x6K3ILAoMiVxZrkEuTSDxj+9y4lp49cBHIfM7Oz1Ou1QYceA++sab5A0w3bbjt05qk3q81KrbrHjRqG58/r1dPwCdeb5gEaj6yMYiX116YedplK0jjdIyZvc7YU8u5e9HptPJmafnzsttvbm2Ak1JTMzpFWTGnuVDxWCcuRPC5TCQHT8kTpsCwhcyqaS0Lz/wXPykeHC0M6L0cVTE90WHSxlcC5ud2EabAO+RIrfaNidFYYRd3yGExLEcPZu4GSV5wXNAxWo7SW6kgr3CYm0ijjhL137XummuBU2Be1x1wHbDDsmzpWlMguFN9jnWktkcwXJyHlJwGhMrmm6mI8cw29jAjfVDikEllf4CdWNfBVM9AA3fPTFhJ6OqIBlsr+b+WvYvYIQyI/ZRLmKKbb3jrLFjMIDhh1YZIPKONtsOLcNHyF1ipjbgG+Yy8byA+gxVA7H8VIwbTJQFRpAjtZHgXkiCkj2MAodJyBaeKWhWRGhJOEQVPQmMIkWPGU1/I++AFOo9UjxIRHSyU7URUjVTAzMeYij+do833UO6i0UXEGAjFYP+lRrvYaMaAuE2u1TZDsfhRJKt91qlSFy6SzjBmthReSvBH5ufblP3pl7AlQ0Cc1/zp2FJ9L0NW62QobPm4jXwTezw70dpD/QZSZtj6V99f3Q6UZ7KWu/vb2GwxGQRE=",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "80e3b20fead224c85652bbdce327a28d",
+    "text": "and supervised the trustee, would not impartially adjudicate their rights as adversaries of that trustee. To address these concerns, judicial and",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJxdU8tu2zAQ/JWFzrFsOXXj9Nai5x6K3ILAoMiVxZrkEuTSDxj+9y4lp49cBHIfM7Oz1Ou1QYceA++sab5A0w3bbjt05qk3q81KrbrHjRqG58/r1dPwCdeb5gEaj6yMYiX116YedplK0jjdIyZvc7YU8u5e9HptPJmafnzsttvbm2Ak1JTMzpFWTGnuVDxWCcuRPC5TCQHT8kTpsCwhcyqaS0Lz/wXPykeHC0M6L0cVTE90WHSxlcC5ud2EabAO+RIrfaNidFYYRd3yGExLEcPZu4GSV5wXNAxWo7SW6kgr3CYm0ijjhL137XummuBU2Be1x1wHbDDsmzpWlMguFN9jnWktkcwXJyHlJwGhMrmm6mI8cw29jAjfVDikEllf4CdWNfBVM9AA3fPTFhJ6OqIBlsr+b+WvYvYIQyI/ZRLmKKbb3jrLFjMIDhh1YZIPKONtsOLcNHyF1ipjbgG+Yy8byA+gxVA7H8VIwbTJQFRpAjtZHgXkiCkj2MAodJyBaeKWhWRGhJOEQVPQmMIkWPGU1/I++AFOo9UjxIRHSyU7URUjVTAzMeYij+do833UO6i0UXEGAjFYP+lRrvYaMaAuE2u1TZDsfhRJKt91qlSFy6SzjBmthReSvBH5ufblP3pl7AlQ0Cc1/zp2FJ9L0NW62QobPm4jXwTezw70dpD/QZSZtj6V99f3Q6UZ7KWu/vb2GwxGQRE=",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "45eb8c16f94112f46ab05c934abc1d84",
+    "text": "cerns, judicial and administrative functions within the bankruptcy system were bifurcated.",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJxdU8tu2zAQ/JWFzrFsOXXj9Nai5x6K3ILAoMiVxZrkEuTSDxj+9y4lp49cBHIfM7Oz1Ou1QYceA++sab5A0w3bbjt05qk3q81KrbrHjRqG58/r1dPwCdeb5gEaj6yMYiX116YedplK0jjdIyZvc7YU8u5e9HptPJmafnzsttvbm2Ak1JTMzpFWTGnuVDxWCcuRPC5TCQHT8kTpsCwhcyqaS0Lz/wXPykeHC0M6L0cVTE90WHSxlcC5ud2EabAO+RIrfaNidFYYRd3yGExLEcPZu4GSV5wXNAxWo7SW6kgr3CYm0ijjhL137XummuBU2Be1x1wHbDDsmzpWlMguFN9jnWktkcwXJyHlJwGhMrmm6mI8cw29jAjfVDikEllf4CdWNfBVM9AA3fPTFhJ6OqIBlsr+b+WvYvYIQyI/ZRLmKKbb3jrLFjMIDhh1YZIPKONtsOLcNHyF1ipjbgG+Yy8byA+gxVA7H8VIwbTJQFRpAjtZHgXkiCkj2MAodJyBaeKWhWRGhJOEQVPQmMIkWPGU1/I++AFOo9UjxIRHSyU7URUjVTAzMeYij+do833UO6i0UXEGAjFYP+lRrvYaMaAuE2u1TZDsfhRJKt91qlSFy6SzjBmthReSvBH5ufblP3pl7AlQ0Cc1/zp2FJ9L0NW62QobPm4jXwTezw70dpD/QZSZtj6V99f3Q6UZ7KWu/vb2GwxGQRE=",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "39a3f1465d06269d2544ded43dc3a7df",
+    "text": "Many administrative functions formerly performed by the court were placed within the Department of Justice through the creation of the Program. Among",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJx1kk2L2zAQhv/K4HNj52M33fRW6KEUWgpNT9slTKyxLVZfSKMkJuS/d2RnD13oTfMhvc87o+drRYYsOT5oVX2C6rhd48Pqcdvutth9XD8ud9u12u02O7Uktd08VB+gssSokFH6r1U5HJLPsaUpDhStTkl7lw73pudrZb0q5c1m9fR0e5E3IrU+qoPxLbKP803koSA0g7fUxOwcxebs42uTXeKYW86R1L8BXdAGQwvl29QM6NTR+9fFKtSSuFS3myh12hCPochXGILRoih0zcmp2gdyF2s6Hy1yWviu0y3J1VwmUou2CtG3JHZcb039VilDMOj6jD2lYrAi11fFVpDMwWV7pOJpLZnEo5EU2gnAFSVTFS6mC5fUd3QjoLLaaTEmbCeCLru2QCYoaBTNCDLX6azgOAIPBK3MnOFMkSAYFGw4ax60m4pfKGDkwgq+g285sRiTSvS5H+brkaY5lHqJf0bfR7Q1wGfrXT/l/kuFMpHeiST7qfG30yzRL0amBPsoekQz2/ROCF67GUd2BCmLm5NOd/l2wMAUYbUBnq+mugHYDzrB1/tOQc7yrbKoZKekeXo38+Cj5vGdiT95vVztEpDDo5HVQRKwLGg1lNW9/YYfGGdn+7KK28tffWYVKg=="
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "2872e5d0bea6ec1523eb9ae2c1c64add",
+    "text": "the Program. Among the administrative functions assigned to the United States Trustee were the appointment and supervision of chapter 13 trustees./",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJx1kk2L2zAQhv/K4HNj52M33fRW6KEUWgpNT9slTKyxLVZfSKMkJuS/d2RnD13oTfMhvc87o+drRYYsOT5oVX2C6rhd48Pqcdvutth9XD8ud9u12u02O7Uktd08VB+gssSokFH6r1U5HJLPsaUpDhStTkl7lw73pudrZb0q5c1m9fR0e5E3IrU+qoPxLbKP803koSA0g7fUxOwcxebs42uTXeKYW86R1L8BXdAGQwvl29QM6NTR+9fFKtSSuFS3myh12hCPochXGILRoih0zcmp2gdyF2s6Hy1yWviu0y3J1VwmUou2CtG3JHZcb039VilDMOj6jD2lYrAi11fFVpDMwWV7pOJpLZnEo5EU2gnAFSVTFS6mC5fUd3QjoLLaaTEmbCeCLru2QCYoaBTNCDLX6azgOAIPBK3MnOFMkSAYFGw4ax60m4pfKGDkwgq+g285sRiTSvS5H+brkaY5lHqJf0bfR7Q1wGfrXT/l/kuFMpHeiST7qfG30yzRL0amBPsoekQz2/ROCF67GUd2BCmLm5NOd/l2wMAUYbUBnq+mugHYDzrB1/tOQc7yrbKoZKekeXo38+Cj5vGdiT95vVztEpDDo5HVQRKwLGg1lNW9/YYfGGdn+7KK28tffWYVKg==",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "24e1076110b431b248b43b1fdaae5282",
+    "text": "apter 13 trustees./ This Handbook is issued under the authority of the Program’s enabling statutes.",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJx1kk2L2zAQhv/K4HNj52M33fRW6KEUWgpNT9slTKyxLVZfSKMkJuS/d2RnD13oTfMhvc87o+drRYYsOT5oVX2C6rhd48Pqcdvutth9XD8ud9u12u02O7Uktd08VB+gssSokFH6r1U5HJLPsaUpDhStTkl7lw73pudrZb0q5c1m9fR0e5E3IrU+qoPxLbKP803koSA0g7fUxOwcxebs42uTXeKYW86R1L8BXdAGQwvl29QM6NTR+9fFKtSSuFS3myh12hCPochXGILRoih0zcmp2gdyF2s6Hy1yWviu0y3J1VwmUou2CtG3JHZcb039VilDMOj6jD2lYrAi11fFVpDMwWV7pOJpLZnEo5EU2gnAFSVTFS6mC5fUd3QjoLLaaTEmbCeCLru2QCYoaBTNCDLX6azgOAIPBK3MnOFMkSAYFGw4ax60m4pfKGDkwgq+g285sRiTSvS5H+brkaY5lHqJf0bfR7Q1wGfrXT/l/kuFMpHeiST7qfG30yzRL0amBPsoekQz2/ROCF67GUd2BCmLm5NOd/l2wMAUYbUBnq+mugHYDzrB1/tOQc7yrbKoZKekeXo38+Cj5vGdiT95vVztEpDDo5HVQRKwLGg1lNW9/YYfGGdn+7KK28tffWYVKg==",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "158a80e29cfe6aa83a4931d955a8fa4f",
+    "text": "C. STATUTORY DUTIES OF A STANDING TRUSTEE",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJxVkEtPwkAUhf9KM2tpLQhYd0TQsIEE2oUB0tx2bkvDvDIPLRL+uzMoC3dzv/s458zuQpAhR2HLjpKXiDxlWTpMs/FoClVW4eMYcQyYYQqUTmA6IQ8R4WiBggU/fyHhURrpdI23WqHmnTGdFKb8G9pdCJc0tEej9Pn5evA3NNZS05LJGqzUv5tgj8FCcpQcE+2EQJ18SX1KnDBWu9o6jfR/gT1wxXBAZW2SIwhaSXkapCr2oCfXq1dqOob2rII8AaVY5xW9u+RT0FgqFD1njdQcrBnIpulq9Ksu/EjstanSskYfR7ScxfdO+AQGonXQogkBCYqWhFjKk1I4XmHINPTE2DPzCPjNgAhKjARfFnsb0Gu8t9t8lhf5evMRzYt8udhG67doFnm6mi9X71G+Kbb5YrG/Cd+zFMIHwVbq7htpHo5dDz/F/p0p"
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "e5fdcc6a007017354a9d708dc04fee02",
+    "text": "The standing trustee has a fiduciary responsibility to the bankruptcy estate. The standing trustee is more than a mere disbursing agent. The standing",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJx1Uslu2zAQ/RWCpxawKW+x1V4DFOilh8Y5pYExIkc2YW7g4low/O8dKjWQFO5J1My8eQv5cuFo0KLLO634V8YX7ZeNWvVdt5ov5WYGD+2mbfvZrIXNei3bBZ8wbjGDggw0f+H1sEu+RInjf8BodUrau7T7O/Ry4dar2l4u5217faUdEaWPame8hOzjGxLyoUpoDt5iE4tzGJvfPh6b4lKOReYSUX38wTPYYHCqvEzNAZzqvD9O50FQ4cyvV2LqtcE8hErPIQSjiZHUNSenhA/oztb0PlrIaer7XkskaKmJCOJWIXqJZMftrRG3Tg3BgNsX2GOqBjm6Pa+2AlV2rtgOq6cFVVIeDJXAjgJcZTK86sp4zrW0PSBLmaQTByNnKSOyAyQGrNeqSA1xYBFToER1p43OA8ueZYJ14I6xhCwHhrQio2Ds7jqdmPURCQSO9lqks9KpK7E6YySa7P4Ha+nDOmR0sck7MGZg2p28OaGiw6jjNkpxxjFc2vW9H1v3pPhI+yRdcmLFQWew+iFovYYRpErW1CTkR+O16Hsy8O/WyX2uUbq2FpWmcEg4qJNOOA4/O53JwVONLbHtG4J0L1r2LJ7Eo2C/ymwGG/bQrj91nye18Si+iZ/vGmJFHZLYU55OVuZ7Q0saEvXJ3F7hD4g1phNu6xO4vv4BAe03YQ=="
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "0bf52e064da3ef4fb8b0a92d4b9fa694",
+    "text": "agent. The standing trustee must be personally involved in the trustee operation. If the standing trustee is or becomes unable to perform the duties",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJx1Uslu2zAQ/RWCpxawKW+x1V4DFOilh8Y5pYExIkc2YW7g4low/O8dKjWQFO5J1My8eQv5cuFo0KLLO634V8YX7ZeNWvVdt5ov5WYGD+2mbfvZrIXNei3bBZ8wbjGDggw0f+H1sEu+RInjf8BodUrau7T7O/Ry4dar2l4u5217faUdEaWPame8hOzjGxLyoUpoDt5iE4tzGJvfPh6b4lKOReYSUX38wTPYYHCqvEzNAZzqvD9O50FQ4cyvV2LqtcE8hErPIQSjiZHUNSenhA/oztb0PlrIaer7XkskaKmJCOJWIXqJZMftrRG3Tg3BgNsX2GOqBjm6Pa+2AlV2rtgOq6cFVVIeDJXAjgJcZTK86sp4zrW0PSBLmaQTByNnKSOyAyQGrNeqSA1xYBFToER1p43OA8ueZYJ14I6xhCwHhrQio2Ds7jqdmPURCQSO9lqks9KpK7E6YySa7P4Ha+nDOmR0sck7MGZg2p28OaGiw6jjNkpxxjFc2vW9H1v3pPhI+yRdcmLFQWew+iFovYYRpErW1CTkR+O16Hsy8O/WyX2uUbq2FpWmcEg4qJNOOA4/O53JwVONLbHtG4J0L1r2LJ7Eo2C/ymwGG/bQrj91nye18Si+iZ/vGmJFHZLYU55OVuZ7Q0saEvXJ3F7hD4g1phNu6xO4vv4BAe03YQ==",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "db297530e558410b89acd93c6b452b84",
+    "text": "perform the duties and responsibilities of a standing trustee, the standing trustee must immediately advise the United States Trustee. 28 U.S.C. §",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJx1Uslu2zAQ/RWCpxawKW+x1V4DFOilh8Y5pYExIkc2YW7g4low/O8dKjWQFO5J1My8eQv5cuFo0KLLO634V8YX7ZeNWvVdt5ov5WYGD+2mbfvZrIXNei3bBZ8wbjGDggw0f+H1sEu+RInjf8BodUrau7T7O/Ry4dar2l4u5217faUdEaWPame8hOzjGxLyoUpoDt5iE4tzGJvfPh6b4lKOReYSUX38wTPYYHCqvEzNAZzqvD9O50FQ4cyvV2LqtcE8hErPIQSjiZHUNSenhA/oztb0PlrIaer7XkskaKmJCOJWIXqJZMftrRG3Tg3BgNsX2GOqBjm6Pa+2AlV2rtgOq6cFVVIeDJXAjgJcZTK86sp4zrW0PSBLmaQTByNnKSOyAyQGrNeqSA1xYBFToER1p43OA8ueZYJ14I6xhCwHhrQio2Ds7jqdmPURCQSO9lqks9KpK7E6YySa7P4Ha+nDOmR0sck7MGZg2p28OaGiw6jjNkpxxjFc2vW9H1v3pPhI+yRdcmLFQWew+iFovYYRpErW1CTkR+O16Hsy8O/WyX2uUbq2FpWmcEg4qJNOOA4/O53JwVONLbHtG4J0L1r2LJ7Eo2C/ymwGG/bQrj91nye18Si+iZ/vGmJFHZLYU55OVuZ7Q0saEvXJ3F7hD4g1phNu6xO4vv4BAe03YQ==",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "201bfacc211f0eb640e2830b8c29ae41",
+    "text": "rustee. 28 U.S.C. § 586(b), 28 C.F.R. § 58.4(b) referencing 28 C.F.R. § 58.3(b).",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJx1Uslu2zAQ/RWCpxawKW+x1V4DFOilh8Y5pYExIkc2YW7g4low/O8dKjWQFO5J1My8eQv5cuFo0KLLO634V8YX7ZeNWvVdt5ov5WYGD+2mbfvZrIXNei3bBZ8wbjGDggw0f+H1sEu+RInjf8BodUrau7T7O/Ry4dar2l4u5217faUdEaWPame8hOzjGxLyoUpoDt5iE4tzGJvfPh6b4lKOReYSUX38wTPYYHCqvEzNAZzqvD9O50FQ4cyvV2LqtcE8hErPIQSjiZHUNSenhA/oztb0PlrIaer7XkskaKmJCOJWIXqJZMftrRG3Tg3BgNsX2GOqBjm6Pa+2AlV2rtgOq6cFVVIeDJXAjgJcZTK86sp4zrW0PSBLmaQTByNnKSOyAyQGrNeqSA1xYBFToER1p43OA8ueZYJ14I6xhCwHhrQio2Ds7jqdmPURCQSO9lqks9KpK7E6YySa7P4Ha+nDOmR0sck7MGZg2p28OaGiw6jjNkpxxjFc2vW9H1v3pPhI+yRdcmLFQWew+iFovYYRpErW1CTkR+O16Hsy8O/WyX2uUbq2FpWmcEg4qJNOOA4/O53JwVONLbHtG4J0L1r2LJ7Eo2C/ymwGG/bQrj91nye18Si+iZ/vGmJFHZLYU55OVuZ7Q0saEvXJ3F7hD4g1phNu6xO4vv4BAe03YQ==",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "eff9d6f3a0cdb968b7715e2e417e12ea",
+    "text": "Although this Handbook is not intended to be a complete statutory reference, the standing trustee’s primary statutory duties are set forth in 11",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJxtUclu2zAQ/ZUBz7E2B7WcW9FLTrk0PSWBQYkjiwg3kMPYhuF/71CxuwC5zf6WeTkLNGjR0U4r8QBi+23q7ruhGVAOfYfrSTXTZrvGTT/0/XbqxB0IiySVJMnzZ1GCXfI5jrjkAaPVKWnv0u469HIW1qvSXq/bvr+88Y2Io49qZ/woycfPTUlzoVDP3mIds3MY64OP73V2iWIeKUdU/yd4lDYYXCk/pnqWTg3ev6/aUHHhKC4XRpq0QTqFAi9kCEYzIrOrP5yqfEB3tGby0UpKKz9NekRezcWRirFViH5EluP21lS3TjHBSLfPco+pCBTo9qLIClzZuWwHLJo6riQ6GS5JuxBwBcmIwovwSKX03dDs834GmnWCx6sG4Nh5Au0InUIF5GFAkDD6IpgQEknK7N0JIk4Y0Y14xzeWhlNMGNimRIivuWvabYIQtZU8/ndRZdKYQEZeQgK2gWZGhLaFX9XP6kcFr7lp5AbadcNaDrMeS58/F3yUxKvDP+iQ+G/gp4XE9TRn4ywDYYTNjU9ioOzUl0Cb5r4CeJ4x/TnBeCYr1jZkWqgWW4y2mhZXPjVP3hh/YNEP5Te3dz/JyDT1Bz4Xry9vvwGBpgNS"
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "fd4c45036e8f17c27271f75944389724",
+    "text": "are set forth in 11 U.S.C. § 1302, which incorporates by reference some of the duties of chapter 7 trustees found in 11 U.S.C. § 704. These duties",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJxtUclu2zAQ/ZUBz7E2B7WcW9FLTrk0PSWBQYkjiwg3kMPYhuF/71CxuwC5zf6WeTkLNGjR0U4r8QBi+23q7ruhGVAOfYfrSTXTZrvGTT/0/XbqxB0IiySVJMnzZ1GCXfI5jrjkAaPVKWnv0u469HIW1qvSXq/bvr+88Y2Io49qZ/woycfPTUlzoVDP3mIds3MY64OP73V2iWIeKUdU/yd4lDYYXCk/pnqWTg3ev6/aUHHhKC4XRpq0QTqFAi9kCEYzIrOrP5yqfEB3tGby0UpKKz9NekRezcWRirFViH5EluP21lS3TjHBSLfPco+pCBTo9qLIClzZuWwHLJo6riQ6GS5JuxBwBcmIwovwSKX03dDs834GmnWCx6sG4Nh5Au0InUIF5GFAkDD6IpgQEknK7N0JIk4Y0Y14xzeWhlNMGNimRIivuWvabYIQtZU8/ndRZdKYQEZeQgK2gWZGhLaFX9XP6kcFr7lp5AbadcNaDrMeS58/F3yUxKvDP+iQ+G/gp4XE9TRn4ywDYYTNjU9ioOzUl0Cb5r4CeJ4x/TnBeCYr1jZkWqgWW4y2mhZXPjVP3hh/YNEP5Te3dz/JyDT1Bz4Xry9vvwGBpgNS",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "a968d741409111b777fc123ef01f5407",
+    "text": "§ 704. These duties include, but are not limited to, the following:",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "page_number": 2,
+      "orig_elements": "eJxtUclu2zAQ/ZUBz7E2B7WcW9FLTrk0PSWBQYkjiwg3kMPYhuF/71CxuwC5zf6WeTkLNGjR0U4r8QBi+23q7ruhGVAOfYfrSTXTZrvGTT/0/XbqxB0IiySVJMnzZ1GCXfI5jrjkAaPVKWnv0u469HIW1qvSXq/bvr+88Y2Io49qZ/woycfPTUlzoVDP3mIds3MY64OP73V2iWIeKUdU/yd4lDYYXCk/pnqWTg3ev6/aUHHhKC4XRpq0QTqFAi9kCEYzIrOrP5yqfEB3tGby0UpKKz9NekRezcWRirFViH5EluP21lS3TjHBSLfPco+pCBTo9qLIClzZuWwHLJo6riQ6GS5JuxBwBcmIwovwSKX03dDs834GmnWCx6sG4Nh5Au0InUIF5GFAkDD6IpgQEknK7N0JIk4Y0Y14xzeWhlNMGNimRIivuWvabYIQtZU8/ndRZdKYQEZeQgK2gWZGhLaFX9XP6kcFr7lp5AbadcNaDrMeS58/F3yUxKvDP+iQ+G/gp4XE9TRn4ywDYYTNjU9ioOzUl0Cb5r4CeJ4x/TnBeCYr1jZkWqgWW4y2mhZXPjVP3hh/YNEP5Te3dz/JyDT1Bz4Xry9vvwGBpgNS",
+      "is_continuation": true
+    }
+  },
+  {
+    "type": "CompositeElement",
+    "element_id": "6856f7d3b3c9ceab0b35fb2951d30be0",
+    "text": "Copyright",
+    "metadata": {
+      "data_source": {
+        "record_locator": {
+          "path": "/home/runner/work/unstructured/unstructured/example-docs/handbook-1p.docx"
+        },
+        "permissions_data": [
+          {
+            "mode": 33188
+          }
+        ]
+      },
+      "filetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "languages": [
+        "eng"
+      ],
+      "orig_elements": "eJxVUNFuwyAM/JWJ5zVZ1C6L9jppP1FVkQMmQQWMDGypqvz7IFsf9gS2z3fnO98FWnTo02iUeH8S0Es1dKfj6bV/64cJ9HQaZD9JOb1MEjstnp+EwwQKEhT8XdTPGCmzxL0OyM7EaMjH8Q90vgtHqo6Px24YtkvhYJTEarQkIRH/bkJaqoV2IYctZ++R22/ia5t9TJxlyozqf4EruGDxoEjGdgGvJqLroQtNaaxi24qSNhbTLeB+XQjWFMXirv3yqqGAfnVWEztI8UBaG4llNddEmqKtApPEco6fnW0ekxrCgqCQR02UyvMQCGwc8K0CLPg5w4yxJiDQz+JS7SRcU0V+ULixmZed7LH+ubOJ7fIDJz+OQw=="
+    }
+  }
+]

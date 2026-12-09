@@ -1,0 +1,90 @@
+name: Python SDK Unit Tests
+run-name: "Python SDK Unit Tests ${{ github.ref_name }} by @${{ github.actor }}"
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+on:
+  pull_request:
+    paths:
+      - 'sdks/python/**'
+      - '.github/workflows/python_sdk_unit_tests.yml'
+  push:
+    branches:
+      - 'main'
+    paths:
+      - 'sdks/python/**'
+      - '.github/workflows/python_sdk_unit_tests.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  # Retry transient PyPI/network failures longer before failing the build.
+  PIP_RETRIES: 8
+  PIP_DEFAULT_TIMEOUT: 30
+  UV_HTTP_TIMEOUT: 30
+  UV_HTTP_RETRIES: 8
+  OPIK_ENABLE_LITELLM_MODELS_MONITORING: False
+  OPIK_SENTRY_ENABLE: False
+  OPIK_ANALYTICS_ENABLE: False
+jobs:
+  UnitTests:
+    name: Python SDK Unit Tests ${{matrix.python_version}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: sdks/python/
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python_version: ${{ fromJSON(vars.PYTHON_VERSIONS || '["3.10","3.11","3.12","3.13","3.14"]') }}
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Print environment variables
+        run: env
+
+      - name: Print event object
+        run: cat "$GITHUB_EVENT_PATH"
+
+      - name: Print the PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: echo "$PR_TITLE"
+
+      - name: Setup Python ${{ matrix.python_version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python_version }}
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: Install opik
+        run: uv pip install --system .
+
+      - name: Install test requirements
+        run: |
+          cd ./tests
+          uv pip install --system -r test_requirements.txt -r ./unit/test_requirements.txt
+          uv pip list --system
+
+      - name: Running SDK Unit Tests
+        # Per-test timeout (thread method dumps all thread stacks via faulthandler)
+        # so a hung test fails fast with a traceback instead of a silent 20-min cancel.
+        run: python -m pytest -vv tests/unit/ --timeout=120 --timeout-method=thread --junitxml=${{ github.workspace }}/test_results.xml
+
+      - name: Publish Test Report
+        uses: EnricoMi/publish-unit-test-result-action/linux@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2
+        if: always()
+        with:
+          action_fail: true
+          comment_mode: failures
+          check_name: Python SDK Unit Tests Results (Python ${{matrix.python_version}})
+          files: ${{ github.workspace }}/test_results.xml

@@ -1,0 +1,241 @@
+---
+description: Build dashboards to monitor the volume, cost, latency, and quality of your agents, and to compare experiment results.
+headline: Dashboards
+og:description: Build and customize dashboards in Opik to track project metrics, compare experiments, and monitor LLM application performance over time.
+og:site_name: Opik Documentation
+og:title: Dashboards - Opik
+title: Dashboards
+---
+
+Dashboards chart your traces, threads, spans, and experiment scores so you can see how an agent behaves over time. You can use them in three places:
+
+- **Project dashboards:** open a project and select **Dashboards** under **Observability** in the sidebar. Every project includes the built-in **Project overview** dashboard, and you can add your own views.
+- **Workspace dashboards:** select **Dashboards** in the workspace sidebar to build dashboards that span several projects or compare experiments.
+- **Experiment insights:** the **Insights** tab of the experiment comparison page charts the scores of the selected experiments.
+
+<Frame>
+  <img src="/img/production/dashboard_example.png" alt="The built-in Project overview dashboard of a project" />
+</Frame>
+
+## Project dashboards
+
+The **Dashboards** page of a project opens on **Project overview**, a read-only dashboard with three sections:
+
+- **At a glance:** trace count, error count, p50 and p99 latency, and total estimated cost.
+- **Volume, latency & cost:** trace volume, trace duration, and estimated cost over time.
+- **Quality & conversations:** trace feedback scores, thread volume, thread duration, and thread feedback scores.
+
+### Custom views
+
+To build your own view of a project:
+
+1. Open the view selector at the top of the page (it shows **Project overview** by default).
+2. Click **Add new**.
+3. Enter a name and click **Create view**.
+
+Widgets in a project view always read data from the current project, so they have no project selector. To start from the built-in charts, hover **Project overview** in the view selector and click **Duplicate**. The copy is fully editable.
+
+<Frame>
+  <img src="/img/production/dashboard_views_selector.png" alt="The view selector with the built-in Project overview and two custom views" />
+</Frame>
+
+Hover a custom view in the selector to **Edit** its name, **Duplicate** it, or **Delete** it.
+
+## Workspace dashboards
+
+Workspace dashboards are not tied to a project. Each widget picks its own data, so one dashboard can follow several agents side by side.
+
+<Frame>
+  <img src="/img/production/dashboard_workspace_example.png" alt="A workspace dashboard with metrics from three projects" />
+</Frame>
+
+Every workspace dashboard has a type, which sets the widgets you can add:
+
+| Type | Use it to | Widgets |
+| --- | --- | --- |
+| **Multi-project** | Track traces, threads, spans, cost, and latency across one or more projects | Time series, Single metric, Markdown, Custom widget |
+| **Experiments** | Compare feedback scores across experiment runs | Metrics, Leaderboard, Markdown, Custom widget |
+
+### Creating a workspace dashboard
+
+1. Select **Dashboards** in the workspace sidebar.
+2. Click **Create dashboard**.
+3. Enter a **Name** and pick a **Type**: **Multi-project dashboard** or **Experiments dashboard**.
+4. Optionally, expand **Description** and add one.
+5. Click **Create dashboard**.
+
+<Frame>
+  <img src="/img/production/dashboard_create_dialog.png" alt="The Create dashboard dialog" />
+</Frame>
+
+The new dashboard opens with an empty **Overview** section, ready for its first widget.
+
+The **Dashboards** page lists every workspace dashboard with its type and when it was last updated. Use the row menu to **Edit** the name and description, **Clone** the dashboard, or **Delete** it, and filter the list by **Type**.
+
+<Frame>
+  <img src="/img/production/dashboard_list.png" alt="The list of workspace dashboards" />
+</Frame>
+
+## Experiment insights
+
+On the experiment comparison page, the **Insights** tab shows **Experiments overview**, a read-only dashboard for the experiments you selected. It contains a radar chart and a bar chart of their feedback scores. The tab isn't available for test suite experiments.
+
+<Frame>
+  <img src="/img/production/dashboard_insights_experiment.png" alt="The Insights tab of the experiment comparison page" />
+</Frame>
+
+To track experiments over time or build your own charts, create an **Experiments** workspace dashboard.
+
+## Adding widgets
+
+1. Click **Add widget** in the header of a section, or **Ask Ollie** to describe a custom one (see [Custom widgets](/tracing/dashboards/custom_widgets)).
+2. Pick a **Widget type**. The list depends on the dashboard type.
+3. Fill in the settings for that widget type. The **Widget preview** on the right updates as you go.
+4. Optionally, click the title or **Click to add a description** in the preview to rename the widget or describe it.
+5. Click **Add widget**.
+
+<Frame>
+  <img src="/img/production/dashboard_add_widget.png" alt="The Add widget dialog with the widget settings on the left and a live preview on the right" />
+</Frame>
+
+<Tip>
+  Need a chart, table, or KPI that no built-in widget covers? Click **Ask Ollie** next to **Need a custom widget?** at the bottom of
+  the dialog, or read [Custom widgets](/tracing/dashboards/custom_widgets).
+</Tip>
+
+## Widget types
+
+### Time series
+
+Charts a project metric over time as a **Line chart** or a **Bar chart**.
+
+<Frame>
+  <img src="/img/production/dashboard_widget_project_metrics.png" alt="A time series widget showing cost grouped by model" />
+</Frame>
+
+**Settings:**
+
+- **Project** (workspace dashboards only): one or more projects, or **All projects in the workspace**. With more than one project, the only metric available is **Span token usage**.
+- **Metric type:**
+  - Traces: **Trace metrics** (feedback scores), **Number of traces**, **Trace duration**, **Token usage**, **Estimated cost**, **Failed guardrails**
+  - Threads: **Number of threads**, **Thread duration**, **Thread estimated cost**, **Thread metrics**
+  - Spans: **Number of spans**, **Span duration**, **Span estimated cost**, **Span metrics**, **Span token usage**
+- **Metrics**, **Duration metrics**, or **Usage metrics**: pick the scores, percentiles (P50, P90, P99), or token counts to plot. Leave the field empty to plot all of them.
+- **Filters:** limit the data to matching traces, threads, or spans, for example by tag, metadata, or feedback score.
+- **Group by:** split the metric into one series per value of a field:
+  - Trace metrics: **Tags**, **Metadata** (with a key), **Name**, **Has error**, **Error type**
+  - **Failed guardrails**: the trace fields plus **Guardrail name**
+  - Span metrics: the trace fields plus **Model**, **Provider**, and **Span type**
+  - Thread metrics: **Tags**
+  - **Thread estimated cost** can't be grouped
+
+  To group a score, duration, or token metric, select exactly one score, percentile, or token count first. Set **Aggregation mode** to **Time-based** for one value per time bucket, or to **Total** for one value per group over the whole date range.
+
+  **Cost by tag uses overlapping groups.** Each tag receives the full cost of its matching spans. For example, a $1 span tagged `prod` and `agent` contributes $1 to each group. Adding the groups (including in a stacked chart) can therefore exceed actual spend. Use **Provider**, **Model**, or **Span type** for span cost groups that add up to total spend. Untagged spans appear as **Unknown**. When there are more than ten groups, **Others** sums the remaining groups' costs once per time bucket; tag overlap still applies.
+
+Click a series name in the legend to open the project **Logs** filtered to that series.
+
+### Single metric
+
+Shows one number, such as a trace count, a latency percentile, or a total cost.
+
+<Frame>
+  <img src="/img/production/dashboard_widget_project_stats.png" alt="A section of single metric widgets" />
+</Frame>
+
+**Settings:**
+
+- **Project** (workspace dashboards only): one project, several projects, or **All projects in the workspace**. With more than one project, the metric is **Total span token usage** and you pick the **Usage metric**.
+- **Source:** **Traces** or **Spans**.
+- **Metric type:**
+  - Traces only: **Total trace count**, **Total thread count**, **Average LLM span count**, **Average span count**, **Average estimated cost per trace**, **Total guardrails failed count**
+  - Spans only: **Total span count**, **Average estimated cost per span**
+  - Both: **P50 duration**, **P90 duration**, **P99 duration**, **Total input count**, **Total output count**, **Total metadata count**, **Average number of tags**, **Total estimated cost sum**, **Avg input tokens**, **Avg output tokens**, **Avg total tokens**, **Total error count**, and an **Average** entry for each feedback score
+- **Filters:** limit the data to matching traces or spans.
+
+### Metrics
+
+Compares experiment feedback scores as a **Bar chart** (default), **Line chart**, or **Radar chart**. Available on Experiments dashboards.
+
+<Frame>
+  <img src="/img/production/dashboard_widget_experiments_metrics.png" alt="A metrics widget comparing scores across seven experiments" />
+</Frame>
+
+**Settings:**
+
+- **Metrics:** the scores to show. Leave it empty to show all of them.
+- **Filter experiments:** target experiments by **Experiments**, **Item source** (the dataset or test suite), **Tags**, or **Configuration** (experiment configuration keys such as `model`). Leave it empty to include all experiments.
+- **Group by:** aggregate scores by **Item source**, **Tags**, or **Configuration**, up to five levels. Grouping isn't available when you filter by specific experiments.
+- **Max experiments:** how many experiments to load, up to 100. The default is 10.
+
+### Leaderboard
+
+Ranks experiments in a table. Available on Experiments dashboards.
+
+<Frame>
+  <img src="/img/production/dashboard_widget_leaderboard.png" alt="A leaderboard widget ranking experiments by answer relevance" />
+</Frame>
+
+**Settings:**
+
+- **Filter experiments** and **Max experiments:** the same as the Metrics widget.
+- **Columns:** pick and reorder columns, such as **Item source**, **Avg duration**, **Total estimated cost**, **Pass rate**, experiment configuration keys, and feedback scores.
+- **Ranking metric:** a feedback score to rank by, or **No ranking**.
+- **Ranking order:** **High first** or **Low first**.
+
+### Markdown
+
+Adds text, links, and notes to a dashboard, for example a description of what the dashboard tracks or an on-call checklist. Available on all dashboards.
+
+<Frame>
+  <img src="/img/production/dashboard_widget_markdown_text.png" alt="A markdown widget with an on-call checklist" />
+</Frame>
+
+### Custom widget
+
+A chart, table, or KPI that Ollie built from a description you typed, backed by a query over your workspace data. It isn't in the **Pick a chart** list: click **Add widget** in a section header, choose **Ask Ollie**, and describe what you want. The widget follows the dashboard's [date range](#date-range), and each edit in Ollie is saved as a new version. Available on all dashboards on Opik Cloud.
+
+[Custom widgets](/tracing/dashboards/custom_widgets) covers example prompts, the widget menu, version history, and what each message in a widget means.
+
+<Frame>
+  <img src="/img/production/dashboard_custom_widget_badge.png" alt="A custom widget on a project dashboard, with the Created with Ollie badge next to its title" />
+</Frame>
+
+## Organizing a dashboard
+
+**Sections** group widgets:
+
+- Click **Add section** at the bottom of the dashboard to add one.
+- Hover a section title and click the pencil icon to rename it.
+- Click a section header to collapse or expand it. Opik remembers the state.
+- Use the section **...** menu to **Insert section above**, **Insert section below**, or **Delete section**. A dashboard always keeps at least one section.
+- Drag the handle on the right of a section header to reorder sections.
+
+**Widgets** sit on a six-column grid:
+
+- Drag a widget to move it, and drag its edge to resize it.
+- Use the widget **...** menu to **Edit widget**, **Duplicate widget**, **Move to section**, or **Delete widget**. A custom widget has [its own menu](/tracing/dashboards/custom_widgets#widget-menu), with **Edit in Ollie** and **Version history**.
+
+## Date range
+
+Project dashboards and Multi-project dashboards have a date range picker in the toolbar. Pick **Past 24 hours**, **Past 3 days**, **Past 7 days**, **Past 30 days**, **Past 60 days**, or **Custom dates**. The default is the past 30 days.
+
+Time series, Single metric, and custom widgets use the date range. Experiments dashboards and experiment insights have no date range: they always show the selected experiments.
+
+## Saving and permissions
+
+Opik saves every change automatically, and the toolbar shows **Saving...** and then **Saved**. There is no save button.
+
+**Project overview** and **Experiments overview** are read-only. Duplicate **Project overview** to get an editable copy. Users without edit permission see every dashboard as read-only.
+
+## Sharing a dashboard
+
+Click **Share** to copy a link to the dashboard. The link includes the selected date range, so your teammates see the same view. They need access to the workspace to open it.
+
+## Next steps
+
+- Set up [online evaluation rules](/production/online-evaluation/rules) to score production traces and chart the scores on your dashboards.
+- Configure [alerts](/production/alerts/alerts) to get notified when a metric crosses a threshold.
+- Read [Production monitoring](/tracing/dashboards/production_monitoring) for more ways to monitor agents in production.
+- Build [custom widgets with Ollie](/tracing/dashboards/custom_widgets) when no built-in widget fits.
+- Meet [Ollie](/ollie), the assistant that builds custom widgets and helps you debug the traces behind them.

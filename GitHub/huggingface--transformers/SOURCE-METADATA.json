@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/huggingface/transformers",
+  "repository": "huggingface/transformers",
+  "source_commit": "61a74f023997861252da227d113bb57c18e03067",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "llm-framework",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/Aider-AI/aider",
+  "repository": "Aider-AI/aider",
+  "source_commit": "5dc9490bb35f9729ef2c95d00a19ccd30c26339c",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "coding-agent",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

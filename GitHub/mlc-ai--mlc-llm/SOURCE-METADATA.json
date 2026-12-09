@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/mlc-ai/mlc-llm",
+  "repository": "mlc-ai/mlc-llm",
+  "source_commit": "ca6274826acda36fc87c9f40218a8819318ff6bb",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "local-ai-runtime",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

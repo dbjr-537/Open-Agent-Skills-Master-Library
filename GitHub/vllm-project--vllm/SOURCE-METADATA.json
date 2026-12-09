@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/vllm-project/vllm",
+  "repository": "vllm-project/vllm",
+  "source_commit": "650396c3f6a5680ebe20f9eee1a154050ea76f19",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "local-ai-runtime",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

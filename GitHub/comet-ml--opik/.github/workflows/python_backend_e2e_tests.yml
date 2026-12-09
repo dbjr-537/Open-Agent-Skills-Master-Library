@@ -1,0 +1,163 @@
+name: Python BE E2E Tests
+run-name: "Python BE E2E Tests ${{ github.ref_name }} by @${{ github.actor }}"
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/opik-python-backend/**'
+      - '.github/workflows/python_backend_e2e_tests.yml'
+      - 'opik.sh'
+      - 'opik.ps1'
+  push:
+    branches:
+      - 'main'
+    paths:
+      - 'apps/opik-python-backend/**'
+      - '.github/workflows/python_backend_e2e_tests.yml'
+      - 'opik.sh'
+      - 'opik.ps1'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Retry transient PyPI/network failures longer before failing the build.
+  PIP_RETRIES: 8
+  PIP_DEFAULT_TIMEOUT: 30
+  UV_HTTP_TIMEOUT: 30
+  UV_HTTP_RETRIES: 8
+  OPIK_ENABLE_LITELLM_MODELS_MONITORING: False
+  OPIK_SENTRY_ENABLE: False
+  OPIK_ANALYTICS_ENABLE: False
+  OPIK_URL_OVERRIDE: http://localhost:8080
+  # The studio job processor streams subprocess logs to the stack's real Redis
+  # (password-protected, port-mapped to localhost by `opik.sh --port-mapping`).
+  # Not required for pass/fail (log flushing is best-effort), but without it the
+  # collector hits localhost:6379 unauthenticated and the log path goes dead.
+  REDIS_URL: redis://:opik@localhost:6379/0
+  # The provider key is stored in the workspace by the tests (model-storage
+  # principle); the optimizer reaches the provider only through the backend
+  # gateway, never via this directly.
+  #
+  # Anthropic is preferred and OpenAI is the fallback: the suite probes the
+  # Anthropic key up front and runs against OpenAI when it is absent or
+  # rejected, so a dead Anthropic credential costs a provider rather than all
+  # coverage (see resolve_e2e_model in tests/e2e/conftest.py).
+  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_E2E_TESTS }}
+  OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY_PYTHON_BACKEND_TESTS }}
+  # Keep the optimization short — we only need it to start, iterate, and finish.
+  OPTIMIZER_MAX_TRIALS: "1"
+  OPTSTUDIO_DATASET_SAMPLES: "4"
+
+jobs:
+  run-python-be-e2e:
+    name: Python BE E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # A provider key reaches the LLM only through the backend gateway, so with
+      # none at all the suite skips every test and reports green — the silent
+      # pass this guard exists to prevent. Either provider satisfies it; which
+      # one actually runs is decided by the preflight in tests/e2e/conftest.py.
+      #
+      # Fork PRs get no repository secrets, so the keys are legitimately absent
+      # there and the suite falls back to skipping (see the
+      # workspace_provider_key fixture). Only enforce where keys are expected.
+      - name: Verify a provider key reached this job
+        if: ${{ github.event.pull_request.head.repo.fork != true }}
+        run: |
+          if [ -z "${ANTHROPIC_API_KEY}" ] && [ -z "${OPENAI_API_KEY}" ]; then
+            echo "::error::Neither ANTHROPIC_API_KEY_E2E_TESTS nor OPENAI_API_KEY reached this job; every e2e test would skip and the suite would pass without running."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: Run Opik server
+        env:
+          OPIK_USAGE_REPORT_ENABLED: false
+          COMPOSE_BAKE: false
+        run: |
+          cd ${{ github.workspace }}
+          ./opik.sh --backend --port-mapping --build
+
+      - name: Check Opik server availability
+        shell: bash
+        run: |
+          chmod +x ${{ github.workspace }}/tests_end_to_end/installer_utils/*.sh
+          cd ${{ github.workspace }}/deployment/docker-compose
+          ${{ github.workspace }}/tests_end_to_end/installer_utils/check_docker_compose_pods.sh
+          ${{ github.workspace }}/tests_end_to_end/installer_utils/check_backend.sh
+
+      - name: Install opik-python-backend
+        run: |
+          cd ${{ github.workspace }}/apps/opik-python-backend
+          uv pip install --system -r requirements.txt -r tests/test_requirements.txt
+          uv pip install --system .
+
+      - name: Run Python BE E2E tests
+        run: |
+          cd ${{ github.workspace }}/apps/opik-python-backend
+          # Retry transient LLM/network failures so a flaky provider call
+          # doesn't fail the run; the assertions themselves are deterministic.
+          # --log-cli-level streams logs live (incl. the subprocess error +
+          # traceback surfaced by process_optimizer_job) so failures are fully
+          # visible even though the optimization runs in a child process.
+          # --durations=0 logs how long each test took.
+          pytest tests/e2e -vv \
+            --reruns 2 --reruns-delay 5 \
+            --log-cli-level=INFO \
+            --durations=0 \
+            --junitxml=${{ github.workspace }}/python_be_e2e_results.xml
+
+      - name: Publish Test Report
+        uses: EnricoMi/publish-unit-test-result-action/linux@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2
+        if: always()
+        with:
+          action_fail: true
+          comment_mode: failures
+          check_name: Python BE E2E Tests Results
+          files: ${{ github.workspace }}/python_be_e2e_results.xml
+
+      - name: Keep BE logs on failure
+        if: failure()
+        run: |
+          cd ${{ github.workspace }}/deployment/docker-compose
+          docker compose logs backend > ${{ github.workspace }}/backend.log 2>&1 || true
+          docker compose logs python-backend > ${{ github.workspace }}/python-backend.log 2>&1 || true
+
+      # GitHub masks secrets in logs, not in uploaded artifacts.
+      - name: Check BE logs for secrets
+        id: secret-scan
+        if: failure()
+        env:
+          SCAN_SECRET_OPENAI_API_KEY_PYTHON_BACKEND_TESTS: ${{ secrets.OPENAI_API_KEY_PYTHON_BACKEND_TESTS }}
+          SCAN_SECRET_ANTHROPIC_API_KEY_E2E_TESTS: ${{ secrets.ANTHROPIC_API_KEY_E2E_TESTS }}
+        run: |
+          python3 .github/scripts/check_reports_for_secrets.py \
+            "${{ github.workspace }}/backend.log" \
+            "${{ github.workspace }}/python-backend.log"
+
+      - name: Upload BE logs
+        if: failure() && steps.secret-scan.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: python-be-e2e-be-logs
+          path: |
+            ${{ github.workspace }}/backend.log
+            ${{ github.workspace }}/python-backend.log
+          if-no-files-found: ignore

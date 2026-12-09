@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/ggml-org/whisper.cpp",
+  "repository": "ggml-org/whisper.cpp",
+  "source_commit": "45acbbae461c975622bdb6093176b6ddabd1b9ff",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "speech-ai",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "master"
+}

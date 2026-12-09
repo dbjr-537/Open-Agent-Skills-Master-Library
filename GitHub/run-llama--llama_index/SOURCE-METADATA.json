@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/run-llama/llama_index",
+  "repository": "run-llama/llama_index",
+  "source_commit": "abf5e30743f8c2c46fce69c9a935091e10423fb9",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "agent-framework-rag",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

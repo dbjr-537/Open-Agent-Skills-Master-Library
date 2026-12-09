@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/fastapi/fastapi",
+  "repository": "fastapi/fastapi",
+  "source_commit": "23f37aecf66e23d027c0603f9f04b40a400b9f1b",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "python-framework",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "master"
+}

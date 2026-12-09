@@ -1,0 +1,971 @@
+# pyright: reportPrivateUsage=false
+
+"""Test suite for `unstructured.partition.email` module."""
+
+from __future__ import annotations
+
+import base64
+import email.policy
+import io
+import tempfile
+from email.message import EmailMessage
+from typing import IO, Any
+
+import pytest
+
+from test_unstructured.unit_utils import (
+    FixtureRequest,
+    LogCaptureFixture,
+    Mock,
+    assert_round_trips_through_JSON,
+    example_doc_path,
+    function_mock,
+)
+from unstructured.chunking.title import chunk_by_title
+from unstructured.documents.elements import (
+    CompositeElement,
+    Element,
+    ListItem,
+    NarrativeText,
+    Table,
+    TableChunk,
+    Text,
+    Title,
+)
+from unstructured.file_utils.model import FileType
+from unstructured.partition.auto import _PartitionerLoader, partition
+from unstructured.partition.email import EmailPartitioningContext, partition_email
+
+EXPECTED_OUTPUT = [
+    NarrativeText(text="This is a test email to use for unit tests."),
+    Text(text="Important points:"),
+    ListItem(text="Roses are red"),
+    ListItem(text="Violets are blue"),
+]
+
+
+def test_partition_email_from_filename_can_partition_an_RFC_822_email():
+    assert partition_email(example_doc_path("eml/simple-rfc-822.eml")) == [
+        NarrativeText("This is an RFC 822 email message."),
+        NarrativeText(
+            "An RFC 822 message is characterized by its simple, text-based format, which includes"
+            ' a header and a body. The header contains structured fields such as "From", "To",'
+            ' "Date", and "Subject", each followed by a colon and the corresponding information.'
+            " The body follows the header, separated by a blank line, and contains the main"
+            " content of the email."
+        ),
+        NarrativeText(
+            "The structure ensures compatibility and readability across different email systems"
+            " and clients, adhering to the standards set by the Internet Engineering Task Force"
+            " (IETF)."
+        ),
+    ]
+
+
+def test_partition_email_from_file_can_partition_an_email():
+    with open(example_doc_path("eml/fake-email.eml"), "rb") as f:
+        assert partition_email(file=f) == EXPECTED_OUTPUT
+
+
+def test_partition_email_from_spooled_temp_file_can_partition_an_email():
+    with tempfile.SpooledTemporaryFile() as file:
+        with open(example_doc_path("eml/fake-email.eml"), "rb") as f:
+            file.write(f.read())
+        file.seek(0)
+
+        assert partition_email(file=file) == EXPECTED_OUTPUT
+
+
+def test_partition_email_can_partition_an_HTML_only_email_with_Base64_ISO_8859_1_charset():
+    assert partition_email(example_doc_path("eml/mime-html-only.eml")) == [
+        NarrativeText("This is a text/html part."),
+        NarrativeText(
+            "The first emoticon, :) , was proposed by Scott Fahlman in 1982 to indicate just or"
+            " sarcasm in text emails."
+        ),
+        NarrativeText(
+            "Gmail was launched by Google in 2004 with 1 GB of free storage, significantly more"
+            " than what other services offered at the time."
+        ),
+    ]
+
+
+def test_extract_email_from_text_plain_matches_elements_extracted_from_text_html():
+    file_path = example_doc_path("eml/fake-email.eml")
+
+    elements_from_text = partition_email(file_path, content_source="text/plain")
+    elements_from_html = partition_email(file_path, content_source="text/html")
+
+    assert all(e.text == eo.text for e, eo in zip(elements_from_text, EXPECTED_OUTPUT))
+    assert elements_from_html == EXPECTED_OUTPUT
+    assert all(eh.text == et.text for eh, et in zip(elements_from_html, elements_from_text))
+
+
+def test_partition_email_round_trips_via_json():
+    elements = partition_email(example_doc_path("eml/fake-email.eml"))
+    assert_round_trips_through_JSON(elements)
+
+
+# -- transfer-encodings --------------------------------------------------------------------------
+
+
+def test_partition_email_partitions_an_HTML_part_with_Base64_encoded_UTF_8_charset():
+    assert partition_email(example_doc_path("eml/fake-email-b64.eml")) == EXPECTED_OUTPUT
+
+
+def test_partition_email_partitions_a_text_plain_part_with_Base64_encoded_windows_1255_charset():
+    elements = partition_email(
+        example_doc_path("eml/email-no-utf8-2008-07-16.062410.eml"),
+        content_source="text/plain",
+    )
+
+    assert len(elements) == 30
+    assert elements[1].text.startswith("אני חושב שזה לא יהיה מקצועי והוגן שאני אראה לך היכן")
+
+
+def test_partition_email_partitions_an_html_part_with_quoted_printable_encoded_ISO_8859_1_charset():
+    elements = partition_email(
+        example_doc_path("eml/email-no-utf8-2014-03-17.111517.eml"),
+        content_source="text/html",
+        process_attachments=False,
+    )
+
+    assert len(elements) == 1
+    assert isinstance(elements[0], Table)
+    # "Google Accounts" is the alt text of the logo in the first table cell
+    assert elements[0].text.startswith(
+        "Google Accounts Slava Gxyzxyz Hi Slava, The password for your Google"
+    )
+
+
+# -- edge-cases ----------------------------------------------------------------------------------
+
+
+def test_partition_email_does_not_split_hyphenated_values_in_the_body():
+    """`.eml` bodies are dense with short `Field: value` lines, the worst case for the bug.
+
+    Each of these lines used to become one element per hyphen-delimited fragment, so a regex
+    or PII pass downstream could never match the value.
+    """
+    assert [e.text for e in partition_email(example_doc_path("eml/hyphenated-values.eml"))] == [
+        "Customer: Acme Corp",
+        "Phone: 555-123-4567",
+        "SSN: 456-78-9012",
+        "Effective: 2026-08-19",
+        "Card: 4111-1111-1111-1111",
+        "Contact: Jean-Luc Picard",
+        "Service: my-service-prod",
+        "Thanks",
+    ]
+
+
+def test_partition_email_accepts_a_whitespace_only_file():
+    """Should produce no elements but should not raise an exception."""
+    assert partition_email(example_doc_path("eml/empty.eml")) == []
+
+
+def test_partition_email_can_partition_an_empty_email():
+    assert (
+        partition_email(example_doc_path("eml/mime-no-body.eml"), process_attachments=False) == []
+    )
+
+
+def test_partition_email_does_not_break_on_an_encrypted_message():
+    assert (
+        partition_email(example_doc_path("eml/fake-encrypted.eml"), process_attachments=False) == []
+    )
+
+
+def test_partition_email_finds_content_when_it_is_marked_with_content_disposition_inline():
+    elements = partition_email(
+        example_doc_path("eml/email-inline-content-disposition.eml"), process_attachments=False
+    )
+
+    assert len(elements) == 1
+    e = elements[0]
+    assert isinstance(e, Text)
+    assert e.text == "This is a test of inline"
+
+
+def test_partition_email_from_filename_malformed_encoding():
+    elements = partition_email(filename=example_doc_path("eml/fake-email-malformed-encoding.eml"))
+    assert elements == EXPECTED_OUTPUT
+
+
+# -- error behaviors -----------------------------------------------------------------------------
+
+
+def test_partition_email_raises_when_no_message_source_is_specified():
+    with pytest.raises(ValueError, match="no document specified; either a `filename` or `file`"):
+        partition_email()
+
+
+def test_partition_email_raises_with_invalid_content_type():
+    with pytest.raises(ValueError, match="'application/json' is not a valid value for content_s"):
+        partition_email(example_doc_path("eml/fake-email.eml"), content_source="application/json")
+
+
+# -- .metadata -----------------------------------------------------------------------------------
+
+
+def test_partition_email_augments_message_body_elements_with_email_metadata():
+    elements = partition_email(example_doc_path("eml/mime-multi-to-cc-bcc.eml"))
+
+    assert all(
+        e.metadata.bcc_recipient == ["John <john@example.com>", "Mary <mary@example.com>"]
+        for e in elements
+    )
+    assert all(
+        e.metadata.cc_recipient == ["Tom <tom@example.com>", "Alice <alice@example.com>"]
+        for e in elements
+    )
+    assert all(e.metadata.email_message_id == "2143658709@example.com" for e in elements)
+    assert all(e.metadata.sent_from == ["sender@example.com"] for e in elements)
+    assert all(
+        e.metadata.sent_to == ["Bob <bob@example.com>", "Sue <sue@example.com>"] for e in elements
+    )
+    assert all(e.metadata.subject == "Example Plain-Text MIME Message" for e in elements)
+
+
+def test_partition_email_keeps_non_ascii_display_names_readable():
+    # -- mail clients write a non-ASCII display name as an RFC 2047 encoded-word, which
+    # -- `email.utils.formataddr()` would produce again, e.g. "=?utf-8?b?5byg5Lyf?=" for "张伟" --
+    msg = EmailMessage(policy=email.policy.SMTP)
+    msg["From"] = "José García <jose@ejemplo.es>"
+    msg["To"] = "张伟 <zhang@example.cn>, Jürgen Müller <juergen@beispiel.de>"
+    msg["Cc"] = '"Müller, Jürgen" <j.mueller@beispiel.de>'
+    msg["Bcc"] = "Zoë <zoe@example.com>"
+    msg.set_content("Hello")
+
+    element = partition_email(file=io.BytesIO(msg.as_bytes()))[0]
+
+    assert element.metadata.sent_from == ["José García <jose@ejemplo.es>"]
+    assert element.metadata.sent_to == [
+        "张伟 <zhang@example.cn>",
+        "Jürgen Müller <juergen@beispiel.de>",
+    ]
+    assert element.metadata.cc_recipient == ['"Müller, Jürgen" <j.mueller@beispiel.de>']
+    assert element.metadata.bcc_recipient == ["Zoë <zoe@example.com>"]
+
+
+def test_partition_email_accepts_non_ascii_addresses():
+    # -- RFC 6532 allows UTF-8 in addresses; `email.utils.formataddr()` raises on them --
+    msg = EmailMessage(policy=email.policy.SMTPUTF8)
+    msg["From"] = "José <josé@ejemplo.es>"
+    msg["To"] = "Jürgen <jürgen@beispiel.de>, alice@example.com"
+    msg.set_content("Hello")
+
+    element = partition_email(file=io.BytesIO(msg.as_bytes()))[0]
+
+    assert element.metadata.sent_from == ["José <josé@ejemplo.es>"]
+    assert element.metadata.sent_to == ["Jürgen <jürgen@beispiel.de>", "alice@example.com"]
+
+
+def test_partition_email_drops_the_empty_entry_of_an_address_group():
+    # -- RFC 5322 group syntax: "undisclosed-recipients:;" names a group with no members --
+    msg = EmailMessage()
+    msg["From"] = "alice@example.com"
+    msg["To"] = "undisclosed-recipients:;"
+    msg["Cc"] = "Team: bob@example.com, carol@example.com;"
+    msg["Bcc"] = "undisclosed-recipients:;"
+    msg.set_content("Hello")
+
+    element = partition_email(file=io.BytesIO(msg.as_bytes()))[0]
+
+    assert element.metadata.sent_from == ["alice@example.com"]
+    assert element.metadata.sent_to is None
+    assert element.metadata.cc_recipient == ["bob@example.com", "carol@example.com"]
+    assert element.metadata.bcc_recipient is None
+
+
+# -- .metadata.filename --------------------------------------------------------------------------
+
+
+def test_partition_email_from_filename_gets_filename_metadata_from_file_path():
+    elements = partition_email(example_doc_path("eml/fake-email.eml"))
+
+    assert all(e.metadata.filename == "fake-email.eml" for e in elements)
+    assert all(e.metadata.file_directory == example_doc_path("eml") for e in elements)
+
+
+def test_partition_email_from_file_gets_filename_metadata_None():
+    with open(example_doc_path("eml/fake-email.eml"), "rb") as f:
+        elements = partition_email(file=f)
+
+    assert all(e.metadata.filename is None for e in elements)
+    assert all(e.metadata.file_directory is None for e in elements)
+
+
+def test_partition_email_from_filename_prefers_metadata_filename():
+    elements = partition_email(
+        example_doc_path("eml/fake-email.eml"), metadata_filename="a/b/c.eml"
+    )
+
+    assert all(e.metadata.filename == "c.eml" for e in elements)
+    assert all(e.metadata.file_directory == "a/b" for e in elements)
+
+
+def test_partition_email_from_file_prefers_metadata_filename():
+    with open(example_doc_path("eml/fake-email.eml"), "rb") as f:
+        elements = partition_email(file=f, metadata_filename="d/e/f.eml")
+
+    assert all(e.metadata.filename == "f.eml" for e in elements)
+    assert all(e.metadata.file_directory == "d/e" for e in elements)
+
+
+# -- .metadata.filetype --------------------------------------------------------------------------
+
+
+def test_partition_email_gets_the_EML_MIME_type_in_metadata_filetype_for_message_body_elements():
+    EML_MIME_TYPE = "message/rfc822"
+    elements = partition_email(example_doc_path("eml/fake-email.eml"))
+    assert all(e.metadata.filetype == EML_MIME_TYPE for e in elements), (
+        f"Expected all elements to have '{EML_MIME_TYPE}' as their filetype, but got:"
+        f" {repr(elements[0].metadata.filetype)}"
+    )
+
+
+# -- .metadata.languages -------------------------------------------------------------------------
+
+
+def test_partition_email_element_metadata_has_languages():
+    elements = partition_email(example_doc_path("eml/fake-email.eml"))
+    assert all(e.metadata.languages == ["eng"] for e in elements)
+
+
+def test_partition_email_respects_languages_arg():
+    elements = partition_email(example_doc_path("eml/fake-email.eml"), languages=["deu"])
+    assert all(element.metadata.languages == ["deu"] for element in elements)
+
+
+def test_partition_eml_respects_detect_language_per_element():
+    elements = partition_email(
+        example_doc_path("language-docs/eng_spa_mult.eml"),
+        detect_language_per_element=True,
+    )
+    # languages other than English and Spanish are detected by this partitioner,
+    # so this test is slightly different from the other partition tests
+    langs = {e.metadata.languages[0] for e in elements if e.metadata.languages is not None}
+
+    assert "eng" in langs
+    assert "spa" in langs
+
+
+# -- .metadata.last_modified ---------------------------------------------------------------------
+
+
+def test_partition_email_from_file_path_gets_last_modified_from_Date_header():
+    elements = partition_email(example_doc_path("eml/fake-email.eml"))
+    assert all(e.metadata.last_modified == "2022-12-16T22:04:16+00:00" for e in elements)
+
+
+def test_partition_email_from_file_gets_last_modified_from_Date_header():
+    with open(example_doc_path("eml/fake-email.eml"), "rb") as f:
+        elements = partition_email(file=f)
+
+    assert all(e.metadata.last_modified == "2022-12-16T22:04:16+00:00" for e in elements)
+
+
+def test_partition_email_from_file_path_prefers_metadata_last_modified():
+    metadata_last_modified = "2020-07-05T09:24:28"
+
+    elements = partition_email(
+        example_doc_path("eml/fake-email.eml"), metadata_last_modified=metadata_last_modified
+    )
+
+    assert all(e.metadata.last_modified == metadata_last_modified for e in elements)
+
+
+def test_partition_email_from_file_prefers_metadata_last_modified():
+    metadata_last_modified = "2020-07-05T09:24:28"
+    with open(example_doc_path("eml/fake-email.eml"), "rb") as f:
+        elements = partition_email(file=f, metadata_last_modified=metadata_last_modified)
+
+    assert all(e.metadata.last_modified == metadata_last_modified for e in elements)
+
+
+# -- chunking ------------------------------------------------------------------------------------
+
+
+def test_partition_email_chunks_when_so_instructed():
+    """Note it's actually the delegate partitioners that do the chunking."""
+    elements = partition_email(example_doc_path("eml/fake-email.txt"))
+    chunks = partition_email(example_doc_path("eml/fake-email.txt"), chunking_strategy="by_title")
+    separately_chunked_chunks = chunk_by_title(elements)
+
+    assert all(isinstance(c, (CompositeElement, Table, TableChunk)) for c in chunks)
+    assert chunks != elements
+    assert chunks == separately_chunked_chunks
+
+
+def test_partition_email_chunks_attachments_too():
+    chunks = partition_email(
+        example_doc_path("eml/fake-email-attachment.eml"),
+        chunking_strategy="by_title",
+        process_attachments=True,
+    )
+
+    assert len(chunks) == 2
+    assert all(isinstance(c, CompositeElement) for c in chunks)
+    attachment_chunk = chunks[-1]
+    assert attachment_chunk.text == "Hey this is a fake attachment!"
+    assert attachment_chunk.metadata.filename == "fake-attachment.txt"
+    assert attachment_chunk.metadata.attached_to_filename == "fake-email-attachment.eml"
+    assert all(c.metadata.last_modified == "2022-12-23T18:08:48+00:00" for c in chunks)
+
+
+# -- attachments ---------------------------------------------------------------------------------
+
+
+def test_partition_email_also_partitions_attachments_when_so_instructed():
+    elements = partition_email(
+        example_doc_path("eml/email-equals-attachment-filename.eml"), process_attachments=True
+    )
+
+    assert elements == [
+        NarrativeText("Below is an example of an odd filename"),
+        Title("Odd filename"),
+    ]
+
+
+def test_partition_email_can_process_attachments():
+    elements = partition_email(
+        example_doc_path("eml/fake-email-attachment.eml"), process_attachments=True
+    )
+
+    assert elements == [
+        Text("Hello!"),
+        NarrativeText("Here's the attachments!"),
+        NarrativeText("It includes:"),
+        ListItem("Lots of whitespace"),
+        ListItem("Little to no content"),
+        ListItem("and is a quick read"),
+        Text("Best,"),
+        Text("Mallori"),
+        NarrativeText("Hey this is a fake attachment!"),
+    ]
+    assert all(e.metadata.last_modified == "2022-12-23T18:08:48+00:00" for e in elements)
+    attachment_element = elements[-1]
+    assert attachment_element.text == "Hey this is a fake attachment!"
+    assert attachment_element.metadata.filename == "fake-attachment.txt"
+    assert attachment_element.metadata.attached_to_filename == "fake-email-attachment.eml"
+
+
+def test_partition_email_silently_skips_attachments_it_cannot_partition():
+    """Attachments that raise EXPECTED_ATTACHMENT_ERRORS (e.g. ImportError) are skipped."""
+    from unittest.mock import patch
+
+    with patch("unstructured.partition.auto.partition") as mock_partition:
+        mock_partition.side_effect = ImportError("No module named 'whisper'")
+        elements = partition_email(
+            example_doc_path("eml/mime-attach-mp3.eml"), process_attachments=True
+        )
+
+    # -- No exception; attachment skipped (ImportError is in EXPECTED_ATTACHMENT_ERRORS). --
+    assert elements == [
+        # -- the email body is partitioned --
+        NarrativeText("This is an email with an MP3 attachment."),
+        # -- no elements appear for the attachment --
+    ]
+
+
+def test_partition_email_does_not_raise_on_multipart_attachment():
+    """A multipart/* "attachment" (e.g. a PGP/MIME-signed forwarded message) must not crash.
+
+    `email.contentmanager` has no `get_content()` handler for any `multipart/*` content-type, so
+    without special-casing this in `_AttachmentPartitioner._file_bytes`, resolving such an
+    attachment's bytes raises `KeyError` -- crashing the whole `partition_email()` call instead
+    of gracefully processing or skipping just that one attachment. Regression test for #3922.
+
+    The fixture's attachment is itself a genuine boundary-bearing `multipart/signed` MIME part
+    (a PGP-signed forwarded message), so this also guards a second, subtler bug: serializing
+    that part verbatim (with its own `Content-Disposition: attachment` header intact) and
+    re-parsing it as a new root message made `EmailMessage.get_body()` skip it entirely, i.e.
+    the attachment partitioned to zero elements instead of surfacing its signed body text.
+    """
+    elements = partition_email(
+        example_doc_path("eml/mime-attach-multipart-signed.eml"), process_attachments=True
+    )
+
+    # -- No exception; the outer email body is partitioned ... --
+    assert elements[0] == NarrativeText("This is the main email body.")
+    # -- ... and the signed attachment's own body is also partitioned, not silently dropped. --
+    assert elements[1] == NarrativeText("This is the signed forwarded message body.")
+    assert elements[1].metadata.filename == "signed-message.eml"
+    assert elements[1].metadata.attached_to_filename == "mime-attach-multipart-signed.eml"
+
+
+def test_partition_email_partitions_the_messages_of_a_multipart_digest():
+    """Each part of a `multipart/digest` is a `message/rfc822` part, i.e. an email in its own right.
+
+    `get_content()` returns an `EmailMessage` for such a part, not `str` or `bytes`.
+    """
+    elements = partition_email(
+        example_doc_path("eml/mime-multipart-digest.eml"), process_attachments=True
+    )
+
+    assert elements == [
+        NarrativeText("This is the first message in the digest."),
+        NarrativeText("This is the second message in the digest."),
+        NarrativeText("This is the third message in the digest."),
+    ]
+    assert [e.metadata.subject for e in elements] == [
+        "First Message",
+        "Second Message",
+        "Third Message",
+    ]
+    assert all(e.metadata.attached_to_filename == "mime-multipart-digest.eml" for e in elements)
+
+
+def test_partition_email_partitions_a_message_forwarded_as_an_attachment():
+    forwarded = EmailMessage()
+    forwarded.set_content("Are we still on for lunch tomorrow at noon?")
+    # -- these headers follow "Content-Type:", so libmagic alone would take this for plain text --
+    forwarded["From"] = "alice@example.com"
+    forwarded["To"] = "bob@example.com"
+    forwarded["Subject"] = "Lunch"
+    msg = EmailMessage()
+    msg.set_content("See the message below.")
+    msg.add_attachment(forwarded)
+
+    elements = partition_email(file=io.BytesIO(msg.as_bytes()), process_attachments=True)
+
+    assert elements == [
+        NarrativeText("See the message below."),
+        NarrativeText("Are we still on for lunch tomorrow at noon?"),
+    ]
+    assert elements[1].metadata.subject == "Lunch"
+    assert elements[1].metadata.sent_from == ["alice@example.com"]
+
+
+# -- a PNG signature, then a bare CR, a bare LF, a CRLF and non-ASCII bytes --
+ATTACHMENT_BYTES = b"\x89PNG\r\n\x1a\n" + b"a\rb\nc\r\nd" + "é".encode()
+
+
+@pytest.mark.parametrize(
+    "file_name",
+    [
+        # -- email > level-1.eml > attachment --
+        "binary-1.png",
+        "7bit-1.png",
+        "base64-1.png",
+        # -- email > level-1.eml > level-2.eml > attachment --
+        "binary-2.png",
+        "7bit-2.png",
+        "base64-2.png",
+    ],
+)
+def test_partition_email_passes_on_the_exact_bytes_of_an_attachment_of_an_attached_email(
+    request: FixtureRequest, nested_attached_emails: io.BytesIO, file_name: str
+):
+    """A non-Base64 attachment keeps its CR and LF bytes, whatever its Content-Transfer-Encoding.
+
+    They are data in such a part, not line breaks, as when its email is partitioned on its own.
+    The Base64-encoded attachments are the control.
+    """
+    received: dict[str | None, bytes] = {}
+
+    def partition_(file: IO[bytes], **kwargs: Any) -> list[Element]:
+        received[kwargs["metadata_filename"]] = file.read()
+        file.seek(0)
+        # -- partition an attached email for real, so its own attachments get here too --
+        if kwargs.get("content_type") == "message/rfc822":
+            return partition(file=file, **kwargs)
+        return []
+
+    function_mock(request, "unstructured.partition.auto.partition", side_effect=partition_)
+
+    partition_email(file=nested_attached_emails, process_attachments=True)
+
+    assert received[file_name] == ATTACHMENT_BYTES
+
+
+def test_partition_email_skips_a_WEBP_attachment_when_image_dependencies_are_not_installed(
+    request: FixtureRequest, caplog: LogCaptureFixture, webp_attachment_email: io.BytesIO
+):
+    # -- a WEBP partitioner cached by an earlier test would bypass the dependency check --
+    _PartitionerLoader._partitioners.pop(FileType.WEBP, None)
+    function_mock(
+        request,
+        "unstructured.partition.auto.dependency_exists",
+        side_effect=lambda pkg_name: pkg_name != "unstructured_inference",
+    )
+
+    elements = partition_email(file=webp_attachment_email, process_attachments=True)
+
+    assert elements == [NarrativeText("This is an email with a WEBP attachment.")]
+    # -- the image partitioner's dependency check skipped it, so it was detected as an image --
+    assert "Skipping attachment DA-1p.webp: ImportError: partition_image()" in caplog.text
+
+
+def test_partition_email_partitions_a_WEBP_attachment_with_partition_image(
+    request: FixtureRequest, webp_attachment_email: io.BytesIO
+):
+    pytest.importorskip("unstructured_inference")
+    # -- stub out layout inference and OCR; this test covers routing and metadata --
+    function_mock(
+        request,
+        "unstructured.partition.image.partition_pdf_or_image",
+        return_value=[Title("Scanned page")],
+    )
+
+    elements = partition_email(
+        file=webp_attachment_email,
+        metadata_filename="webp-attachment.eml",
+        process_attachments=True,
+    )
+
+    assert elements == [
+        NarrativeText("This is an email with a WEBP attachment."),
+        Title("Scanned page"),
+    ]
+    attachment_element = elements[-1]
+    assert attachment_element.metadata.filetype == "image/webp"
+    assert attachment_element.metadata.filename == "DA-1p.webp"
+    assert attachment_element.metadata.attached_to_filename == "webp-attachment.eml"
+
+
+# ================================================================================================
+# ISOLATED UNIT TESTS
+# ================================================================================================
+
+
+class DescribeEmailPartitionerOptions:
+    """Unit-test suite for `unstructured.partition.email.EmailPartitioningContext` objects."""
+
+    # -- .load() ---------------------------------
+
+    def it_provides_a_validating_constructor(self, ctx_args: dict[str, Any]):
+        ctx_args["file_path"] = example_doc_path("eml/fake-email.eml")
+
+        ctx = EmailPartitioningContext.load(**ctx_args)
+
+        assert isinstance(ctx, EmailPartitioningContext)
+
+    def but_it_raises_when_no_source_document_was_specified(self, ctx_args: dict[str, Any]):
+        with pytest.raises(ValueError, match="no document specified; either a `filename` or `fi"):
+            EmailPartitioningContext.load(**ctx_args)
+
+    def and_it_raises_when_a_file_open_for_reading_str_is_used(self, ctx_args: dict[str, Any]):
+        ctx_args["file"] = io.StringIO("abcdefg")
+        with pytest.raises(ValueError, match="file object must be opened in binary mode"):
+            EmailPartitioningContext.load(**ctx_args)
+
+    def and_it_raises_when_an_invalid_content_source_is_specified(self, ctx_args: dict[str, Any]):
+        ctx_args["file_path"] = example_doc_path("eml/fake-email.eml")
+        ctx_args["content_source"] = "application/json"
+
+        with pytest.raises(ValueError, match="'application/json' is not a valid value for conte"):
+            EmailPartitioningContext.load(**ctx_args)
+
+    # -- .bcc_addresses --------------------------
+
+    def it_provides_access_to_the_Bcc_addresses_when_present(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/mime-multi-to-cc-bcc.eml"))
+        assert ctx.bcc_addresses == ["John <john@example.com>", "Mary <mary@example.com>"]
+
+    def but_it_returns_None_when_there_are_no_Bcc_addresses(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/simple-rfc-822.eml"))
+        assert ctx.bcc_addresses is None
+
+    # -- .body_part ------------------------------
+
+    def it_returns_the_html_body_part_when_there_is_one_by_default(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/mime-different-plain-html.eml"))
+
+        body_part = ctx.body_part
+
+        assert isinstance(body_part, EmailMessage)
+        content = body_part.get_content()
+        assert isinstance(content, str)
+        assert content.startswith("<!DOCTYPE html>")
+
+    def but_it_returns_the_plain_text_body_part_when_there_is_one_when_so_requested(self):
+        ctx = EmailPartitioningContext(
+            example_doc_path("eml/mime-different-plain-html.eml"), content_source="text/plain"
+        )
+
+        body_part = ctx.body_part
+
+        assert isinstance(body_part, EmailMessage)
+        content = body_part.get_content()
+        assert isinstance(content, str)
+        assert content.startswith("This is the text/plain part.")
+
+    def and_it_returns_None_when_the_email_has_no_body(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/mime-no-body.eml"))
+        assert ctx.body_part is None
+
+    # -- .cc_addresses ---------------------------
+
+    def it_provides_access_to_the_Cc_addresses_when_present(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/mime-multi-to-cc-bcc.eml"))
+        assert ctx.cc_addresses == ["Tom <tom@example.com>", "Alice <alice@example.com>"]
+
+    def but_it_returns_None_when_there_are_no_Cc_addresses(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/simple-rfc-822.eml"))
+        assert ctx.cc_addresses is None
+
+    # -- .content_type_preference ----------------
+
+    @pytest.mark.parametrize(
+        ("content_source", "expected_value"),
+        [
+            ("text/html", ("html", "plain")),
+            ("text/plain", ("plain", "html")),
+        ],
+    )
+    def it_knows_whether_the_caller_prefers_the_HTML_or_plain_text_body(
+        self, content_source: str, expected_value: tuple[str, ...]
+    ):
+        ctx = EmailPartitioningContext(content_source=content_source)
+        assert ctx.content_type_preference == expected_value
+
+    def and_it_defaults_to_preferring_the_HTML_body(self):
+        ctx = EmailPartitioningContext()
+        assert ctx.content_type_preference == ("html", "plain")
+
+    # -- .from -----------------------------------
+
+    def it_knows_the_From_address_of_the_email(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/mime-simple.eml"))
+        assert ctx.from_address == "sender@example.com"
+
+    # -- .message_id -----------------------------
+
+    def it_provides_access_to_the_Message_ID_when_present(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/mime-simple.eml"))
+        assert ctx.message_id == "1234567890@example.com"
+
+    def but_it_returns_None_when_there_is_no_Message_ID_header(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/simple-rfc-822.eml"))
+        assert ctx.message_id is None
+
+    # -- .metadata_file_path ---------------------
+
+    def it_uses_the_metadata_file_path_arg_value_when_one_was_provided(self):
+        ctx = EmailPartitioningContext(metadata_file_path="a/b/c.eml")
+        assert ctx.metadata_file_path == "a/b/c.eml"
+
+    def and_it_uses_the_file_path_arg_value_when_metadata_file_path_was_not_provided(self):
+        ctx = EmailPartitioningContext(file_path="x/y/z.eml")
+        assert ctx.metadata_file_path == "x/y/z.eml"
+
+    def and_it_returns_None_when_neither_file_path_was_provided(self):
+        ctx = EmailPartitioningContext()
+        assert ctx.metadata_file_path is None
+
+    # -- .metadata_last_modified -----------------
+
+    def it_uses_the_metadata_last_modified_arg_value_when_one_was_provided(self):
+        metadata_last_modified = "2023-04-08T12:18:07"
+        ctx = EmailPartitioningContext(metadata_last_modified=metadata_last_modified)
+        assert ctx.metadata_last_modified == metadata_last_modified
+
+    def and_it_uses_the_msg_Date_header_date_when_metadata_last_modified_was_not_provided(
+        self,
+    ):
+        ctx = EmailPartitioningContext(example_doc_path("eml/simple-rfc-822.eml"))
+        assert ctx.metadata_last_modified == "2024-10-01T17:34:56+00:00"
+
+    @pytest.mark.parametrize(
+        ("date_format", "expected_date"),
+        [
+            ("test-iso-8601-date.eml", "2025-07-29T12:42:06+00:00"),
+            ("test-rfc2822-date.eml", "2025-07-29T12:42:06+00:00"),
+        ],
+    )
+    def and_it_correctly_parses_various_date_formats_like_the_ones_that_occur_in_the_wild(
+        self, date_format: str, expected_date: str
+    ):
+        ctx = EmailPartitioningContext(example_doc_path(f"eml/{date_format}"))
+        assert ctx.metadata_last_modified == expected_date
+
+    def and_it_returns_none_when_date_header_is_invalid(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/test-invalid-date.eml"))
+        assert ctx._sent_date is None
+
+    def and_it_falls_back_to_filesystem_last_modified_when_no_Date_header_is_present(
+        self, get_last_modified_date_: Mock
+    ):
+        """Not an expected case as according to RFC 5322, the Date header is required."""
+        filesystem_last_modified = "2024-07-09T14:08:17"
+        get_last_modified_date_.return_value = filesystem_last_modified
+
+        ctx = EmailPartitioningContext(example_doc_path("eml/rfc822-no-date.eml"))
+
+        assert ctx.metadata_last_modified == filesystem_last_modified
+
+    def and_it_returns_None_when_no_last_modified_is_available(self):
+        with open(example_doc_path("eml/rfc822-no-date.eml"), "rb") as f:
+            ctx = EmailPartitioningContext(file=f)
+            assert ctx.metadata_last_modified is None
+
+    # -- .msg ------------------------------------
+
+    def it_loads_the_email_message_from_the_filesystem_when_a_path_is_provided(self):
+        ctx = EmailPartitioningContext(file_path=example_doc_path("eml/simple-rfc-822.eml"))
+        assert isinstance(ctx.msg, EmailMessage)
+
+    def and_it_loads_the_email_message_from_a_file_like_object_when_one_is_provided(self):
+        with open(example_doc_path("eml/simple-rfc-822.eml"), "rb") as f:
+            ctx = EmailPartitioningContext(file=f)
+            assert isinstance(ctx.msg, EmailMessage)
+
+    # -- .partitioning_kwargs --------------------
+
+    def it_passes_along_the_kwargs_it_received_on_construction(self):
+        kwargs = {"foo": "bar", "baz": "qux"}
+        ctx = EmailPartitioningContext(kwargs=kwargs)
+
+        assert ctx.partitioning_kwargs == kwargs
+
+    # -- .process_attachments --------------------
+
+    @pytest.mark.parametrize("process_attachments", [True, False])
+    def it_knows_whether_the_caller_wants_to_also_partition_attachments(
+        self, process_attachments: bool
+    ):
+        ctx = EmailPartitioningContext(process_attachments=process_attachments)
+        assert ctx.process_attachments == process_attachments
+
+    def but_by_default_it_ignores_attachments(self):
+        ctx = EmailPartitioningContext()
+        assert ctx.process_attachments is False
+
+    # -- .subject --------------------------------
+
+    def it_provides_access_to_the_email_Subject_as_a_string(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/mime-word-encoded-subject.eml"))
+        assert ctx.subject == "Simple email with ☸☿ Unicode subject"
+
+    def but_it_returns_None_when_there_is_no_Subject_header(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/mime-no-subject.eml"))
+        assert ctx.subject is None
+
+    # -- .to_addresses ---------------------------
+
+    def it_provides_access_to_the_To_addresses_when_present(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/mime-multi-to-cc-bcc.eml"))
+        assert ctx.to_addresses == ["Bob <bob@example.com>", "Sue <sue@example.com>"]
+
+    def but_it_returns_None_when_there_are_no_To_addresses(self):
+        ctx = EmailPartitioningContext(example_doc_path("eml/mime-no-to.eml"))
+        assert ctx.to_addresses is None
+
+    # -- fixtures --------------------------------------------------------------------------------
+
+    @pytest.fixture()
+    def ctx_args(self) -> dict[str, Any]:
+        return {
+            "file_path": None,
+            "file": None,
+            "content_source": "text/html",
+            "metadata_file_path": None,
+            "metadata_last_modified": None,
+            "process_attachments": False,
+            "kwargs": {},
+        }
+
+    @pytest.fixture()
+    def get_last_modified_date_(self, request: FixtureRequest) -> Mock:
+        return function_mock(request, "unstructured.partition.email.get_last_modified_date")
+
+
+# ================================================================================================
+# MODULE-LEVEL FIXTURES
+# ================================================================================================
+
+
+@pytest.fixture()
+def nested_attached_emails() -> io.BytesIO:
+    """An email with an email attached, which in turn has an email attached.
+
+    Each attached email has `ATTACHMENT_BYTES` attached three times: sent with
+    Content-Transfer-Encoding "binary", with no Content-Transfer-Encoding header (which means
+    "7bit"; these bytes are not, but such parts are found in real mail) and in Base64. Built from
+    bytes, since `EmailMessage` would choose its own transfer-encoding.
+    """
+    attachment_base64 = base64.b64encode(ATTACHMENT_BYTES)
+    level_2 = (
+        b"From: carol@example.com\r\n"
+        b"Subject: Level 2\r\n"
+        b"MIME-Version: 1.0\r\n"
+        b'Content-Type: multipart/mixed; boundary="level-2"\r\n'
+        b"\r\n"
+        b"--level-2\r\n"
+        b"Content-Type: text/plain\r\n"
+        b"\r\n"
+        b"This is the level 2 email.\r\n"
+        b"--level-2\r\n"
+        b"Content-Type: image/png\r\n"
+        b'Content-Disposition: attachment; filename="binary-2.png"\r\n'
+        b"Content-Transfer-Encoding: binary\r\n"
+        b"\r\n" + ATTACHMENT_BYTES + b"\r\n"
+        b"--level-2\r\n"
+        b"Content-Type: image/png\r\n"
+        b'Content-Disposition: attachment; filename="7bit-2.png"\r\n'
+        b"\r\n" + ATTACHMENT_BYTES + b"\r\n"
+        b"--level-2\r\n"
+        b"Content-Type: image/png\r\n"
+        b'Content-Disposition: attachment; filename="base64-2.png"\r\n'
+        b"Content-Transfer-Encoding: base64\r\n"
+        b"\r\n" + attachment_base64 + b"\r\n"
+        b"--level-2--\r\n"
+    )
+    level_1 = (
+        b"From: bob@example.com\r\n"
+        b"Subject: Level 1\r\n"
+        b"MIME-Version: 1.0\r\n"
+        b'Content-Type: multipart/mixed; boundary="level-1"\r\n'
+        b"\r\n"
+        b"--level-1\r\n"
+        b"Content-Type: text/plain\r\n"
+        b"\r\n"
+        b"This is the level 1 email.\r\n"
+        b"--level-1\r\n"
+        b"Content-Type: image/png\r\n"
+        b'Content-Disposition: attachment; filename="binary-1.png"\r\n'
+        b"Content-Transfer-Encoding: binary\r\n"
+        b"\r\n" + ATTACHMENT_BYTES + b"\r\n"
+        b"--level-1\r\n"
+        b"Content-Type: image/png\r\n"
+        b'Content-Disposition: attachment; filename="7bit-1.png"\r\n'
+        b"\r\n" + ATTACHMENT_BYTES + b"\r\n"
+        b"--level-1\r\n"
+        b"Content-Type: image/png\r\n"
+        b'Content-Disposition: attachment; filename="base64-1.png"\r\n'
+        b"Content-Transfer-Encoding: base64\r\n"
+        b"\r\n" + attachment_base64 + b"\r\n"
+        b"--level-1\r\n"
+        b"Content-Type: message/rfc822\r\n"
+        b'Content-Disposition: attachment; filename="level-2.eml"\r\n'
+        b"\r\n" + level_2 + b"\r\n"
+        b"--level-1--\r\n"
+    )
+    return io.BytesIO(
+        b"From: alice@example.com\r\n"
+        b"Subject: Level 0\r\n"
+        b"MIME-Version: 1.0\r\n"
+        b'Content-Type: multipart/mixed; boundary="level-0"\r\n'
+        b"\r\n"
+        b"--level-0\r\n"
+        b"Content-Type: text/plain\r\n"
+        b"\r\n"
+        b"This is the email.\r\n"
+        b"--level-0\r\n"
+        b"Content-Type: message/rfc822\r\n"
+        b'Content-Disposition: attachment; filename="level-1.eml"\r\n'
+        b"\r\n" + level_1 + b"\r\n"
+        b"--level-0--\r\n"
+    )
+
+
+@pytest.fixture()
+def webp_attachment_email() -> io.BytesIO:
+    """An email with a plain-text body and the example WEBP image attached."""
+    msg = EmailMessage()
+    msg.set_content("This is an email with a WEBP attachment.")
+    with open(example_doc_path("img/DA-1p.webp"), "rb") as f:
+        msg.add_attachment(f.read(), maintype="image", subtype="webp", filename="DA-1p.webp")
+    return io.BytesIO(msg.as_bytes())

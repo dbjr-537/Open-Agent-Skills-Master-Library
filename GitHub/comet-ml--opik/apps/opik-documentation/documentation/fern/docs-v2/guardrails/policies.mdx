@@ -1,0 +1,112 @@
+---
+title: Policies
+subtitle: Define your checks once in Opik and reference them by name from your application
+headline: Guardrail Policies | Opik Documentation
+og:title: Guardrail Policies — Opik
+og:description: Create and manage named guardrail policies in the Opik UI, then build a guardrail from them with Guardrail.from_stored_policies.
+og:site_name: Opik Documentation
+---
+
+A **policy** is a named group of one or more rules, stored in your Opik workspace. Your application references the policy by name rather than spelling out the checks itself.
+
+That splits the work cleanly in two. Policies are created and edited **in the Opik UI**, and the SDK's job is to fetch them and run the checks. Changing what a guardrail enforces — adding a category of personal data, restricting another topic — is something a teammate does in the UI, with no code change and no redeploy.
+
+This is how we recommend running guardrails. It keeps the checks visible to everyone on the team, lets you tighten them in response to something you saw in production without waiting on a release, and applies the same protection consistently across every application that references the policy.
+
+<Frame>
+  <img src="/img/guardrails/policies-table.png" />
+</Frame>
+
+## Create a policy
+
+Open **Guardrails** in the sidebar, then choose **Create policy**.
+
+<Note>
+  Creating, editing, and deleting policies needs the **Configure workspace preferences** permission, which the default
+  **Manage** role has. Other workspace members see policies read-only. See
+  [Roles and permissions](/administration/roles_and_permissions).
+</Note>
+
+A policy has a name, an optional description, an execution scope, and the rules it runs.
+
+<Steps>
+  <Step title="Name it">
+    The name is what your application passes to the SDK, so pick something that reads well in code — `no-contact-information`, `support-topics`. Names are unique within a workspace, ignoring case.
+
+    <Warning>
+      Applications reference a policy by name. Renaming a policy that is already in use breaks every application still asking for the old name, so treat the name as part of your public interface.
+    </Warning>
+  </Step>
+  <Step title="Choose an execution scope">
+    - **On request** — the policy runs only in guardrails that name it. This is the default.
+    - **Global** — the policy runs in every guardrail built from stored policies in the workspace, whether or not it names the policy. Use this for baseline protection, such as blocking personal data. A guardrail built from [rules defined in code](/guardrails/guardrails#defining-rules-in-code) does not run global policies.
+  </Step>
+  <Step title="Switch on the rules it runs">
+    Turn on the checks you want and configure each one. A policy holds at most one rule of each type, so a policy is a set of distinct checks rather than a list that can repeat.
+
+    <Frame>
+      <img src="/img/guardrails/policy-configuration.png" />
+    </Frame>
+
+    A policy can hold the **PII**, **Topic**, and **Prompt injection** rules. PII asks which categories of personal data to block, Topic takes lists of allowed and restricted topics, and prompt injection has nothing to configure.
+
+    The rule types are described in full on the [Rules](/guardrails/guardrails) page. The **LLM judge** rule is not stored in policies: [define it in code](/guardrails/guardrails#defining-rules-in-code).
+  </Step>
+</Steps>
+
+<Tip>
+  Rather than putting every check into one large policy, split them by what they protect against. A guardrail can be built from several policies at once, and small policies are far easier to reuse across applications.
+</Tip>
+
+## Use a policy in your application
+
+Build a guardrail from stored policies with `Guardrail.from_stored_policies`, then call `validate` exactly as you would with a guardrail defined in code:
+
+```python wordWrap
+from opik.guardrails import Guardrail
+from opik import exceptions
+
+guardrail = Guardrail.from_stored_policies(names=["no-contact-information"])
+
+try:
+    guardrail.validate("Call me at 555-0123")
+except exceptions.GuardrailValidationFailed as e:
+    print("Guardrail failed:", e)
+```
+
+Pass several names to combine policies. Their rules are checked together as one set, and the guardrail fails if any single rule fails:
+
+```python wordWrap
+guardrail = Guardrail.from_stored_policies(
+    names=["no-contact-information", "support-topics"],
+)
+```
+
+**Global** policies are included automatically, so a guardrail built from stored policies runs them even when it names no policy:
+
+```python wordWrap
+# Runs every global policy in the workspace
+guardrail = Guardrail.from_stored_policies()
+```
+
+A few things worth knowing about the call:
+
+- Policies are read **once**, when you build the guardrail. Build it at startup rather than on every request, and restart (or rebuild the guardrail) to pick up a change made in the UI.
+- Every name you pass must exist. A name that does not is an error, rather than a check quietly not running.
+
+## Manage policies
+
+The **Guardrails** page lists every policy in the workspace with the rules it holds, its execution scope, and who created it and when it last changed. Selecting a row opens the policy for editing, and the row menu offers **Duplicate** — a quick way to build a variant without retyping the rules.
+
+Saved changes apply to every application that references the policy the next time it builds its guardrail.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Rules" href="/guardrails/guardrails" icon="fa-regular fa-shield-check">
+    What each of the four rule types checks, and how to configure it.
+  </Card>
+  <Card title="Guardrails overview" href="/guardrails/overview" icon="fa-regular fa-circle-info">
+    Understand when to use guardrails versus online evaluation.
+  </Card>
+</CardGroup>

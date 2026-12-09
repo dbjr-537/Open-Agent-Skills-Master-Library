@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/SWE-agent/SWE-agent",
+  "repository": "SWE-agent/SWE-agent",
+  "source_commit": "3ea751c087f32b16e039a2233dd6eefecef325d5",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "coding-agent",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

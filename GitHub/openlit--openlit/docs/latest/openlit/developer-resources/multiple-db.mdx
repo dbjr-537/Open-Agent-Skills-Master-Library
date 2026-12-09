@@ -1,0 +1,46 @@
+---
+title: 'Connect Multiple Databases'
+description: 'Add and switch between multiple ClickHouse Database Configs per project and environment in OpenLIT'
+sidebarTitle: 'Connect Multiple Databases'
+---
+
+OpenLIT lets you attach multiple **Database Configs** (ClickHouse connections) inside a project, each tagged with an [environment](/latest/openlit/organisation/environments). Use this to separate staging vs production data, tenants, or retention tiers without redeploying `INIT_DB_*` env vars.
+
+Day-2 connection changes belong in **Organisation → Project → Database configurations / Connectors**, not in live container env vars. See [Database Config](/latest/openlit/organisation/database-config).
+
+## When to use this feature
+
+- **Different environments** — keep `production` and `staging` ClickHouse clusters on separate configs  
+- **Multi-tenancy** — isolate datasets per customer while sharing one OpenLIT deployment  
+- **Centralized management** — switch active Database Config from the header **Databases** control  
+
+## Get started
+
+<Frame>
+  <img src="/images/organisation/database-config-list.png" alt="OpenLIT database configuration list on a project" />
+</Frame>
+
+1. **Log in** to OpenLIT (`user@openlit.io` / `openlituser` on local seed installs).  
+2. Select **organisation**, **project**, and **environment** in the header.  
+3. Open **Organisation → Project → Database configurations** (or **Connectors → ClickHouse**).  
+4. Click **Add**, enter host, port, database, credentials, and environment.  
+5. **Save**, then mark the config **active** for your user.  
+6. Dashboards, requests, Prompt Hub, and Vault use the active Database Config for that project.  
+
+<video controls playsInline preload="metadata" src="/images/organisation/add-database-config.webm" style={{ width: "100%", borderRadius: "8px" }} />
+
+Pair each environment’s Database Config with [signal routing](/latest/openlit/organisation/signal-routing) when traces/logs/metrics live on Tempo, Loki, Prometheus, or Jaeger.
+
+---
+
+<CardGroup cols={3}>
+  <Card title="Database Config" href="/latest/openlit/organisation/database-config" icon="database">
+    Env vars → Database Config migration and field reference
+  </Card>
+  <Card title="Environments" href="/latest/openlit/organisation/environments" icon="layer-group">
+    How environments partition configs and connectors
+  </Card>
+  <Card title="Connectors" href="/latest/openlit/connectors/overview" icon="plug">
+    Data-source and memory connectors for OpenLIT
+  </Card>
+</CardGroup>

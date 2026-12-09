@@ -1,0 +1,263 @@
+{
+  "imported": [
+    {
+      "repository": "ollama/ollama",
+      "license": "MIT",
+      "commit": "71716689cea7a39ea61fd0a27d4bb056c65ad001"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "license": "MIT",
+      "commit": "4a31d3ebe52d0c407e039e34224ac7d5c9cead70"
+    },
+    {
+      "repository": "vllm-project/vllm",
+      "license": "Apache-2.0",
+      "commit": "650396c3f6a5680ebe20f9eee1a154050ea76f19"
+    },
+    {
+      "repository": "sgl-project/sglang",
+      "license": "Apache-2.0",
+      "commit": "aa754655a936ff17a0efe2b256303fa7f1604ae5"
+    },
+    {
+      "repository": "mudler/LocalAI",
+      "license": "MIT",
+      "commit": "2d79ffe7d7fc6268374b1bad10e21ae507847858"
+    },
+    {
+      "repository": "oobabooga/text-generation-webui",
+      "license": "AGPL-3.0",
+      "commit": "c93f8871239550de2ccfe1e95d469aa82616f07e"
+    },
+    {
+      "repository": "mlc-ai/mlc-llm",
+      "license": "Apache-2.0",
+      "commit": "ca6274826acda36fc87c9f40218a8819318ff6bb"
+    },
+    {
+      "repository": "ml-explore/mlx",
+      "license": "MIT",
+      "commit": "029c87cfd0e6b11e2e5eb1ef0f8361b6bde3d15b"
+    },
+    {
+      "repository": "huggingface/transformers",
+      "license": "Apache-2.0",
+      "commit": "61a74f023997861252da227d113bb57c18e03067"
+    },
+    {
+      "repository": "huggingface/diffusers",
+      "license": "Apache-2.0",
+      "commit": "4294bc3328b6a26bf90a5ec3e9ce1685987494fb"
+    },
+    {
+      "repository": "huggingface/peft",
+      "license": "Apache-2.0",
+      "commit": "173dca9bd48a9252f56030a3e0e8763608b93b86"
+    },
+    {
+      "repository": "huggingface/trl",
+      "license": "Apache-2.0",
+      "commit": "9336d81bf7da2977543340536184cbf52b29f7dc"
+    },
+    {
+      "repository": "langchain-ai/langchain",
+      "license": "MIT",
+      "commit": "8e4aab1e6fb2017a801324e97f1ec2fd50be29d2"
+    },
+    {
+      "repository": "langchain-ai/langgraph",
+      "license": "MIT",
+      "commit": "07eb85e580a8cb5611dd9a87672a84a9bb6cb39d"
+    },
+    {
+      "repository": "run-llama/llama_index",
+      "license": "MIT",
+      "commit": "abf5e30743f8c2c46fce69c9a935091e10423fb9"
+    },
+    {
+      "repository": "crewAIInc/crewAI",
+      "license": "MIT",
+      "commit": "e8016d7dddf196f75c04de785dd6807a7cc123e3"
+    },
+    {
+      "repository": "huggingface/smolagents",
+      "license": "Apache-2.0",
+      "commit": "d70f95ee6f03f670b05db903504b5d4c31d388c2"
+    },
+    {
+      "repository": "microsoft/semantic-kernel",
+      "license": "MIT",
+      "commit": "954afe44d3588ff3da2b82e649fcf7eb6f991dea"
+    },
+    {
+      "repository": "openai/openai-python",
+      "license": "Apache-2.0",
+      "commit": "2441cae4ec82c44782dfb392c57818489028784a"
+    },
+    {
+      "repository": "anthropics/anthropic-sdk-python",
+      "license": "Apache-2.0",
+      "commit": "c7000d81a2ebb2c449b4b46d4aa70718e1ee5df5"
+    },
+    {
+      "repository": "googleapis/python-genai",
+      "license": "Apache-2.0",
+      "commit": "b33942f6ffbecf4444bdb9fb20113645d2df973a"
+    },
+    {
+      "repository": "fastapi/fastapi",
+      "license": "MIT",
+      "commit": "23f37aecf66e23d027c0603f9f04b40a400b9f1b"
+    },
+    {
+      "repository": "pydantic/pydantic",
+      "license": "MIT",
+      "commit": "84e14d21349f98ac68a3de7d0df7d8904f591b5f"
+    },
+    {
+      "repository": "modelcontextprotocol/python-sdk",
+      "license": "MIT",
+      "commit": "77001c96f9507be0f4d009b83210a384a5e08bda"
+    },
+    {
+      "repository": "browser-use/browser-use",
+      "license": "MIT",
+      "commit": "6cc0b70b6d20d43d41d20fd9c30e4e4888c78feb"
+    },
+    {
+      "repository": "microsoft/playwright",
+      "license": "Apache-2.0",
+      "commit": "773a9ad4fd58eb3ff211882dc90365619cc7ea6b"
+    },
+    {
+      "repository": "chroma-core/chroma",
+      "license": "Apache-2.0",
+      "commit": "de23e66316caa9edbc571427c9d9e617a8abf458"
+    },
+    {
+      "repository": "qdrant/qdrant",
+      "license": "Apache-2.0",
+      "commit": "9195906acdca6701c8cff9e348e3779ba7be4a9e"
+    },
+    {
+      "repository": "milvus-io/milvus",
+      "license": "Apache-2.0",
+      "commit": "1b05dd5d8cad4d2355eef498f8e789765359c1e6"
+    },
+    {
+      "repository": "facebookresearch/faiss",
+      "license": "MIT",
+      "commit": "b36ac6d7a4bd5576c74bb2e980c7af06aa3c5d76"
+    },
+    {
+      "repository": "docling-project/docling",
+      "license": "MIT",
+      "commit": "6967150595bb60d67bbca17c5bce398049c23f1f"
+    },
+    {
+      "repository": "comfyanonymous/ComfyUI",
+      "license": "GPL-3.0",
+      "commit": "cd68b4ffd666a7da1c5ac98db6a4ec173ff473a7"
+    },
+    {
+      "repository": "openai/whisper",
+      "license": "MIT",
+      "commit": "86098128c0b4f24f0e2aa2994de830614b474227"
+    },
+    {
+      "repository": "ggml-org/whisper.cpp",
+      "license": "MIT",
+      "commit": "45acbbae461c975622bdb6093176b6ddabd1b9ff"
+    },
+    {
+      "repository": "Aider-AI/aider",
+      "license": "Apache-2.0",
+      "commit": "5dc9490bb35f9729ef2c95d00a19ccd30c26339c"
+    },
+    {
+      "repository": "continuedev/continue",
+      "license": "Apache-2.0",
+      "commit": "5522c6f44ca0ac3528b37244818fbfa39b5af470"
+    },
+    {
+      "repository": "cline/cline",
+      "license": "Apache-2.0",
+      "commit": "6e5075d51d5a4237f11b058e8500a24b58ab5366"
+    },
+    {
+      "repository": "RooVetGit/Roo-Code",
+      "license": "Apache-2.0",
+      "commit": "b867ec9145750d0ae1ff7f02d35406e9bf2a0b16"
+    },
+    {
+      "repository": "SWE-agent/SWE-agent",
+      "license": "MIT",
+      "commit": "3ea751c087f32b16e039a2233dd6eefecef325d5"
+    },
+    {
+      "repository": "All-Hands-AI/OpenHands",
+      "license": "MIT",
+      "commit": "f6fad70590353622a2ece3ce3a733c569938b55d"
+    },
+    {
+      "repository": "anomalyco/opencode",
+      "license": "MIT",
+      "commit": "fefbcb7c3520dae537538bb2fb23e620767915d4"
+    },
+    {
+      "repository": "comet-ml/opik",
+      "license": "Apache-2.0",
+      "commit": "a9184e21cbfda8bf3e0e3f9a0bdc1c8c6fa979b6"
+    },
+    {
+      "repository": "openlit/openlit",
+      "license": "Apache-2.0",
+      "commit": "1810345c439e8d20815ab7d69577d5d50d752017"
+    }
+  ],
+  "skipped": [
+    {
+      "repository": "open-webui/open-webui",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "microsoft/autogen",
+      "reason": "license not on allowlist: CC-BY-4.0"
+    },
+    {
+      "repository": "BerriAI/litellm",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "n8n-io/n8n",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "weaviate/weaviate",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "TabbyML/tabby",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "modelcontextprotocol/servers",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "langfuse/langfuse",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "Arize-ai/phoenix",
+      "reason": "license not on allowlist: NOASSERTION"
+    }
+  ],
+  "failed": [
+    {
+      "repository": "Unstructured-IO/unstructured",
+      "error": "[('/tmp/tmpshnfmrbc/src/scripts/performance/warmup_docs/warmup.jpg', '/home/runner/work/Open-Agent-Skills-Master-Library/Open-Agent-Skills-Master-Library/GitHub/Unstructured-IO--unstructured/scripts/performance/warmup_docs/warmup.jpg', \"[Errno 2] No such file or directory: '/tmp/tmpshnfmrbc/src/scripts/performance/warmup_docs/warmup.jpg'\"), ('/tmp/tmpshnfmrbc/src/scripts/performance/warmup_docs/warmup.pdf', '/home/runner/work/Open-Agent-Skills-Master-Library/Open-Agent-Skills-Master-Library/GitHub/Unstructured-IO--unstructured/scripts/performance/warmup_docs/warmup.pdf', \"[Errno 2] No such file or directory: '/tmp/tmpshnfmrbc/src/scripts/performance/warmup_docs/warmup.pdf'\"), ('/tmp/tmpshnfmrbc/src/scripts/performance/docs/layout-parser-paper-hi_res-16p.pdf', '/home/runner/work/Open-Agent-Skills-Master-Library/Open-Agent-Skills-Master-Library/GitHub/Unstructured-IO--unstructured/scripts/performance/docs/layout-parser-paper-hi_res-16p.pdf', \"[Errno 2] No such file or directory: '/tmp/tmpshnfmrbc/src/scripts/performance/docs/layout-parser-paper-hi_res-16p.pdf'\"), ('/tmp/tmpshnfmrbc/src/scripts/performance/docs/layout-parser-paper-fast-16p.pdf', '/home/runner/work/Open-Agent-Skills-Master-Library/Open-Agent-Skills-Master-Library/GitHub/Unstructured-IO--unstructured/scripts/performance/docs/layout-parser-paper-fast-16p.pdf', \"[Errno 2] No such file or directory: '/tmp/tmpshnfmrbc/src/scripts/performance/docs/layout-parser-paper-fast-16p.pdf'\"), ('/tmp/tmpshnfmrbc/src/scripts/performance/docs/DA-1p.pdf', '/home/runner/work/Open-Agent-Skills-Master-Library/Open-Agent-Skills-Master-Library/GitHub/Unstructured-IO--unstructured/scripts/performance/docs/DA-1p.pdf', \"[Errno 2] No such file or directory: '/tmp/tmpshnfmrbc/src/scripts/performance/docs/DA-1p.pdf'\"), ('/tmp/tmpshnfmrbc/src/scripts/performance/docs/layout-parser-paper-10p.jpg', '/home/runner/work/Open-Agent-Skills-Master-Library/Open-Agent-Skills-Master-Library/GitHub/Unstructured-IO--unstructured/scripts/performance/docs/layout-parser-paper-10p.jpg', \"[Errno 2] No such file or directory: '/tmp/tmpshnfmrbc/src/scripts/performance/docs/layout-parser-paper-10p.jpg'\"), ('/tmp/tmpshnfmrbc/src/scripts/performance/docs/DA-619p.pdf', '/home/runner/work/Open-Agent-Skills-Master-Library/Open-Agent-Skills-Master-Library/GitHub/Unstructured-IO--unstructured/scripts/performance/docs/DA-619p.pdf', \"[Errno 2] No such file or directory: '/tmp/tmpshnfmrbc/src/scripts/performance/docs/DA-619p.pdf'\"), ('/tmp/tmpshnfmrbc/src/scripts/performance/docs/layout-parser-paper-1p.jpg', '/home/runner/work/Open-Agent-Skills-Master-Library/Open-Agent-Skills-Master-Library/GitHub/Unstructured-IO--unstructured/scripts/performance/docs/layout-parser-paper-1p.jpg', \"[Errno 2] No such file or directory: '/tmp/tmpshnfmrbc/src/scripts/performance/docs/layout-parser-paper-1p.jpg'\")]"
+    }
+  ]
+}

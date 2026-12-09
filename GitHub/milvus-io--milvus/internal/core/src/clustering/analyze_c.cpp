@@ -1,0 +1,179 @@
+// Copyright (C) 2019-2020 Zilliz. All rights reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance
+// with the License. You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software distributed under the License
+// is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+// or implied. See the License for the specific language governing permissions and limitations under the License
+
+#include <string.h>
+#include <exception>
+#include <iosfwd>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <utility>
+
+#include "analyze_c.h"
+#include "bitset/common.h"
+#include "clustering/KmeansClustering.h"
+#include "common/CGoCatch.h"
+#include "common/EasyAssert.h"
+#include "common/Types.h"
+#include "fmt/core.h"
+#include "monitor/scope_metric.h"
+#include "pb/clustering.pb.h"
+#include "pb/schema.pb.h"
+#include "storage/FileManager.h"
+#include "storage/PluginLoader.h"
+#include "storage/Types.h"
+#include "storage/Util.h"
+#include "storage/loon_ffi/util.h"
+#include "type_c.h"
+
+using namespace milvus;
+
+CStatus
+Analyze(CAnalyze* res_analyze,
+        const uint8_t* serialized_analyze_info,
+        const uint64_t len,
+        const CPluginContext* plugin_context) {
+    SCOPE_CGO_CALL_METRIC();
+
+    try {
+        auto analyze_info =
+            std::make_unique<milvus::proto::clustering::AnalyzeInfo>();
+        auto res = analyze_info->ParseFromArray(serialized_analyze_info, len);
+        AssertInfo(res, "Unmarshal analyze info failed");
+        auto field_type =
+            static_cast<DataType>(analyze_info->field_schema().data_type());
+        auto field_id = analyze_info->field_schema().fieldid();
+
+        // init file manager
+        milvus::storage::FieldDataMeta field_meta{analyze_info->collectionid(),
+                                                  analyze_info->partitionid(),
+                                                  0,
+                                                  field_id,
+                                                  analyze_info->field_schema()};
+
+        milvus::storage::IndexMeta index_meta{
+            0, field_id, analyze_info->buildid(), analyze_info->version()};
+        auto storage_config =
+            MakeStorageProperties(analyze_info->storage_config());
+        auto chunk_manager =
+            milvus::storage::CreateChunkManager(storage_config);
+        auto fs = milvus::storage::InitArrowFileSystem(storage_config);
+
+        milvus::storage::FileManagerContext fileManagerContext(
+            field_meta, index_meta, chunk_manager, fs);
+
+        // Loon FFI properties are required by the manifest read path
+        // (GetFieldDatasFromManifest asserts they are set). They are inert for
+        // V1 segments -- cache_raw_data_to_memory_internal never reads them --
+        // so set them unconditionally rather than scanning manifest_paths.
+        // Clustering analyze runs on native (non-external) collections, so
+        // internal properties from the storage config suffice; the manifest
+        // reader falls back to column name = field_id when no
+        // storage_column_mapping is set.
+        fileManagerContext.set_loon_ffi_properties(
+            MakeInternalProperties(storage_config));
+
+        if (plugin_context != nullptr) {
+            AssertInfo(plugin_context->key != nullptr,
+                       "cipher plugin context key is null");
+            fileManagerContext.set_plugin_context(
+                milvus::storage::PluginLoader::GetInstance()
+                    .registerCipherPluginContext(
+                        plugin_context->ez_id,
+                        plugin_context->collection_id,
+                        std::string(plugin_context->key)));
+        }
+
+        if (field_type != DataType::VECTOR_FLOAT) {
+            throw SegcoreError(
+                DataTypeInvalid,
+                fmt::format("invalid data type for clustering is {}",
+                            int(field_type)));
+        }
+        auto clusteringJob =
+            std::make_unique<milvus::clustering::KmeansClustering>(
+                fileManagerContext);
+
+        clusteringJob->Run<float>(*analyze_info);
+        *res_analyze = clusteringJob.release();
+        auto status = CStatus();
+        status.error_code = Success;
+        status.error_msg = "";
+        return status;
+    } catch (SegcoreError& e) {
+        auto status = CStatus();
+        status.error_code = e.get_error_code();
+        status.error_msg = strdup(e.what());
+        return status;
+    }
+    CGO_CATCH_AND_RETURN_CSTATUS
+}
+
+CStatus
+DeleteAnalyze(CAnalyze analyze) {
+    SCOPE_CGO_CALL_METRIC();
+
+    auto status = CStatus();
+    try {
+        AssertInfo(analyze, "failed to delete analyze, passed index was null");
+        auto real_analyze =
+            reinterpret_cast<milvus::clustering::KmeansClustering*>(analyze);
+        delete real_analyze;
+        status.error_code = Success;
+        status.error_msg = "";
+    } catch (const std::exception& e) {
+        status = milvus::FailureCStatus(&e);
+    } catch (...) {
+        status = milvus::FailureCStatus(milvus::UnexpectedError,
+                                        "unknown exception");
+    }
+    return status;
+}
+
+CStatus
+GetAnalyzeResultMeta(CAnalyze analyze,
+                     const char** centroid_path,
+                     int64_t* centroid_file_size,
+                     void* id_mapping_paths,
+                     int64_t* id_mapping_sizes) {
+    SCOPE_CGO_CALL_METRIC();
+
+    auto status = CStatus();
+    try {
+        AssertInfo(analyze,
+                   "failed to serialize analyze to binary set, passed index "
+                   "was null");
+        auto real_analyze =
+            reinterpret_cast<milvus::clustering::KmeansClustering*>(analyze);
+        // Bind by reference: the pointers handed out below point into this
+        // struct's std::string members, so they must reference the object owned
+        // by real_analyze rather than a local copy that dies on return.
+        const auto& res = real_analyze->GetClusteringResultMeta();
+        *centroid_path = res.centroid_path.data();
+        *centroid_file_size = res.centroid_file_size;
+
+        const auto& map_ = res.id_mappings;
+        const char** id_mapping_paths_ = (const char**)id_mapping_paths;
+        size_t i = 0;
+        for (auto it = map_.begin(); it != map_.end(); ++it, i++) {
+            id_mapping_paths_[i] = it->first.data();
+            id_mapping_sizes[i] = it->second;
+        }
+        status.error_code = Success;
+        status.error_msg = "";
+    } catch (const std::exception& e) {
+        status = milvus::FailureCStatus(&e);
+    } catch (...) {
+        status = milvus::FailureCStatus(milvus::UnexpectedError,
+                                        "unknown exception");
+    }
+    return status;
+}

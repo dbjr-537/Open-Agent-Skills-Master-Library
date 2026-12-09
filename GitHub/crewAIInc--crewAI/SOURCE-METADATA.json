@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/crewAIInc/crewAI",
+  "repository": "crewAIInc/crewAI",
+  "source_commit": "e8016d7dddf196f75c04de785dd6807a7cc123e3",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "agent-framework",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

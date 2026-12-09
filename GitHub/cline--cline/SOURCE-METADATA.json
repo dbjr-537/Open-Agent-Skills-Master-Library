@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/cline/cline",
+  "repository": "cline/cline",
+  "source_commit": "6e5075d51d5a4237f11b058e8500a24b58ab5366",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "coding-agent",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

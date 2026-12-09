@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/anthropics/anthropic-sdk-python",
+  "repository": "anthropics/anthropic-sdk-python",
+  "source_commit": "c7000d81a2ebb2c449b4b46d4aa70718e1ee5df5",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "python-sdk",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

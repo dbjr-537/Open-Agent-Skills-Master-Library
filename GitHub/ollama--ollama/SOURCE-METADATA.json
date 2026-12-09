@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/ollama/ollama",
+  "repository": "ollama/ollama",
+  "source_commit": "71716689cea7a39ea61fd0a27d4bb056c65ad001",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "local-ai-runtime",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

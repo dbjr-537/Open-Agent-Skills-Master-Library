@@ -1,0 +1,47 @@
+name: "Opik Optimizer - Publish SDK"
+run-name: "Opik Optimizer Publish SDK ${{ github.ref_name }} by @${{ github.actor }}"
+
+# PyPI Trusted Publishing (OIDC): no long-lived API token needed.
+# id-token: write lets the runner mint the short-lived OIDC token PyPI trusts.
+permissions:
+    contents: read
+    id-token: write
+env:
+  # Retry transient PyPI/network failures longer before failing the build.
+  PIP_RETRIES: 8
+  PIP_DEFAULT_TIMEOUT: 30
+  UV_HTTP_TIMEOUT: 30
+  UV_HTTP_RETRIES: 8
+
+on:
+    workflow_dispatch:
+
+jobs:
+    build-and-publish:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        env:
+          HF_HUB_ENABLE_PROGRESS_BARS: "0"
+          HF_HUB_DISABLE_TELEMETRY: "1"
+        steps:
+        - name: Checkout
+          uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+        - name: Set up Python 3.9
+          uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+          with:
+                python-version: 3.9
+
+        - name: Build pip package
+          run: |
+                cd sdks/opik_optimizer
+                pip3 install -U pip build
+                python3 -m build --sdist --wheel --outdir dist/ .
+
+        - name: Publish package distributions to PyPI
+          uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+          with:
+            packages-dir: sdks/opik_optimizer/dist
+            # Symmetric to OPIK-6624's npm publish 403-skip: replays / races where
+            # the version is already on PyPI should not fail the release.
+            skip-existing: true

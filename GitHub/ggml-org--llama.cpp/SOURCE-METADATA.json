@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/ggml-org/llama.cpp",
+  "repository": "ggml-org/llama.cpp",
+  "source_commit": "4a31d3ebe52d0c407e039e34224ac7d5c9cead70",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "local-ai-runtime",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "master"
+}

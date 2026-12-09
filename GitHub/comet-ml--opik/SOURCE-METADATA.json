@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/comet-ml/opik",
+  "repository": "comet-ml/opik",
+  "source_commit": "a9184e21cbfda8bf3e0e3f9a0bdc1c8c6fa979b6",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "observability",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

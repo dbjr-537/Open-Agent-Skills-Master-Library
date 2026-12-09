@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/openai/whisper",
+  "repository": "openai/whisper",
+  "source_commit": "86098128c0b4f24f0e2aa2994de830614b474227",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "speech-ai",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

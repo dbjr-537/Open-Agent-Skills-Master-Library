@@ -1,0 +1,70 @@
+name: Frontend Docker Build
+run-name: "Frontend Docker Build ${{ github.ref_name }} by @${{ github.actor }}"
+permissions:
+  contents: read
+on:
+  pull_request:
+    paths:
+      - "apps/opik-frontend/**"
+      - ".github/workflows/build_frontend_docker.yml"
+  # Also on main: catches a break that lands despite green PRs -- e.g. two PRs that
+  # each build fine alone but not merged together.
+  push:
+    branches:
+      - 'main'
+    paths:
+      - "apps/opik-frontend/**"
+      - ".github/workflows/build_frontend_docker.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build frontend image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      # The source tree checks (lint, typecheck, unit tests) all run against the
+      # working tree, so they miss anything that only breaks in a clean Docker build
+      # context -- e.g. a COPY of a directory that git dropped because it went empty.
+      # amd64 only: build_apps.yml runs on PRs that change the Dockerfile or package
+      # files, the only inputs that can break one arch alone.
+      #
+      # No layer cache: nearly every run is triggered by an apps/opik-frontend/** change,
+      # which invalidates the Dockerfile's `COPY . .` by construction, so the
+      # `npm run build` below it always re-runs. The only restorable layer is `npm ci`,
+      # and exporting the cache costs more than restoring it saves -- a net loss, and
+      # worse on PRs that touch package.json. The rare workflow-only or manual run
+      # isn't worth paying that export on every other run.
+      - name: Build frontend image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        env:
+          # The action uploads a build record artifact by default (~60KB per run,
+          # kept for the repo's retention period). Nothing consumes it here.
+          DOCKER_BUILD_RECORD_UPLOAD: false
+          DOCKER_BUILD_SUMMARY: false
+        with:
+          context: apps/opik-frontend
+          file: apps/opik-frontend/Dockerfile
+          platforms: linux/amd64
+          push: false
+          # Loaded for the nginx test below, then discarded.
+          load: true
+          tags: opik-frontend:ci
+          # Default is on: provenance attestation exists to verify a published
+          # image's origin, and this one is discarded.
+          provenance: false
+
+      - name: Test nginx access log masking
+        run: apps/opik-frontend/test-nginx-log-masking.sh opik-frontend:ci

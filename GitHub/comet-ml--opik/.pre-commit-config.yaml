@@ -1,0 +1,534 @@
+---
+# Single source of truth for Opik's pre-commit checks across the monorepo.
+# Each scope is gated by `files:` so a commit only runs the hooks for the paths
+# it touches. Local commits and the unified lint CI workflow both drive off this.
+#
+# Versions of remote linters are pinned per `rev:` (the framework's design — it
+# provisions each tool in an isolated env so contributors need no Python/JS/Java
+# install to run the Python hooks). Keep them fresh with `pre-commit autoupdate`.
+repos:
+  # ---------------------------------------------------------------------------
+  # Python projects  (sdks/python, sdks/opik_optimizer, apps/opik-guardrails-backend)
+  # One entry per repo. A hook whose config is the same across projects is a
+  # single hook gated by the union of their paths; it splits into per-project
+  # entries only where config differs (e.g. mypy's per-project config file).
+  # ruff picks up each project's own .ruff.toml, so one hook still applies
+  # per-project rules.
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        name: 🐍 trim trailing whitespace — python
+        files: ^(sdks/python|sdks/opik_optimizer|apps/opik-guardrails-backend)
+        exclude: "(sdks/python/src/opik/rest_api/)"
+      - id: end-of-file-fixer
+        name: 🐍 fix end of files — python
+        files: ^(sdks/python|sdks/opik_optimizer|apps/opik-guardrails-backend)
+        exclude: "(sdks/python/src/opik/rest_api/)"
+      - id: check-yaml
+        name: 🤖 check yaml — optimizer
+        files: ^sdks/opik_optimizer
+      - id: check-json
+        name: 🤖 check json — optimizer
+        files: ^sdks/opik_optimizer
+      - id: check-toml
+        name: 🤖 check toml — optimizer
+        files: ^sdks/opik_optimizer
+      - id: check-added-large-files
+        name: 🤖 check for added large files — optimizer
+        args: ['--maxkb=1000']
+        files: ^sdks/opik_optimizer
+      - id: detect-private-key
+        name: 🔐 detect private key — optimizer
+        files: ^sdks/opik_optimizer
+      - id: check-merge-conflict
+        name: 🤖 check for merge conflicts — optimizer
+        files: ^sdks/opik_optimizer
+      - id: check-case-conflict
+        name: 🤖 check for case conflicts — optimizer
+        files: ^sdks/opik_optimizer
+
+  # Before ruff, so ruff-format tidies whatever pyupgrade rewrites.
+  - repo: https://github.com/asottile/pyupgrade
+    rev: v3.21.2
+    hooks:
+      - id: pyupgrade
+        name: 🤖 pyupgrade — optimizer
+        args: [--py310-plus]
+        files: ^sdks/opik_optimizer
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.14
+    hooks:
+      - id: ruff
+        name: 🐍 ruff — python
+        args: [--fix, --show-fixes]
+        files: ^(sdks/python|sdks/opik_optimizer|apps/opik-guardrails-backend)
+        exclude: "(sdks/python/src/opik/rest_api/)"
+      - id: ruff-format
+        name: 🐍 ruff-format — python
+        files: ^(sdks/python|sdks/opik_optimizer|apps/opik-guardrails-backend)
+        exclude: "(sdks/python/src/opik/rest_api/)"
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.19.1
+    hooks:
+      - id: mypy
+        name: 🐍 mypy — python sdk
+        files: ^sdks/python
+        # `exclude` option will work only from here.
+        # The rest of mypy configuration can be moved to pyproject.toml
+        exclude: "(sdks/python/tests/)|(sdks/python/examples/)|(sdks/python/src/opik/rest_api/)|(sdks/python/.cursor/)"
+        args:
+          [
+            --config-file,
+            sdks/python/pyproject.toml,
+            --disable-error-code,
+            misc,
+          ]
+        additional_dependencies: [types-PyYAML]
+      - id: mypy
+        name: 🤖 mypy — optimizer
+        files: ^sdks/opik_optimizer
+        exclude: '(sdks/opik_optimizer/scripts/benchmarks/|sdks/opik_optimizer/benchmarks/benchmark_results/)'
+        args: [--config-file, sdks/opik_optimizer/pyproject.toml, --install-types, --non-interactive]
+        additional_dependencies: [types-requests, types-PySocks, types-Pygments, types-pexpect, types-protobuf, types-setuptools, types-ujson, pytest, pyrate_limiter, modal]
+      - id: mypy
+        name: 🛡️ mypy — guardrails
+        files: ^apps/opik-guardrails-backend
+        # `exclude` option will work only from here.
+        # The rest of mypy configuration can be moved to pyproject.toml
+        exclude: '(^apps/opik-guardrails-backend/tests/)|(^apps/opik-guardrails-backend/scripts/)'
+        args: [--config-file, apps/opik-guardrails-backend/pyproject.toml]
+
+  # ---------------------------------------------------------------------------
+  # Optimizer SDK  (sdks/opik_optimizer) — optimizer-only tools
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.0
+    hooks:
+      - id: nbstripout
+        name: 📓 nbstripout — optimizer notebooks
+        files: ^sdks/opik_optimizer/.*\.ipynb$
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.1
+    hooks:
+      - id: codespell
+        name: 🔤 codespell — optimizer
+        files: ^sdks/opik_optimizer
+        exclude: '(\.ipynb$)|(\.json$)|(\.jsonl$)|(benchmark_results/)'
+        args: ['--skip=*.ipynb,*.json,*.jsonl','--write-changes']
+
+  - repo: local
+    hooks:
+      - id: radon-cc
+        name: 📊 radon cc — optimizer
+        entry: radon cc -s -a -n C sdks/opik_optimizer/src
+        language: python
+        types: [python]
+        files: ^sdks/opik_optimizer/src/
+        pass_filenames: false
+        additional_dependencies: [radon==6.0.1]
+      - id: radon-raw
+        name: 📊 radon raw — optimizer
+        entry: radon raw -s
+        language: python
+        types: [python]
+        files: ^sdks/opik_optimizer/src/
+        pass_filenames: true
+        additional_dependencies: [radon==6.0.1]
+      - id: xenon
+        name: 📊 xenon — optimizer
+        entry: bash -c 'set -o pipefail; xenon --max-absolute D --max-average C --max-modules C sdks/opik_optimizer/src | head -n 200'
+        language: python
+        types: [python]
+        files: ^sdks/opik_optimizer/src/
+        pass_filenames: false
+        additional_dependencies: [xenon==0.9.3]
+      - id: lizard
+        name: 📊 lizard — optimizer
+        entry: bash -c 'set -o pipefail; lizard -C 25 -l python -w sdks/opik_optimizer/src | head -n 200'
+        language: python
+        types: [python]
+        files: ^sdks/opik_optimizer/src/
+        pass_filenames: false
+        additional_dependencies: [lizard==1.19.0]
+
+  - repo: https://github.com/jendrikseipp/vulture
+    rev: v2.14
+    hooks:
+      - id: vulture
+        name: 🧹 vulture — optimizer
+        files: ^sdks/opik_optimizer
+        args: ['sdks/opik_optimizer/src', 'sdks/opik_optimizer/benchmarks', '--min-confidence=80', '--exclude=benchmarks/.venv']
+
+  # ---------------------------------------------------------------------------
+  # Helm chart docs
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: helm-docs
+        name: ⚓ helm-docs
+        language: docker_image
+        entry: jnorwood/helm-docs:v1.14.2
+        args:
+          - --chart-search-root=deployment/helm_chart/opik
+        files: (README\.md\.gotmpl|values\.yaml|Chart\.yaml)$
+        pass_filenames: false
+      - id: no-private-fe-plugins
+        name: block non-public FE plugins
+        language: system
+        entry: scripts/check-public-fe-plugins.sh
+        files: ^apps/opik-frontend/src/plugins/
+        pass_filenames: false
+
+  # ---------------------------------------------------------------------------
+  # Backend (Java) — Spotless, on changed files only (language: system → uses
+  # the repo's own Maven/JDK; only triggers for commits that touch .java).
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: spotless
+        name: ☕ spotless — java backend
+        entry: scripts/precommit-spotless.sh
+        language: system
+        files: ^apps/opik-backend/.*\.java$
+        require_serial: true
+
+  # ---------------------------------------------------------------------------
+  # Backend (Java) — OpenAPI spec resolution. The backend test jobs skip
+  # swagger:resolve, and the image build that still runs it is skipped for fork
+  # PRs, so this is where every PR gets it before merge. It needs a full compile,
+  # too slow for a commit hook: manual stage keeps it CI-only (Code Quality runs
+  # legs with --hook-stage manual). Test sources don't feed the spec.
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: swagger-resolve
+        name: ☕ swagger resolve — java backend openapi
+        entry: mvn -B -ntp -q -f apps/opik-backend/pom.xml compile -Dspotless.skip=true
+        language: system
+        files: ^apps/opik-backend/(src/main/|pom\.xml$)
+        pass_filenames: false
+        stages: [manual]
+
+  # ---------------------------------------------------------------------------
+  # Self-check: smoke-test the pre-commit wrapper scripts when any of them change,
+  # so a broken wrapper (regex/routing/flags) is caught before it ships.
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: precommit-wrapper-tests
+        name: 🧪 pre-commit wrapper smoke tests
+        entry: scripts/test_precommit_wrappers.sh
+        language: system
+        # Retrigger on the wrapper scripts, the desc resolver + its TSV data, and
+        # the config itself — so adding a hook (or renaming one) without a
+        # matching description entry fails the coverage test.
+        files: ^scripts/precommit-.*\.(sh|py|tsv)$|^scripts/test_precommit_wrappers\.sh$|^\.pre-commit-config\.yaml$
+        pass_filenames: false
+
+  # ---------------------------------------------------------------------------
+  # Self-check: opik.sh's startup wait. Stubs docker, so it runs in ~1s with no
+  # daemon — the retry budget and the per-container timing table are both easy to
+  # regress silently, and CI only asserts that the stack came up, not how.
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: opik-startup-timing-tests
+        name: 🧪 opik.sh startup wait tests
+        entry: scripts/test_opik_startup_timings.sh
+        language: system
+        files: ^opik\.sh$|^scripts/test_opik_startup_timings\.sh$
+        pass_filenames: false
+
+  # ---------------------------------------------------------------------------
+  # Agent guides: Claude Code reads CLAUDE.md, so every AGENTS.md needs a
+  # CLAUDE.md symlink to it beside it, and guidance lives in AGENTS.md only.
+  # Checks the staged git entry, so it also works where symlinks are off.
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: claude-md-links
+        name: 🤖 CLAUDE.md links to AGENTS.md
+        language: system
+        entry: scripts/check-claude-md-links.sh
+        files: (^|/)(AGENTS|CLAUDE)\.md$
+        types_or: [file, symlink]
+
+  # ---------------------------------------------------------------------------
+  # Self-check: the changelog re-baseline script's guards decide whether an
+  # operator recovery is refused or silently bricks a database, so exercise them
+  # (stubbed java/curl — no JVM, no ClickHouse) whenever the script changes.
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: rebaseline-script-tests
+        name: 🧪 rebaseline script tests
+        entry: apps/opik-backend/test_rebaseline_db_changelog.sh
+        language: system
+        files: ^apps/opik-backend/(rebaseline_db_changelog|test_rebaseline_db_changelog)\.sh$
+        pass_filenames: false
+
+  # ---------------------------------------------------------------------------
+  # Self-check: run_db_migrations.sh is the backend-migrations init container, so
+  # its exit code decides whether the backend starts. Stubbed java, no JVM.
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: run-db-migrations-script-tests
+        name: 🧪 run_db_migrations script tests
+        entry: apps/opik-backend/test_run_db_migrations.sh
+        language: system
+        files: ^apps/opik-backend/(run_db_migrations|test_run_db_migrations)\.sh$
+        pass_filenames: false
+
+  # ---------------------------------------------------------------------------
+  # Frontend (apps/opik-frontend) — oxlint --fix + oxfmt on changed files; whole-project
+  # typecheck (tsc can't be per-file: path aliases + cross-file inference).
+  # language: system → uses the repo's own node_modules; files-gated to src.
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: fe-lint
+        name: 🌐 oxlint + oxfmt — frontend
+        entry: scripts/precommit-fe-lint.sh
+        language: system
+        files: ^apps/opik-frontend/src/.*\.(ts|tsx|js|jsx|css|scss|sass)$
+      - id: fe-typecheck
+        name: 🌐 typecheck — frontend
+        entry: npm --prefix apps/opik-frontend run typecheck
+        language: system
+        files: ^apps/opik-frontend/src/.*\.(ts|tsx)$
+        pass_filenames: false
+
+  # ---------------------------------------------------------------------------
+  # Generative UI engine (sdks/genui) — oxlint --fix + oxfmt on changed files;
+  # whole-workspace typecheck. language: system → uses sdks/genui/node_modules.
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: genui-lint
+        name: 🧩 oxlint + oxfmt — genui
+        entry: scripts/precommit-genui-lint.sh
+        language: system
+        files: ^sdks/genui/.*\.(ts|tsx|js|jsx|mjs|cjs|css)$
+        exclude: ^sdks/genui/(.*/)?(dist|node_modules)/
+      - id: genui-typecheck
+        name: 🧩 typecheck — genui
+        entry: npm --prefix sdks/genui run typecheck
+        language: system
+        files: ^sdks/genui/.*\.(ts|tsx)$
+        exclude: ^sdks/genui/(.*/)?(dist|node_modules)/
+        pass_filenames: false
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.14
+    hooks:
+      - id: ruff
+        name: 🧩 ruff — genui python
+        args: [ --fix, --show-fixes]
+        files: ^sdks/genui/python/
+      - id: ruff-format
+        name: 🧩 ruff-format — genui python
+        files: ^sdks/genui/python/
+
+  # ---------------------------------------------------------------------------
+  # TypeScript SDK (sdks/typescript) — eslint + whole-project typecheck.
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: ts-sdk-eslint
+        name: 📘 eslint — typescript sdk
+        entry: scripts/precommit-ts-sdk-lint.sh
+        language: system
+        files: ^sdks/typescript/.*\.(ts|tsx)$
+      - id: ts-sdk-typecheck
+        name: 📘 typecheck — typescript sdk
+        entry: npm --prefix sdks/typescript run typecheck
+        language: system
+        files: ^sdks/typescript/.*\.(ts|tsx)$
+        pass_filenames: false
+
+  # ---------------------------------------------------------------------------
+  # GitHub Actions workflows / composite actions — actionlint. Runs at the default
+  # info+ severity (no SHELLCHECK_OPTS), matching the floor set by OPIK-6584. The
+  # `language: golang` hook builds actionlint from the pinned source, so this hook
+  # (run by code_quality.yml) replaces the standalone actionlint.yml as the SSOT.
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+        name: ⚙️ actionlint — github workflows
+        # Workflows only — actionlint cannot lint composite `action.yml` files
+        # directly (they have no `jobs:`/`on:`); those are validated transitively
+        # when a workflow that `uses:` them is linted. Matches actionlint's own
+        # default files pattern.
+        files: ^\.github/workflows/.+\.(yml|yaml)$
+
+  # ---------------------------------------------------------------------------
+  # Dockerfiles — hadolint. The docker-image hook needs only Docker (no local
+  # binary), matching CI runners. Runs hadolint's default rule set (failure
+  # threshold `info`); the few deliberate exceptions are `# hadolint ignore=`
+  # comments inline in the Dockerfiles, so no repo-level config file is needed.
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.15.1
+    hooks:
+      - id: hadolint-docker
+        name: 🐳 hadolint — dockerfiles
+        # Explicit files: regex (not the upstream `types: [dockerfile]`) so the
+        # CI matrix builder in scripts/precommit-detect-hooks.py can route a
+        # changed Dockerfile to this leg — it matches on paths, not content type.
+        files: (^|/)Dockerfile(\..+)?$
+
+  # ---------------------------------------------------------------------------
+  # Standalone shell scripts — ShellCheck. Inline `run:` shell in workflows is
+  # already covered by actionlint above; this hook covers the `.sh` files. Runs at
+  # ShellCheck's default `style` severity via the official docker-image hook (only
+  # Docker needed, same pinned binary locally and in CI). No repo-wide rule
+  # disables: deliberate exceptions are inline `# shellcheck disable=` directives
+  # with a reason.
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/koalaman/shellcheck-precommit
+    rev: v0.11.0
+    hooks:
+      - id: shellcheck
+        name: 🐧 shellcheck — shell scripts
+        # Explicit files: regex (upstream ships only `types: [shell]`) so the CI
+        # matrix builder in scripts/precommit-detect-hooks.py can route changed
+        # scripts to this leg.
+        files: \.sh$
+        # Follow `source`/`.` into helper scripts (e.g. scripts/worktree-utils.sh),
+        # resolved relative to each script's own directory. `SCRIPTDIR` is a
+        # ShellCheck keyword, not a shell variable — pre-commit does no expansion.
+        args: [--external-sources, --source-path=SCRIPTDIR]
+
+  # ---------------------------------------------------------------------------
+  # Whole repo — markdownlint on every .md file (.mdx docs are out of scope).
+  # The rule config lives in `args` rather than a .markdownlint.* file so this
+  # hook stays the single place to maintain. Report-only: fix locally with
+  # `npx markdownlint-cli@0.47.0 --fix <files>` and the same --disable list.
+  #
+  # MD013 (line length), MD033 (inline HTML) and MD060 (table column style) are
+  # off by choice. The rest of the --disable list are rules --fix can't resolve;
+  # they're disabled until existing files are fixed by hand (OPIK-9315).
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.47.0
+    hooks:
+      - id: markdownlint
+        name: 📝 markdownlint — markdown
+        files: \.md$
+        # The helm chart README is generated by the helm-docs hook from
+        # README.md.gotmpl; the arc_agi .md files are LLM prompts, where
+        # whitespace is part of the input.
+        exclude: ^(deployment/helm_chart/opik/README\.md|sdks/opik_optimizer/scripts/arc_agi/prompts/.*\.md)$
+        args: [--disable, MD013, MD033, MD060, MD001, MD024, MD025, MD028, MD029, MD036, MD040, MD041, MD045, MD046, --]
+
+  # ---------------------------------------------------------------------------
+  # GitHub Actions workflows / composite actions — zizmor (Trail of Bits). The
+  # security counterpart to actionlint: actionlint asks "will this YAML run?",
+  # zizmor asks "if it runs, can it be exploited?" (template injection, dangerous
+  # triggers, excessive GITHUB_TOKEN permissions, cache poisoning). Runs offline
+  # (no GitHub API calls → no rate limits) at high severity, regular persona (the
+  # low-false-positive default). Rule tuning lives in .github/zizmor.yml
+  # (auto-discovered), where unpinned-uses is disabled pending the SHA-pinning
+  # follow-up. The pre-commit repo tag pins the zizmor version (v1.27.0 →
+  # zizmor==1.27.0). See OPIK-6366.
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.27.0
+    hooks:
+      - id: zizmor
+        name: 🌈 zizmor — github workflows security
+        args: ["--offline", "--min-severity", "high", "--persona", "regular", "--no-progress"]
+        # Explicit files: regex (not the upstream `types: [yaml]`) so the CI
+        # matrix builder in scripts/precommit-detect-hooks.py can route a changed
+        # workflow / composite action to this leg by path. Covers both workflows
+        # and composite `action.yml`/`action.yaml` files (zizmor audits both).
+        files: (^\.github/workflows/.+\.(yml|yaml)$)|((^|/)action\.(yml|yaml)$)
+
+  - repo: local
+    hooks:
+      - id: report-secret-check-tests
+        name: 🧪 report secret check tests
+        entry: python3 .github/scripts/test_check_reports_for_secrets.py
+        language: system
+        files: ^\.github/scripts/(test_)?check_reports_for_secrets\.py$
+        pass_filenames: false
+      - id: close-superseded-bot-prs-tests
+        name: 🧪 superseded bot PR closer tests
+        entry: .github/scripts/test-close-superseded-bot-prs.sh
+        language: system
+        files: ^\.github/scripts/(test-)?close-superseded-bot-prs\.sh$
+        pass_filenames: false
+      - id: workflow-artifact-secret-scan
+        name: 🔒 artifact secret scan — github workflows
+        entry: python scripts/check_workflow_artifact_secrets.py
+        language: python
+        additional_dependencies: [pyyaml==6.0.3]
+        files: ^\.github/(workflows|actions)/.+\.(yml|yaml)$|^\.github/artifact-secret-scan\.yml$|^scripts/check_workflow_artifact_secrets\.py$
+        pass_filenames: false
+      - id: workflow-artifact-secret-scan-tests
+        name: 🧪 artifact secret scan tests
+        entry: python scripts/test_check_workflow_artifact_secrets.py
+        language: python
+        additional_dependencies: [pyyaml==6.0.3]
+        files: ^scripts/(test_)?check_workflow_artifact_secrets\.py$
+        pass_filenames: false
+
+  # ---------------------------------------------------------------------------
+  # Java backend — semgrep, running this repo's own rules from .semgrep/ (no
+  # upstream rule packs; broader SAST adoption is OPIK-6678). The `semgrep` hook
+  # is language: python, so pre-commit provisions it in an isolated env and
+  # contributors need no local semgrep install.
+  #
+  # `--severity ERROR` gates on the blocking tier only. The rule file also carries
+  # a WARNING-severity rule covering the wider format-slot surface; it is reported
+  # when semgrep is run without this flag, but never fails a commit or a CI leg,
+  # so pre-existing code is surfaced as tech debt rather than blocking work.
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/semgrep/pre-commit
+    rev: v1.172.0
+    hooks:
+      - id: semgrep
+        name: 🛡️ semgrep — java backend sql
+        # Explicit files: regex, same reason as hadolint above — the CI matrix
+        # builder routes on paths, not on the hook's own file selection.
+        # Production sources only: string formatting in a test fixture is building
+        # a fixture, not accepting user input.
+        files: ^apps/opik-backend/src/main/java/.*\.java$
+        args: ['--config', '.semgrep', '--error', '--severity', 'ERROR', '--disable-version-check', '--quiet', '--skip-unknown-extensions']
+
+  # ---------------------------------------------------------------------------
+  # Whole repo — betterleaks secret scanning (successor to gitleaks, same
+  # maintainers). language: golang, so pre-commit builds the pinned version from
+  # source and contributors need no local install. Offline: no secret is ever
+  # sent anywhere, and findings are printed redacted.
+  #
+  # `entry` is overridden on purpose: the upstream hook scans `git diff --cached`,
+  # which is empty in CI (Code Quality runs `pre-commit run <id> --files ...` on a
+  # clean checkout), and `--all-files` would find nothing to scan either. Scanning
+  # the passed files works the same locally and in CI; on commit it is still
+  # staged-only, since pre-commit passes just the staged files and stashes any
+  # unstaged edits first. The trade-off is that a touched file is scanned whole,
+  # not just its changed lines (the tree is kept clean, so that only ever
+  # surfaces a new finding). `--config` is explicit because config discovery is
+  # relative to the scan target, which is a file path here. False-positive
+  # handling lives in .betterleaks.toml.
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/betterleaks/betterleaks
+    rev: v1.9.0
+    hooks:
+      - id: betterleaks
+        name: 🛡️ betterleaks — secret scanning
+        entry: betterleaks dir --no-banner --redact --verbose --config .betterleaks.toml
+        pass_filenames: true
+        # Every file. Explicit (rather than omitted) so the CI matrix builder in
+        # scripts/precommit-detect-hooks.py routes any changed path to this leg.
+        files: .*
+...

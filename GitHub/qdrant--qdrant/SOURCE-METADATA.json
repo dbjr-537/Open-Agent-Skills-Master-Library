@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/qdrant/qdrant",
+  "repository": "qdrant/qdrant",
+  "source_commit": "9195906acdca6701c8cff9e348e3779ba7be4a9e",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "vector-database",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "master"
+}

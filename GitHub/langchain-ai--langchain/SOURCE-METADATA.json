@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/langchain-ai/langchain",
+  "repository": "langchain-ai/langchain",
+  "source_commit": "8e4aab1e6fb2017a801324e97f1ec2fd50be29d2",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "agent-framework",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "master"
+}

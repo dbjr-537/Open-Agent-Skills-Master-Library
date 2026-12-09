@@ -1,0 +1,198 @@
+name: TypeScript SDK E2E Tests
+run-name: "TypeScript SDK E2E Tests ${{ github.ref_name }} by @${{ github.actor }}"
+permissions:
+  contents: read
+  packages: read
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'sdks/typescript/**'
+      - 'apps/opik-backend/**'
+      - '.github/workflows/typescript_sdk_e2e_tests.yml'
+      - 'opik.sh'
+      - 'opik.ps1'
+  push:
+    branches:
+      - 'main'
+    paths:
+      - 'sdks/typescript/**'
+      - 'apps/opik-backend/**'
+      - '.github/workflows/typescript_sdk_e2e_tests.yml'
+      - 'opik.sh'
+      - 'opik.ps1'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  OPIK_ENABLE_LITELLM_MODELS_MONITORING: False
+  OPIK_SENTRY_ENABLE: False
+  OPIK_ANALYTICS_ENABLE: False
+  OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY_TYPESCRIPT_SDK_TESTS }}
+  OPENAI_ORG_ID: ${{ secrets.OPENAI_ORG_ID }}
+  OPIK_URL_OVERRIDE: http://localhost:8080
+  OPIK_CONSOLE_LOGGING_LEVEL: DEBUG
+jobs:
+  select-matrix:
+    name: Select Node version matrix
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      node_versions: ${{ steps.pick.outputs.versions }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github/actions/select-e2e-matrix
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/select-e2e-matrix
+        id: pick
+        with:
+          all-versions: ${{ vars.NODE_VERSIONS }}
+          match-regex: '^sdks/typescript/|^\.github/workflows/typescript_sdk_e2e_tests\.yml$'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  build-opik:
+    # Fork PRs get a read-only GITHUB_TOKEN, so the GHCR push below always
+    # 403s. Skip rather than fail; delete once fork PRs can run E2E.
+    if: ${{ github.event.pull_request.head.repo.fork != true }}
+    # The reusable build workflow pushes images to GHCR; pass down the
+    # packages: write grant here rather than at the workflow level (a called
+    # workflow's permissions can only be maintained or reduced from the
+    # caller's, never elevated).
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/build_e2e_docker.yaml
+
+  run-e2e:
+    # No explicit if: needed here -- the default success() check skips this
+    # whenever build-opik is skipped.
+    needs: [select-matrix, build-opik]
+    name: TypeScript SDK E2E Tests Node ${{matrix.node_version}}
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+      packages: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        node_version: ${{ fromJSON(needs.select-matrix.outputs.node_versions) }}
+
+    # Job level, not the workflow env block: select-matrix runs a composite
+    # action checked out from the PR's own branch and never needs the key.
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_TYPESCRIPT_SDK_TESTS }}
+
+    steps:
+      # hasAnthropicApiKey() reads absence as "skip", so a missing key would
+      # pass the suite with no Anthropic coverage at all.
+      - name: Verify the Anthropic key reached this job
+        run: |
+          if [ -z "${ANTHROPIC_API_KEY}" ]; then
+            echo "::error::ANTHROPIC_API_KEY_TYPESCRIPT_SDK_TESTS is unset or empty; the Anthropic cases would skip silently and this suite would pass without live Anthropic coverage."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Login to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull Docker images from GHCR
+        env:
+          TAG: ${{ needs.build-opik.outputs.image_tag }}
+        run: |
+          docker pull "ghcr.io/comet-ml/opik/opik-backend:$TAG"
+          docker pull "ghcr.io/comet-ml/opik/opik-python-backend:$TAG"
+          docker tag "ghcr.io/comet-ml/opik/opik-backend:$TAG" ghcr.io/comet-ml/opik/opik-backend:latest
+          docker tag "ghcr.io/comet-ml/opik/opik-python-backend:$TAG" ghcr.io/comet-ml/opik/opik-python-backend:latest
+
+      - name: Set up Node.js ${{matrix.node_version}}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: ${{matrix.node_version}}
+
+      - name: Run latest Opik server
+        env:
+          OPIK_USAGE_REPORT_ENABLED: false
+          COMPOSE_BAKE: false
+          TOGGLE_RUNNERS_ENABLED: "true"
+          OPIK_BACKEND_PULL_POLICY: never
+          PYTHON_BACKEND_PULL_POLICY: never
+        run: |
+          cd ${{ github.workspace }}
+          ./opik.sh --backend --port-mapping
+
+      - name: Check Opik server availability
+        shell: bash
+        run: |
+          chmod +x ${{ github.workspace }}/tests_end_to_end/installer_utils/*.sh
+          cd ${{ github.workspace }}/deployment/docker-compose
+          echo "Check Docker pods are up"
+          ${{ github.workspace }}/tests_end_to_end/installer_utils/check_docker_compose_pods.sh
+          echo "Check backend health"
+          ${{ github.workspace }}/tests_end_to_end/installer_utils/check_backend.sh
+
+      - name: Install TypeScript SDK dependencies
+        working-directory: sdks/typescript
+        run: npm ci --no-audit
+
+      - name: Build TypeScript SDK
+        working-directory: sdks/typescript
+        run: npm run build
+
+      - name: Run integration tests
+        working-directory: sdks/typescript
+        run: |
+          # once OPIK-3910 is fixed we can revert to npm run test:integration
+          npm run test:integration -- --reporter=default --reporter=junit --outputFile.junit=${{ github.workspace }}/test_results_node${{matrix.node_version}}.xml
+
+      - name: Publish Test Report
+        uses: EnricoMi/publish-unit-test-result-action/linux@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2
+        if: always()
+        with:
+          action_fail: true
+          comment_mode: failures
+          check_name: "TS SDK E2E Tests - Node ${{matrix.node_version}}"
+          files: ${{ github.workspace }}/test_results_node${{matrix.node_version}}.xml
+
+      - name: Keep BE log in case of failure
+        if: failure()
+        run: |
+          PROJECT_NAME=$(docker compose ls --format json 2>/dev/null | jq -r '.[].Name' | grep '^opik' | head -1)
+          CONTAINER="${PROJECT_NAME:-opik}-backend-1"
+          docker logs "$CONTAINER" > ${{ github.workspace }}/opik-backend_node${{matrix.node_version}}.log 2>&1 || echo "Could not capture logs from $CONTAINER"
+
+      # GitHub masks secrets in logs, not in uploaded artifacts.
+      - name: Check BE log for secrets
+        id: secret-scan
+        if: failure()
+        env:
+          SCAN_SECRET_OPENAI_API_KEY_TYPESCRIPT_SDK_TESTS: ${{ secrets.OPENAI_API_KEY_TYPESCRIPT_SDK_TESTS }}
+          SCAN_SECRET_ANTHROPIC_API_KEY_TYPESCRIPT_SDK_TESTS: ${{ secrets.ANTHROPIC_API_KEY_TYPESCRIPT_SDK_TESTS }}
+        run: python3 .github/scripts/check_reports_for_secrets.py "${{ github.workspace }}/opik-backend_node${{matrix.node_version}}.log"
+
+      - name: Attach BE log
+        if: failure() && steps.secret-scan.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: opik-backend-log-node${{matrix.node_version}}
+          path: ${{ github.workspace }}/opik-backend_node${{matrix.node_version}}.log
+
+      - name: Stop opik server
+        if: always()
+        run: |
+          cd ${{ github.workspace }}
+          ./opik.sh --stop

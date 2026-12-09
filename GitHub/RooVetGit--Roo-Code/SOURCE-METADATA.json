@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/RooCodeInc/Roo-Code",
+  "repository": "RooVetGit/Roo-Code",
+  "source_commit": "b867ec9145750d0ae1ff7f02d35406e9bf2a0b16",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "coding-agent",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

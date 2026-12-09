@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/modelcontextprotocol/python-sdk",
+  "repository": "modelcontextprotocol/python-sdk",
+  "source_commit": "77001c96f9507be0f4d009b83210a384a5e08bda",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "mcp-sdk",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

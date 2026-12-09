@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/oobabooga/textgen",
+  "repository": "oobabooga/text-generation-webui",
+  "source_commit": "c93f8871239550de2ccfe1e95d469aa82616f07e",
+  "license_spdx": "AGPL-3.0",
+  "license_name": "GNU Affero General Public License v3.0",
+  "category": "local-ai-interface",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

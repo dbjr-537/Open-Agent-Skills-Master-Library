@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/microsoft/semantic-kernel",
+  "repository": "microsoft/semantic-kernel",
+  "source_commit": "954afe44d3588ff3da2b82e649fcf7eb6f991dea",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "agent-framework",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

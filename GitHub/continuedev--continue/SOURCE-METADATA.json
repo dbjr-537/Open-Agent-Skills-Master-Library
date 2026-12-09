@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/continuedev/continue",
+  "repository": "continuedev/continue",
+  "source_commit": "5522c6f44ca0ac3528b37244818fbfa39b5af470",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "coding-agent",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/ml-explore/mlx",
+  "repository": "ml-explore/mlx",
+  "source_commit": "029c87cfd0e6b11e2e5eb1ef0f8361b6bde3d15b",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "local-ai-runtime",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

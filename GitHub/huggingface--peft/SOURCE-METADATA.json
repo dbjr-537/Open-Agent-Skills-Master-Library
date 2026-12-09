@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/huggingface/peft",
+  "repository": "huggingface/peft",
+  "source_commit": "173dca9bd48a9252f56030a3e0e8763608b93b86",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "llm-training",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

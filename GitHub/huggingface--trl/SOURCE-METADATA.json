@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/huggingface/trl",
+  "repository": "huggingface/trl",
+  "source_commit": "9336d81bf7da2977543340536184cbf52b29f7dc",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "llm-training",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

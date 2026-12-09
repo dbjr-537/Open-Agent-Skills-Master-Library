@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/langchain-ai/langgraph",
+  "repository": "langchain-ai/langgraph",
+  "source_commit": "07eb85e580a8cb5611dd9a87672a84a9bb6cb39d",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "agent-framework",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

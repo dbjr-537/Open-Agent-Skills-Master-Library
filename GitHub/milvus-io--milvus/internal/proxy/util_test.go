@@ -1,0 +1,3760 @@
+// Licensed to the LF AI & Data foundation under one
+// or more contributor license agreements. See the NOTICE file
+// distributed with this work for additional information
+// regarding copyright ownership. The ASF licenses this file
+// to you under the Apache License, Version 2.0 (the
+// "License"); you may not use this file except in compliance
+// with the License. You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package proxy
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/cockroachdb/errors"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/metadata"
+
+	"github.com/milvus-io/milvus-proto/go-api/v3/commonpb"
+	"github.com/milvus-io/milvus-proto/go-api/v3/milvuspb"
+	"github.com/milvus-io/milvus-proto/go-api/v3/msgpb"
+	"github.com/milvus-io/milvus-proto/go-api/v3/schemapb"
+	"github.com/milvus-io/milvus/internal/json"
+	"github.com/milvus-io/milvus/internal/mocks"
+	"github.com/milvus-io/milvus/internal/proxy/dql"
+	"github.com/milvus-io/milvus/internal/proxy/privilege"
+	"github.com/milvus-io/milvus/internal/util/function/embedding"
+	"github.com/milvus-io/milvus/internal/util/function/validator"
+	"github.com/milvus-io/milvus/internal/util/hookutil"
+	"github.com/milvus-io/milvus/internal/util/segcore"
+	"github.com/milvus-io/milvus/pkg/v3/common"
+	"github.com/milvus-io/milvus/pkg/v3/mlog"
+	"github.com/milvus-io/milvus/pkg/v3/mq/msgstream"
+	"github.com/milvus-io/milvus/pkg/v3/proto/internalpb"
+	"github.com/milvus-io/milvus/pkg/v3/proto/querypb"
+	"github.com/milvus-io/milvus/pkg/v3/proto/rootcoordpb"
+	"github.com/milvus-io/milvus/pkg/v3/util"
+	"github.com/milvus-io/milvus/pkg/v3/util/crypto"
+	"github.com/milvus-io/milvus/pkg/v3/util/merr"
+	"github.com/milvus-io/milvus/pkg/v3/util/paramtable"
+	"github.com/milvus-io/milvus/pkg/v3/util/typeutil"
+)
+
+func captureProxyLogs(t *testing.T) *mlog.TestSink {
+	t.Helper()
+
+	return mlog.CaptureGlobalLogs(t, &mlog.Config{
+		Level:             "debug",
+		Format:            "text",
+		DisableCaller:     true,
+		DisableTimestamp:  true,
+		DisableStacktrace: true,
+	})
+}
+
+func TestValidateCollectionName(t *testing.T) {
+	assert.Nil(t, validateCollectionName("abc"))
+	assert.Nil(t, validateCollectionName("_123abc"))
+	assert.Nil(t, validateCollectionName("abc123_"))
+
+	longName := make([]byte, 256)
+	for i := 0; i < len(longName); i++ {
+		longName[i] = 'a'
+	}
+	invalidNames := []string{
+		"123abc",
+		"$abc",
+		"abc$",
+		"_12 ac",
+		" ",
+		"",
+		string(longName),
+		"中文",
+		"abc ",
+	}
+
+	for _, name := range invalidNames {
+		assert.NotNil(t, validateCollectionName(name))
+		assert.NotNil(t, validateCollectionNameOrAlias(name, "name"))
+		assert.NotNil(t, validateCollectionNameOrAlias(name, "alias"))
+	}
+}
+
+func TestValidateResourceGroupName(t *testing.T) {
+	assert.Nil(t, ValidateResourceGroupName("abc"))
+	assert.Nil(t, ValidateResourceGroupName("_123abc"))
+	assert.Nil(t, ValidateResourceGroupName("abc123_"))
+	assert.Nil(t, ValidateResourceGroupName("rg-01"))
+	assert.Nil(t, ValidateResourceGroupName("a-b_c-"))
+
+	longName := make([]byte, 256)
+	for i := 0; i < len(longName); i++ {
+		longName[i] = 'a'
+	}
+	invalidNames := []string{
+		"123abc",
+		"$abc",
+		"abc$",
+		"_12 ac",
+		" ",
+		"",
+		string(longName),
+		"中文",
+		"-rg",
+		"-",
+		"a b-c",
+	}
+
+	for _, name := range invalidNames {
+		assert.NotNil(t, ValidateResourceGroupName(name))
+	}
+}
+
+func TestNamespacePartitionRoutingHelpers(t *testing.T) {
+	namespace := "tenant_partition"
+	partitionModeSchema := &schemapb.CollectionSchema{
+		EnableNamespace: true,
+		Properties: []*commonpb.KeyValuePair{
+			{Key: common.NamespaceModeKey, Value: common.NamespaceModePartition},
+		},
+	}
+	partitionKeyModeSchema := &schemapb.CollectionSchema{
+		EnableNamespace: true,
+		Fields: []*schemapb.FieldSchema{
+			{FieldID: 101, Name: common.NamespaceFieldName, DataType: schemapb.DataType_VarChar, IsPartitionKey: true},
+		},
+	}
+
+	t.Run("single partition name", func(t *testing.T) {
+		partitionName, usedNamespacePartition, err := resolveNamespacePartitionName(partitionModeSchema, &namespace, "")
+		require.NoError(t, err)
+		assert.True(t, usedNamespacePartition)
+		assert.Equal(t, namespace, partitionName)
+
+		partitionName, usedNamespacePartition, err = resolveNamespacePartitionName(partitionModeSchema, &namespace, namespace)
+		require.NoError(t, err)
+		assert.True(t, usedNamespacePartition)
+		assert.Equal(t, namespace, partitionName)
+
+		_, _, err = resolveNamespacePartitionName(partitionModeSchema, &namespace, "other_partition")
+		require.ErrorIs(t, err, merr.ErrParameterInvalid)
+
+		emptyNamespace := ""
+		_, _, err = resolveNamespacePartitionName(partitionModeSchema, &emptyNamespace, "")
+		require.ErrorIs(t, err, merr.ErrParameterInvalid)
+	})
+
+	t.Run("partition name list", func(t *testing.T) {
+		partitionNames, usedNamespacePartition, err := resolveNamespacePartitionNames(partitionModeSchema, &namespace, nil)
+		require.NoError(t, err)
+		assert.True(t, usedNamespacePartition)
+		assert.Equal(t, []string{namespace}, partitionNames)
+
+		partitionNames, usedNamespacePartition, err = resolveNamespacePartitionNames(partitionModeSchema, &namespace, []string{namespace})
+		require.NoError(t, err)
+		assert.True(t, usedNamespacePartition)
+		assert.Equal(t, []string{namespace}, partitionNames)
+
+		_, _, err = resolveNamespacePartitionNames(partitionModeSchema, &namespace, []string{"other_partition"})
+		require.ErrorIs(t, err, merr.ErrParameterInvalid)
+
+		_, _, err = resolveNamespacePartitionNames(partitionModeSchema, &namespace, []string{namespace, "other_partition"})
+		require.ErrorIs(t, err, merr.ErrParameterInvalid)
+	})
+
+	t.Run("default mode keeps namespace as plan filter", func(t *testing.T) {
+		partitionName, usedNamespacePartition, err := resolveNamespacePartitionName(partitionKeyModeSchema, &namespace, "")
+		require.NoError(t, err)
+		assert.False(t, usedNamespacePartition)
+		assert.Empty(t, partitionName)
+
+		partitionNames, usedNamespacePartition, err := resolveNamespacePartitionNames(partitionKeyModeSchema, &namespace, nil)
+		require.NoError(t, err)
+		assert.False(t, usedNamespacePartition)
+		assert.Empty(t, partitionNames)
+
+		assert.Same(t, &namespace, dql.NamespaceForPlan(partitionKeyModeSchema, &namespace))
+		assert.Nil(t, dql.NamespaceForPlan(partitionModeSchema, &namespace))
+	})
+}
+
+func TestConvertHybridSearchToSearchCopiesNamespace(t *testing.T) {
+	namespace := "tenant_partition"
+	req := &milvuspb.HybridSearchRequest{
+		DbName:         "default",
+		CollectionName: "coll",
+		Namespace:      &namespace,
+		Requests: []*milvuspb.SearchRequest{
+			{Dsl: "pk > 0"},
+		},
+	}
+
+	searchReq := ConvertHybridSearchToSearch(req)
+	require.NotNil(t, searchReq.Namespace)
+	assert.Equal(t, namespace, searchReq.GetNamespace())
+}
+
+func TestValidateDatabaseName(t *testing.T) {
+	assert.Nil(t, ValidateDatabaseName("dbname"))
+	assert.Nil(t, ValidateDatabaseName("_123abc"))
+	assert.Nil(t, ValidateDatabaseName("abc123_"))
+
+	longName := make([]byte, 512)
+	for i := 0; i < len(longName); i++ {
+		longName[i] = 'a'
+	}
+	invalidNames := []string{
+		"123abc",
+		"$abc",
+		"abc$",
+		"_12 ac",
+		" ",
+		"",
+		string(longName),
+		"中文",
+	}
+
+	for _, name := range invalidNames {
+		assert.Error(t, ValidateDatabaseName(name))
+	}
+}
+
+func TestValidatePartitionTag(t *testing.T) {
+	assert.Nil(t, validatePartitionTag("abc", true))
+	assert.Nil(t, validatePartitionTag("123abc", true))
+	assert.Nil(t, validatePartitionTag("_123abc", true))
+	assert.Nil(t, validatePartitionTag("abc123_", true))
+
+	longName := make([]byte, 256)
+	for i := 0; i < len(longName); i++ {
+		longName[i] = 'a'
+	}
+	invalidNames := []string{
+		"$abc",
+		"abc$",
+		"_12 ac",
+		" ",
+		"",
+		string(longName),
+		"中文",
+	}
+
+	for _, name := range invalidNames {
+		assert.NotNil(t, validatePartitionTag(name, true))
+	}
+
+	assert.Nil(t, validatePartitionTag("ab cd", false))
+	assert.Nil(t, validatePartitionTag("ab*", false))
+}
+
+func TestValidateVectorFieldMetricType(t *testing.T) {
+	field1 := &schemapb.FieldSchema{
+		Name:         "",
+		IsPrimaryKey: false,
+		Description:  "",
+		DataType:     schemapb.DataType_Int64,
+		TypeParams:   nil,
+		IndexParams:  nil,
+	}
+	assert.Nil(t, validateVectorFieldMetricType(field1))
+	field1.DataType = schemapb.DataType_FloatVector
+	assert.NotNil(t, validateVectorFieldMetricType(field1))
+	field1.IndexParams = []*commonpb.KeyValuePair{
+		{
+			Key:   "abcdefg",
+			Value: "",
+		},
+	}
+	assert.NotNil(t, validateVectorFieldMetricType(field1))
+	field1.IndexParams = append(field1.IndexParams, &commonpb.KeyValuePair{
+		Key:   common.MetricTypeKey,
+		Value: "",
+	})
+	assert.Nil(t, validateVectorFieldMetricType(field1))
+}
+
+func TestValidateUsername(t *testing.T) {
+	// only spaces
+	res := ValidateUsername(" ")
+	assert.Error(t, res)
+	// starts with non-alphabet
+	res = ValidateUsername("1abc")
+	assert.Error(t, res)
+	// length gt 32
+	res = ValidateUsername("aaaaaaaaaabbbbbbbbbbccccccccccddddd")
+	assert.Error(t, res)
+	// illegal character which not alphabet, _, ., ., or number
+	res = ValidateUsername("a1^7*),")
+	assert.Error(t, res)
+	// normal username that only contains alphabet, _, ., -, and number
+	res = ValidateUsername("a.17_good-")
+	assert.Nil(t, res)
+}
+
+func TestValidatePassword(t *testing.T) {
+	// only spaces
+	res := ValidatePassword("")
+	assert.NotNil(t, res)
+	//
+	res = ValidatePassword("1abc")
+	assert.NotNil(t, res)
+	//
+	res = ValidatePassword("a1^7*).,")
+	assert.Nil(t, res)
+	//
+	res = ValidatePassword("aaaaaaaaaabbbbbbbbbbccccccccccddddddddddeeeeeeeeeeffffffffffgggggggggghhhhhhhhhhiiiiiiiiiijjjjjjjjjjkkkkkkkkkkllllllllllmmmmmmmmmnnnnnnnnnnnooooooooooppppppppppqqqqqqqqqqrrrrrrrrrrsssssssssstttttttttttuuuuuuuuuuuvvvvvvvvvvwwwwwwwwwwwxxxxxxxxxxyyyyyyyyyzzzzzzzzzzz")
+	assert.Error(t, res)
+}
+
+func TestReplaceID2Name(t *testing.T) {
+	srcStr := "collection 432682805904801793 has not been loaded to memory or load failed"
+	dstStr := "collection default_collection has not been loaded to memory or load failed"
+	assert.Equal(t, dstStr, ReplaceID2Name(srcStr, int64(432682805904801793), "default_collection"))
+}
+
+func TestValidateName(t *testing.T) {
+	nameType := "Test"
+	validNames := []string{
+		"abc",
+		"_123abc",
+	}
+	for _, name := range validNames {
+		assert.Nil(t, validateName(name, nameType))
+		assert.Nil(t, ValidateRoleName(name))
+		assert.Nil(t, ValidateObjectName(name))
+		assert.Nil(t, ValidateObjectType(name))
+		assert.Nil(t, ValidatePrivilege(name))
+	}
+
+	longName := make([]byte, 256)
+	for i := 0; i < len(longName); i++ {
+		longName[i] = 'a'
+	}
+	invalidNames := []string{
+		" ",
+		"123abc",
+		"$abc",
+		"_12 ac",
+		" ",
+		"",
+		string(longName),
+		"中文",
+	}
+
+	for _, name := range invalidNames {
+		assert.NotNil(t, validateName(name, nameType))
+		assert.NotNil(t, ValidateRoleName(name))
+		assert.NotNil(t, ValidateObjectType(name))
+		assert.NotNil(t, ValidatePrivilege(name))
+	}
+	assert.NotNil(t, ValidateObjectName(" "))
+	assert.NotNil(t, ValidateObjectName(string(longName)))
+	assert.Nil(t, ValidateObjectName("*"))
+}
+
+func TestValidateRoleName_HyphenToggle(t *testing.T) {
+	pt := paramtable.Get()
+
+	pt.ProxyCfg.RoleNameValidationAllowedChars.SwapTempValue("$-")
+	assert.Nil(t, ValidateRoleName("Admin-1"))
+	assert.Nil(t, ValidateRoleName("_a-bc$1"))
+	assert.NotNil(t, ValidateRoleName("-bad"))
+	assert.NotNil(t, ValidateRoleName("1leading"))
+	assert.NotNil(t, ValidateRoleName(""))
+	assert.NotNil(t, ValidateRoleName("*"))
+
+	pt.ProxyCfg.RoleNameValidationAllowedChars.SwapTempValue("$")
+	assert.Nil(t, ValidateRoleName("Admin_1"))
+	assert.Nil(t, ValidateRoleName("Admin$1"))
+	assert.NotNil(t, ValidateRoleName("Admin-1"))
+}
+
+func TestIsDefaultRole(t *testing.T) {
+	assert.Equal(t, true, IsDefaultRole(util.RoleAdmin))
+	assert.Equal(t, true, IsDefaultRole(util.RolePublic))
+	assert.Equal(t, false, IsDefaultRole("manager"))
+}
+
+func GetContext(ctx context.Context, originValue string) context.Context {
+	authKey := strings.ToLower(util.HeaderAuthorize)
+	authValue := crypto.Base64Encode(originValue)
+	contextMap := map[string]string{
+		authKey: authValue,
+	}
+	md := metadata.New(contextMap)
+	return metadata.NewIncomingContext(ctx, md)
+}
+
+func GetContextWithDB(ctx context.Context, originValue string, dbName string) context.Context {
+	authKey := strings.ToLower(util.HeaderAuthorize)
+	authValue := crypto.Base64Encode(originValue)
+	dbKey := strings.ToLower(util.HeaderDBName)
+	contextMap := map[string]string{
+		authKey: authValue,
+		dbKey:   dbName,
+	}
+	md := metadata.New(contextMap)
+	return metadata.NewIncomingContext(ctx, md)
+}
+
+func TestGetCurUserFromContext(t *testing.T) {
+	_, err := GetCurUserFromContext(context.Background())
+	assert.Error(t, err)
+
+	_, err = GetCurUserFromContext(metadata.NewIncomingContext(context.Background(), metadata.New(map[string]string{})))
+	assert.Error(t, err)
+
+	_, err = GetCurUserFromContext(GetContext(context.Background(), "123456"))
+	assert.Error(t, err)
+
+	root := "root"
+	password := "123456"
+	username, err := GetCurUserFromContext(GetContext(context.Background(), fmt.Sprintf("%s%s%s", root, util.CredentialSeparator, password)))
+	assert.NoError(t, err)
+	assert.Equal(t, "root", username)
+}
+
+func TestGetCurDBNameFromContext(t *testing.T) {
+	dbName := GetCurDBNameFromContextOrDefault(context.Background())
+	assert.Equal(t, util.DefaultDBName, dbName)
+
+	dbName = GetCurDBNameFromContextOrDefault(metadata.NewIncomingContext(context.Background(), metadata.New(map[string]string{})))
+	assert.Equal(t, util.DefaultDBName, dbName)
+
+	dbNameKey := strings.ToLower(util.HeaderDBName)
+	dbNameValue := "foodb"
+	contextMap := map[string]string{
+		dbNameKey: dbNameValue,
+	}
+	md := metadata.New(contextMap)
+
+	dbName = GetCurDBNameFromContextOrDefault(metadata.NewIncomingContext(context.Background(), md))
+	assert.Equal(t, dbNameValue, dbName)
+}
+
+func TestGetIdempotencyKeyFromContext(t *testing.T) {
+	assert.Empty(t, GetIdempotencyKeyFromContext(context.Background()))
+
+	emptyCtx := metadata.NewIncomingContext(context.Background(), metadata.New(map[string]string{}))
+	assert.Empty(t, GetIdempotencyKeyFromContext(emptyCtx))
+
+	ctx := metadata.NewIncomingContext(context.Background(), metadata.New(map[string]string{
+		util.HeaderIdempotencyKey: "key-1",
+	}))
+	assert.Equal(t, "key-1", GetIdempotencyKeyFromContext(ctx))
+
+	// multiple values: the last one wins, matching client overwrite semantics
+	md := metadata.New(map[string]string{})
+	md.Append(util.HeaderIdempotencyKey, "key-1", "key-2")
+	ctx = metadata.NewIncomingContext(context.Background(), md)
+	assert.Equal(t, "key-2", GetIdempotencyKeyFromContext(ctx))
+}
+
+func TestGetRole(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	privilege.ResetPrivilegeCacheForTest()
+	_, err := GetRole("foo")
+	assert.Error(t, err)
+
+	mixcoord := mocks.NewMockMixCoordClient(t)
+	mixcoord.EXPECT().ListPolicy(mock.Anything, mock.Anything).Return(&internalpb.ListPolicyResponse{
+		Status:    merr.Success(),
+		UserRoles: []string{"root/role1", "root/admin", "root/role2", "foo/role1"},
+	}, nil).Times(1)
+
+	privilege.InitPrivilegeCache(ctx, mixcoord)
+
+	roles, err := GetRole("root")
+	assert.NoError(t, err)
+	assert.Equal(t, 3, len(roles))
+
+	roles, err = GetRole("foo")
+	assert.NoError(t, err)
+	assert.Equal(t, 1, len(roles))
+}
+
+func TestVerifyAPIKeyDoesNotExposeSecret(t *testing.T) {
+	logs := captureProxyLogs(t)
+	rawToken := "API_KEY_SENTINEL_DO_NOT_LOG"
+	encodedToken := crypto.Base64Encode(rawToken)
+	hookutil.SetMockAPIHook("", errors.New("API key provider unavailable"))
+	t.Cleanup(func() {
+		hookutil.SetTestHook(hookutil.DefaultHook{})
+	})
+
+	_, err := VerifyAPIKey(rawToken)
+	require.Error(t, err)
+	assert.NotContains(t, err.Error(), rawToken)
+
+	require.NoError(t, paramtable.Get().Save(Params.CommonCfg.AuthorizationEnabled.Key, "true"))
+	t.Cleanup(func() {
+		paramtable.Get().Reset(Params.CommonCfg.AuthorizationEnabled.Key)
+	})
+	ctx := metadata.NewIncomingContext(context.Background(), metadata.Pairs(
+		util.HeaderAuthorize,
+		encodedToken,
+	))
+	authInterceptor := AuthenticationInterceptorWithMetaCache(func() Cache { return InitEmptyMetaCacheForTest() })
+	_, err = authInterceptor(ctx)
+	require.Error(t, err)
+	assert.NotContains(t, err.Error(), rawToken)
+	assert.NotContains(t, err.Error(), encodedToken)
+	output := logs.String()
+	assert.Contains(t, output, "fail to verify apikey")
+	assert.Contains(t, output, "API key provider unavailable")
+	assert.NotContains(t, output, rawToken)
+	assert.NotContains(t, output, encodedToken)
+}
+
+func TestPasswordVerifyDoesNotLogCredential(t *testing.T) {
+	ctx := context.Background()
+	username := "USERNAME_SENTINEL_DO_NOT_LOG"
+	password := "PASSWORD_SENTINEL_DO_NOT_LOG"
+	encryptedPassword, err := crypto.PasswordEncrypt(password)
+	require.NoError(t, err)
+	sha256Password := crypto.SHA256(password, username)
+
+	privilege.ResetPrivilegeCacheForTest()
+	t.Cleanup(privilege.ResetPrivilegeCacheForTest)
+	mockedRootCoord := NewMixCoordMock()
+	mockedRootCoord.GetGetCredentialFunc = func(ctx context.Context, req *rootcoordpb.GetCredentialRequest, opts ...grpc.CallOption) (*rootcoordpb.GetCredentialResponse, error) {
+		return &rootcoordpb.GetCredentialResponse{
+			Status:   merr.Success(),
+			Username: username,
+			Password: encryptedPassword,
+		}, nil
+	}
+	privilege.InitPrivilegeCache(ctx, mockedRootCoord)
+
+	logs := captureProxyLogs(t)
+	assert.True(t, passwordVerify(ctx, username, password, privilege.GetPrivilegeCache()))
+
+	output := logs.String()
+	assert.Contains(t, output, "credential cache populated")
+	assert.NotContains(t, output, username)
+	assert.NotContains(t, output, password)
+	assert.NotContains(t, output, encryptedPassword)
+	assert.NotContains(t, output, sha256Password)
+	assert.NotContains(t, output, "encrypted_password")
+	assert.NotContains(t, output, "sha256_password")
+}
+
+func TestPasswordVerify(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	username := "user-test00"
+	password := "PasswordVerify"
+
+	invokedCount := 0
+
+	mockedRootCoord := NewMixCoordMock()
+	mockedRootCoord.GetGetCredentialFunc = func(ctx context.Context, req *rootcoordpb.GetCredentialRequest, opts ...grpc.CallOption) (*rootcoordpb.GetCredentialResponse, error) {
+		invokedCount++
+		return nil, errors.New("get cred not found credential")
+	}
+
+	privilege.InitPrivilegeCache(ctx, mockedRootCoord)
+	privilegeCache := privilege.GetPrivilegeCache()
+	assert.False(t, passwordVerify(ctx, username, password, privilegeCache))
+	assert.Equal(t, 1, invokedCount)
+
+	// Sha256Password has not been filled into cache during establish connection firstly
+	encryptedPwd, err := crypto.PasswordEncrypt(password)
+	assert.NoError(t, err)
+	privilegeCache.RemoveCredential(username)
+	mockedRootCoord.GetGetCredentialFunc = func(ctx context.Context, req *rootcoordpb.GetCredentialRequest, opts ...grpc.CallOption) (*rootcoordpb.GetCredentialResponse, error) {
+		invokedCount++
+		return &rootcoordpb.GetCredentialResponse{
+			Status:   merr.Success(),
+			Username: username,
+			Password: encryptedPwd,
+		}, nil
+	}
+
+	assert.True(t, passwordVerify(ctx, username, password, privilegeCache))
+
+	ret, err := privilegeCache.GetCredentialInfo(ctx, username)
+	assert.NoError(t, err)
+	assert.NotNil(t, ret)
+	assert.Equal(t, username, ret.Username)
+	assert.NotNil(t, ret.Sha256Password)
+	assert.Equal(t, 2, invokedCount)
+
+	// Sha256Password already exists within cache
+	assert.True(t, passwordVerify(ctx, username, password, privilegeCache))
+	assert.Equal(t, 2, invokedCount)
+}
+
+func BenchmarkPasswordVerifyCacheHit(b *testing.B) {
+	ctx := context.Background()
+	const (
+		username = "benchmark-user"
+		password = "benchmark-password"
+	)
+
+	privilege.ResetPrivilegeCacheForTest()
+	b.Cleanup(privilege.ResetPrivilegeCacheForTest)
+	require.NoError(b, privilege.InitPrivilegeCache(ctx, NewMixCoordMock()))
+
+	privilegeCache := privilege.GetPrivilegeCache()
+	privilegeCache.UpdateCredential(&internalpb.CredentialInfo{
+		Username:       username,
+		Sha256Password: crypto.SHA256(password, username),
+	})
+
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if !passwordVerify(ctx, username, password, privilegeCache) {
+			b.Fatal("cached password verification failed")
+		}
+	}
+}
+
+func Test_GetPartitionProgressFailed(t *testing.T) {
+	qc := mocks.NewMockQueryCoordClient(t)
+	qc.EXPECT().ShowLoadPartitions(mock.Anything, mock.Anything).Return(&querypb.ShowPartitionsResponse{
+		Status: &commonpb.Status{
+			ErrorCode: commonpb.ErrorCode_UnexpectedError,
+			Reason:    "Unexpected error",
+		},
+	}, nil)
+	metaCache := NewMockCache(t)
+	_, _, err := getPartitionProgress(context.TODO(), metaCache, qc, &commonpb.MsgBase{}, []string{}, "", 1, "")
+	assert.Error(t, err)
+}
+
+func TestErrWithLog(t *testing.T) {
+	err := errors.New("test")
+	assert.ErrorIs(t, ErrWithLog(nil, "foo", err), err)
+	assert.ErrorIs(t, ErrWithLog(mlog.With(), "foo", err), err)
+}
+
+func Test_CheckDynamicFieldData(t *testing.T) {
+	t.Run("normal case", func(t *testing.T) {
+		jsonData := make([][]byte, 0)
+		data := map[string]interface{}{
+			"bool":   true,
+			"int":    100,
+			"float":  1.2,
+			"string": "abc",
+			"json": map[string]interface{}{
+				"int":   20,
+				"array": []int{1, 2, 3},
+			},
+		}
+		jsonBytes, err := json.MarshalIndent(data, "", "  ")
+		assert.NoError(t, err)
+		jsonData = append(jsonData, jsonBytes)
+		schema := newTestSchema()
+		jsonFieldData := autoGenDynamicFieldData(schema, jsonData)
+		insertMsg := &msgstream.InsertMsg{
+			InsertRequest: &msgpb.InsertRequest{
+				CollectionName: "collectionName",
+				FieldsData:     []*schemapb.FieldData{jsonFieldData},
+				NumRows:        1,
+				Version:        msgpb.InsertDataVersion_ColumnBased,
+			},
+		}
+		err = checkDynamicFieldData(schema, insertMsg)
+		assert.NoError(t, err)
+	})
+	t.Run("key has $meta", func(t *testing.T) {
+		jsonData := make([][]byte, 0)
+		data := map[string]interface{}{
+			"bool":   true,
+			"int":    100,
+			"float":  1.2,
+			"string": "abc",
+			"json": map[string]interface{}{
+				"int":   20,
+				"array": []int{1, 2, 3},
+			},
+			"$meta": "error key",
+		}
+		jsonBytes, err := json.MarshalIndent(data, "", "  ")
+		assert.NoError(t, err)
+		jsonData = append(jsonData, jsonBytes)
+		schema := newTestSchema()
+		jsonFieldData := autoGenDynamicFieldData(schema, jsonData)
+		insertMsg := &msgstream.InsertMsg{
+			InsertRequest: &msgpb.InsertRequest{
+				CollectionName: "collectionName",
+				FieldsData:     []*schemapb.FieldData{jsonFieldData},
+				NumRows:        1,
+				Version:        msgpb.InsertDataVersion_ColumnBased,
+			},
+		}
+		err = checkDynamicFieldData(schema, insertMsg)
+		assert.Error(t, err)
+	})
+	t.Run("key has static field name", func(t *testing.T) {
+		jsonData := make([][]byte, 0)
+		data := map[string]interface{}{
+			"bool":   true,
+			"int":    100,
+			"float":  1.2,
+			"string": "abc",
+			"json": map[string]interface{}{
+				"int":   20,
+				"array": []int{1, 2, 3},
+			},
+			"Int64Field": "error key",
+		}
+		jsonBytes, err := json.MarshalIndent(data, "", "  ")
+		assert.NoError(t, err)
+		jsonData = append(jsonData, jsonBytes)
+		schema := newTestSchema()
+		jsonFieldData := autoGenDynamicFieldData(schema, jsonData)
+		insertMsg := &msgstream.InsertMsg{
+			InsertRequest: &msgpb.InsertRequest{
+				CollectionName: "collectionName",
+				FieldsData:     []*schemapb.FieldData{jsonFieldData},
+				NumRows:        1,
+				Version:        msgpb.InsertDataVersion_ColumnBased,
+			},
+		}
+		err = checkDynamicFieldData(schema, insertMsg)
+		assert.Error(t, err)
+	})
+	t.Run("disable dynamic schema", func(t *testing.T) {
+		jsonData := make([][]byte, 0)
+		data := map[string]interface{}{
+			"bool":   true,
+			"int":    100,
+			"float":  1.2,
+			"string": "abc",
+			"json": map[string]interface{}{
+				"int":   20,
+				"array": []int{1, 2, 3},
+			},
+		}
+		jsonBytes, err := json.MarshalIndent(data, "", "  ")
+		assert.NoError(t, err)
+		jsonData = append(jsonData, jsonBytes)
+		schema := newTestSchema()
+		jsonFieldData := autoGenDynamicFieldData(schema, jsonData)
+		insertMsg := &msgstream.InsertMsg{
+			InsertRequest: &msgpb.InsertRequest{
+				CollectionName: "collectionName",
+				FieldsData:     []*schemapb.FieldData{jsonFieldData},
+				NumRows:        1,
+				Version:        msgpb.InsertDataVersion_ColumnBased,
+			},
+		}
+		schema.EnableDynamicField = false
+		err = checkDynamicFieldData(schema, insertMsg)
+		assert.Error(t, err)
+	})
+	t.Run("json data is string", func(t *testing.T) {
+		data := "abcdefg"
+		schema := newTestSchema()
+		jsonFieldData := autoGenDynamicFieldData(schema, [][]byte{[]byte(data)})
+		insertMsg := &msgstream.InsertMsg{
+			InsertRequest: &msgpb.InsertRequest{
+				CollectionName: "collectionName",
+				FieldsData:     []*schemapb.FieldData{jsonFieldData},
+				NumRows:        1,
+				Version:        msgpb.InsertDataVersion_ColumnBased,
+			},
+		}
+		err := checkDynamicFieldData(schema, insertMsg)
+		assert.Error(t, err)
+	})
+	t.Run("no json data", func(t *testing.T) {
+		schema := newTestSchema()
+		insertMsg := &msgstream.InsertMsg{
+			InsertRequest: &msgpb.InsertRequest{
+				CollectionName: "collectionName",
+				FieldsData:     []*schemapb.FieldData{},
+				NumRows:        1,
+				Version:        msgpb.InsertDataVersion_ColumnBased,
+			},
+		}
+		err := checkDynamicFieldData(schema, insertMsg)
+		assert.NoError(t, err)
+	})
+}
+
+func TestAppendUserInfoForRPC(t *testing.T) {
+	ctx := GetContext(context.Background(), "root:123456")
+	ctx = AppendUserInfoForRPC(ctx)
+
+	md, ok := metadata.FromOutgoingContext(ctx)
+	assert.True(t, ok)
+	authorization, ok := md[strings.ToLower(util.HeaderAuthorize)]
+	assert.True(t, ok)
+	expectAuth := crypto.Base64Encode("root:root")
+	assert.Equal(t, expectAuth, authorization[0])
+}
+
+func TestNewContextWithMetadata(t *testing.T) {
+	t.Run("with username and dbName", func(t *testing.T) {
+		ctx := context.Background()
+		ctx = NewContextWithMetadata(ctx, "testuser", "testdb")
+
+		md, ok := metadata.FromIncomingContext(ctx)
+		assert.True(t, ok)
+
+		// Check dbName
+		dbNameKey := strings.ToLower(util.HeaderDBName)
+		dbNameVal, ok := md[dbNameKey]
+		assert.True(t, ok)
+		assert.Equal(t, "testdb", dbNameVal[0])
+
+		// Check authorization
+		authKey := strings.ToLower(util.HeaderAuthorize)
+		authVal, ok := md[authKey]
+		assert.True(t, ok)
+		expectedAuth := crypto.Base64Encode("testuser:testuser")
+		assert.Equal(t, expectedAuth, authVal[0])
+	})
+
+	t.Run("with empty username", func(t *testing.T) {
+		ctx := context.Background()
+		ctx = NewContextWithMetadata(ctx, "", "testdb")
+
+		md, ok := metadata.FromIncomingContext(ctx)
+		assert.True(t, ok)
+
+		// Check dbName is set
+		dbNameKey := strings.ToLower(util.HeaderDBName)
+		dbNameVal, ok := md[dbNameKey]
+		assert.True(t, ok)
+		assert.Equal(t, "testdb", dbNameVal[0])
+
+		// Check authorization is not set
+		authKey := strings.ToLower(util.HeaderAuthorize)
+		_, ok = md[authKey]
+		assert.False(t, ok)
+	})
+
+	t.Run("with empty dbName", func(t *testing.T) {
+		ctx := context.Background()
+		ctx = NewContextWithMetadata(ctx, "testuser", "")
+
+		md, ok := metadata.FromIncomingContext(ctx)
+		assert.True(t, ok)
+
+		// Check authorization is set
+		authKey := strings.ToLower(util.HeaderAuthorize)
+		authVal, ok := md[authKey]
+		assert.True(t, ok)
+		expectedAuth := crypto.Base64Encode("testuser:testuser")
+		assert.Equal(t, expectedAuth, authVal[0])
+	})
+}
+
+func TestGetCostValue(t *testing.T) {
+	t.Run("empty status", func(t *testing.T) {
+		{
+			cost := GetCostValue(&commonpb.Status{})
+			assert.Equal(t, 0, cost)
+		}
+
+		{
+			cost := GetCostValue(nil)
+			assert.Equal(t, 0, cost)
+		}
+	})
+
+	t.Run("wrong cost value style", func(t *testing.T) {
+		cost := GetCostValue(&commonpb.Status{
+			ExtraInfo: map[string]string{
+				"report_value": "abc",
+			},
+		})
+		assert.Equal(t, 0, cost)
+	})
+
+	t.Run("success", func(t *testing.T) {
+		cost := GetCostValue(&commonpb.Status{
+			ExtraInfo: map[string]string{
+				"report_value": "100",
+			},
+		})
+		assert.Equal(t, 100, cost)
+	})
+}
+
+func TestValidateFunction(t *testing.T) {
+	t.Run("Valid function schema", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "input_field", DataType: schemapb.DataType_VarChar, TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}}},
+				{Name: "output_field", DataType: schemapb.DataType_SparseFloatVector},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.NoError(t, err)
+	})
+
+	t.Run("Normalize function output flags explicitly", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "input_field", DataType: schemapb.DataType_VarChar, TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}}},
+				{Name: "output_field", DataType: schemapb.DataType_SparseFloatVector},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+			},
+		}
+
+		err := validator.ValidateFunction(schema, "", true)
+		assert.NoError(t, err)
+		assert.False(t, schema.GetFields()[1].GetIsFunctionOutput())
+
+		err = validator.NormalizeFunctionOutputFields(schema)
+		assert.NoError(t, err)
+		assert.True(t, schema.GetFields()[1].GetIsFunctionOutput())
+	})
+
+	t.Run("Valid external field may match function output field name", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			ExternalSource: "s3://bucket/path",
+			ExternalSpec:   `{"format":"parquet"}`,
+			Fields: []*schemapb.FieldSchema{
+				{
+					Name:          "input_field",
+					DataType:      schemapb.DataType_VarChar,
+					ExternalField: "output_field",
+					TypeParams: []*commonpb.KeyValuePair{
+						{Key: "enable_analyzer", Value: "true"},
+					},
+				},
+				{Name: "output_field", DataType: schemapb.DataType_SparseFloatVector},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.NoError(t, err)
+	})
+
+	t.Run("Invalid function schema - duplicate function names", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "input_field", DataType: schemapb.DataType_VarChar, TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}}},
+				{Name: "output_field", DataType: schemapb.DataType_SparseFloatVector},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "duplicate function name")
+	})
+
+	t.Run("Invalid function schema - input field not found", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "output_field", DataType: schemapb.DataType_SparseFloatVector},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"non_existent_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "input field not found")
+	})
+
+	t.Run("Invalid function schema - output field not found", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "input_field", DataType: schemapb.DataType_VarChar, TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}}},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"non_existent_field"},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "output field not found")
+	})
+
+	t.Run("Invalid function schema - nullable BM25 output field", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "input_field", DataType: schemapb.DataType_VarChar, TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}}, Nullable: true},
+				{Name: "output_field", DataType: schemapb.DataType_SparseFloatVector, Nullable: true},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "function output field cannot be nullable")
+	})
+
+	t.Run("Valid create schema function - nullable BM25 input with non-nullable output field", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "input_field", DataType: schemapb.DataType_VarChar, TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}}, Nullable: true},
+				{Name: "output_field", DataType: schemapb.DataType_SparseFloatVector},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.NoError(t, err)
+	})
+
+	t.Run("Invalid function schema - output field is primary key", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "input_field", DataType: schemapb.DataType_VarChar, TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}}},
+				{Name: "output_field", DataType: schemapb.DataType_SparseFloatVector, IsPrimaryKey: true},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "function output field cannot be primary key")
+	})
+
+	t.Run("Invalid function schema - output field is partition key", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "input_field", DataType: schemapb.DataType_VarChar, TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}}},
+				{Name: "output_field", DataType: schemapb.DataType_SparseFloatVector, IsPartitionKey: true},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "function output field cannot be partition key or clustering key")
+	})
+
+	t.Run("Invalid function schema - output field is clustering key", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "input_field", DataType: schemapb.DataType_VarChar, TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}}},
+				{Name: "output_field", DataType: schemapb.DataType_SparseFloatVector, IsClusteringKey: true},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "function output field cannot be partition key or clustering key")
+	})
+
+	t.Run("Invalid create schema function - non-nullable BM25 input with nullable output field", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "input_field", DataType: schemapb.DataType_VarChar, TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}}},
+				{Name: "output_field", DataType: schemapb.DataType_SparseFloatVector, Nullable: true},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "function output field cannot be nullable")
+	})
+}
+
+func TestValidateModelFunction(t *testing.T) {
+	t.Run("Valid model function schema", func(t *testing.T) {
+		paramtable.Init()
+		paramtable.Get().CredentialCfg.Credential.GetFunc = func() map[string]string {
+			return map[string]string{
+				"mock.apikey": "mock",
+			}
+		}
+		ts := embedding.CreateOpenAIEmbeddingServer()
+		defer ts.Close()
+		paramtable.Get().FunctionCfg.TextEmbeddingProviders.GetFunc = func() map[string]string {
+			return map[string]string{
+				"openai.url": ts.URL,
+			}
+		}
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "input_field", DataType: schemapb.DataType_VarChar, TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}}},
+				{Name: "output_field", DataType: schemapb.DataType_SparseFloatVector},
+				{
+					Name: "output_dense_field", DataType: schemapb.DataType_FloatVector,
+					TypeParams: []*commonpb.KeyValuePair{
+						{Key: "dim", Value: "4"},
+					},
+				},
+				{
+					Name: "output_dense_field2", DataType: schemapb.DataType_FloatVector,
+					TypeParams: []*commonpb.KeyValuePair{
+						{Key: "dim", Value: "4"},
+					},
+				},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+				{
+					Name:             "f1",
+					Type:             schemapb.FunctionType_TextEmbedding,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_dense_field"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "provider", Value: "openai"},
+						{Key: "model_name", Value: "text-embedding-ada-002"},
+						{Key: "credential", Value: "mock"},
+						{Key: "dim", Value: "4"},
+					},
+				},
+				{
+					Name:             "f2",
+					Type:             schemapb.FunctionType_TextEmbedding,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_dense_field2"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "provider", Value: "unknown_provider"},
+						{Key: "model_name", Value: "text-embedding-ada-002"},
+						{Key: "credential", Value: "mock"},
+						{Key: "dim", Value: "4"},
+					},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "f1", false)
+		assert.NoError(t, err)
+
+		err = validator.ValidateFunction(schema, "f2", false)
+		assert.Error(t, err)
+
+		err = validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+	})
+
+	t.Run("Invalid function schema - Invalid function info ", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "input_field", DataType: schemapb.DataType_VarChar, TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}}},
+				{Name: "output_field", DataType: schemapb.DataType_SparseFloatVector},
+				{Name: "output_dense_field", DataType: schemapb.DataType_FloatVector},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "bm25_func",
+					Type:             schemapb.FunctionType_BM25,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_field"},
+				},
+				{
+					Name:             "text_embedding_func",
+					Type:             schemapb.FunctionType_TextEmbedding,
+					InputFieldNames:  []string{"input_field"},
+					OutputFieldNames: []string{"output_dense_field"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "provider", Value: "UnkownProvider"},
+						{Key: "model_name", Value: "text-embedding-ada-002"},
+						{Key: "api_key", Value: "mock"},
+						{Key: "url", Value: "mock_url"},
+						{Key: "dim", Value: "4"},
+					},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+	})
+}
+
+func TestValidateFunctionInputField(t *testing.T) {
+	t.Run("Valid BM25 function input", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_BM25,
+		}
+		fields := []*schemapb.FieldSchema{
+			{
+				DataType:   schemapb.DataType_VarChar,
+				TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}},
+			},
+		}
+		err := validator.CheckFunctionInputField(function, fields)
+		assert.NoError(t, err)
+	})
+
+	t.Run("Invalid BM25 function input - wrong data type", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_BM25,
+		}
+		fields := []*schemapb.FieldSchema{
+			{
+				DataType: schemapb.DataType_Int64,
+			},
+		}
+		err := validator.CheckFunctionInputField(function, fields)
+		assert.Error(t, err)
+	})
+
+	t.Run("Invalid BM25 function input - analyzer not enabled", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_BM25,
+		}
+		fields := []*schemapb.FieldSchema{
+			{
+				DataType:   schemapb.DataType_VarChar,
+				TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "false"}},
+			},
+		}
+		err := validator.CheckFunctionInputField(function, fields)
+		assert.Error(t, err)
+	})
+
+	t.Run("Valid MinHash function input - varchar", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_MinHash,
+		}
+		fields := []*schemapb.FieldSchema{
+			{DataType: schemapb.DataType_VarChar},
+		}
+		err := validator.CheckFunctionInputField(function, fields)
+		assert.NoError(t, err)
+	})
+
+	t.Run("Invalid MinHash function input - TEXT rejected", func(t *testing.T) {
+		// align with ValidateMinHashFunction's VarChar-only input contract:
+		// admitting TEXT here let the direct RootCoord path (which skipped that
+		// check) create schemas the runner-side validator rejects
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_MinHash,
+		}
+		fields := []*schemapb.FieldSchema{
+			{DataType: schemapb.DataType_Text},
+		}
+		err := validator.CheckFunctionInputField(function, fields)
+		assert.Error(t, err)
+	})
+
+	t.Run("Invalid BM25 function input - multiple fields", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_BM25,
+		}
+		fields := []*schemapb.FieldSchema{
+			{
+				DataType:   schemapb.DataType_VarChar,
+				TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}},
+			},
+			{
+				DataType:   schemapb.DataType_VarChar,
+				TypeParams: []*commonpb.KeyValuePair{{Key: "enable_analyzer", Value: "true"}},
+			},
+		}
+		err := validator.CheckFunctionInputField(function, fields)
+		assert.Error(t, err)
+	})
+
+	t.Run("Unknown function type", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_Unknown,
+		}
+		fields := []*schemapb.FieldSchema{
+			{
+				DataType: schemapb.DataType_VarChar,
+			},
+		}
+		err := validator.CheckFunctionInputField(function, fields)
+		assert.Error(t, err)
+	})
+
+	t.Run("Invalid TextEmbedding function input - multiple fields", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_TextEmbedding,
+		}
+		fields := []*schemapb.FieldSchema{}
+		err := validator.CheckFunctionInputField(function, fields)
+		assert.Error(t, err)
+	})
+
+	t.Run("Invalid TextEmbedding function input - wrong type", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_TextEmbedding,
+		}
+		fields := []*schemapb.FieldSchema{
+			{
+				DataType: schemapb.DataType_Int64,
+			},
+		}
+		err := validator.CheckFunctionInputField(function, fields)
+		assert.Error(t, err)
+	})
+}
+
+func TestValidateFunctionOutputField(t *testing.T) {
+	t.Run("Valid BM25 function output", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_BM25,
+		}
+		fields := []*schemapb.FieldSchema{
+			{
+				DataType: schemapb.DataType_SparseFloatVector,
+			},
+		}
+		err := validator.CheckFunctionOutputField(function, fields)
+		assert.NoError(t, err)
+	})
+
+	t.Run("Invalid BM25 function output - wrong data type", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_BM25,
+		}
+		fields := []*schemapb.FieldSchema{
+			{
+				DataType: schemapb.DataType_Float,
+			},
+		}
+		err := validator.CheckFunctionOutputField(function, fields)
+		assert.Error(t, err)
+	})
+
+	t.Run("Invalid BM25 function output - multiple fields", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_BM25,
+		}
+		fields := []*schemapb.FieldSchema{
+			{
+				DataType: schemapb.DataType_SparseFloatVector,
+			},
+			{
+				DataType: schemapb.DataType_FloatVector,
+			},
+		}
+		err := validator.CheckFunctionOutputField(function, fields)
+		assert.Error(t, err)
+	})
+
+	t.Run("Unknown function type", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_Unknown,
+		}
+		fields := []*schemapb.FieldSchema{
+			{
+				DataType: schemapb.DataType_FloatVector,
+			},
+		}
+		err := validator.CheckFunctionOutputField(function, fields)
+		assert.Error(t, err)
+	})
+
+	t.Run("Invalid TextEmbedding function input - multiple fields", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_TextEmbedding,
+		}
+		fields := []*schemapb.FieldSchema{}
+		err := validator.CheckFunctionOutputField(function, fields)
+		assert.Error(t, err)
+	})
+
+	t.Run("Invalid TextEmbedding function input - wrong type", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Type: schemapb.FunctionType_TextEmbedding,
+		}
+		fields := []*schemapb.FieldSchema{
+			{
+				DataType: schemapb.DataType_Int64,
+			},
+		}
+		err := validator.CheckFunctionOutputField(function, fields)
+		assert.Error(t, err)
+	})
+}
+
+func TestValidateFunctionBasicParams(t *testing.T) {
+	t.Run("Valid function", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Name:             "validFunction",
+			Type:             schemapb.FunctionType_BM25,
+			InputFieldNames:  []string{"input1", "input2"},
+			OutputFieldNames: []string{"output1"},
+		}
+		err := validator.CheckFunctionBasicParams(function)
+		assert.NoError(t, err)
+	})
+
+	t.Run("Empty function name", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Name:             "",
+			Type:             schemapb.FunctionType_BM25,
+			InputFieldNames:  []string{"input1"},
+			OutputFieldNames: []string{"output1"},
+		}
+		err := validator.CheckFunctionBasicParams(function)
+		assert.Error(t, err)
+	})
+
+	t.Run("Empty input field names", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Name:             "emptyInputs",
+			Type:             schemapb.FunctionType_BM25,
+			InputFieldNames:  []string{},
+			OutputFieldNames: []string{"output1"},
+		}
+		err := validator.CheckFunctionBasicParams(function)
+		assert.Error(t, err)
+	})
+
+	t.Run("Empty output field names", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Name:             "emptyOutputs",
+			Type:             schemapb.FunctionType_BM25,
+			InputFieldNames:  []string{"input1"},
+			OutputFieldNames: []string{},
+		}
+		err := validator.CheckFunctionBasicParams(function)
+		assert.Error(t, err)
+	})
+
+	t.Run("Empty input field name", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Name:             "emptyInputName",
+			Type:             schemapb.FunctionType_BM25,
+			InputFieldNames:  []string{"input1", ""},
+			OutputFieldNames: []string{"output1"},
+		}
+		err := validator.CheckFunctionBasicParams(function)
+		assert.Error(t, err)
+	})
+
+	t.Run("Duplicate input field names", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Name:             "duplicateInputs",
+			Type:             schemapb.FunctionType_BM25,
+			InputFieldNames:  []string{"input1", "input1"},
+			OutputFieldNames: []string{"output1"},
+		}
+		err := validator.CheckFunctionBasicParams(function)
+		assert.Error(t, err)
+	})
+
+	t.Run("Empty output field name", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Name:             "emptyOutputName",
+			Type:             schemapb.FunctionType_BM25,
+			InputFieldNames:  []string{"input1"},
+			OutputFieldNames: []string{"output1", ""},
+		}
+		err := validator.CheckFunctionBasicParams(function)
+		assert.Error(t, err)
+	})
+
+	t.Run("Input field used as output", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Name:             "inputAsOutput",
+			Type:             schemapb.FunctionType_BM25,
+			InputFieldNames:  []string{"field1", "field2"},
+			OutputFieldNames: []string{"field1"},
+		}
+		err := validator.CheckFunctionBasicParams(function)
+		assert.Error(t, err)
+	})
+
+	t.Run("Duplicate output field names", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Name:             "duplicateOutputs",
+			Type:             schemapb.FunctionType_BM25,
+			InputFieldNames:  []string{"input1"},
+			OutputFieldNames: []string{"output1", "output1"},
+		}
+		err := validator.CheckFunctionBasicParams(function)
+		assert.Error(t, err)
+	})
+
+	t.Run("Empty text embedding params", func(t *testing.T) {
+		function := &schemapb.FunctionSchema{
+			Name:             "textEmbeddingParam",
+			Type:             schemapb.FunctionType_TextEmbedding,
+			InputFieldNames:  []string{"input1"},
+			OutputFieldNames: []string{"output1"},
+		}
+		err := validator.CheckFunctionBasicParams(function)
+		assert.Error(t, err)
+	})
+}
+
+func TestComputeRecall(t *testing.T) {
+	t.Run("normal case1", func(t *testing.T) {
+		result1 := &schemapb.SearchResultData{
+			NumQueries: 3,
+			Ids: &schemapb.IDs{
+				IdField: &schemapb.IDs_StrId{
+					StrId: &schemapb.StringArray{
+						Data: []string{"11", "9", "8", "5", "3", "1"},
+					},
+				},
+			},
+			Scores: []float32{1.1, 0.9, 0.8, 0.5, 0.3, 0.1},
+			Topks:  []int64{2, 2, 2},
+		}
+
+		gt := &schemapb.SearchResultData{
+			NumQueries: 3,
+			Ids: &schemapb.IDs{
+				IdField: &schemapb.IDs_StrId{
+					StrId: &schemapb.StringArray{
+						Data: []string{"11", "10", "8", "5", "3", "1"},
+					},
+				},
+			},
+			Scores: []float32{1.1, 0.98, 0.8, 0.5, 0.3, 0.1},
+			Topks:  []int64{2, 2, 2},
+		}
+
+		err := computeRecall(result1, gt)
+		assert.NoError(t, err)
+		assert.Equal(t, result1.Recalls[0], float32(0.5))
+		assert.Equal(t, result1.Recalls[1], float32(1.0))
+		assert.Equal(t, result1.Recalls[2], float32(1.0))
+	})
+
+	t.Run("normal case2", func(t *testing.T) {
+		result1 := &schemapb.SearchResultData{
+			NumQueries: 2,
+			Ids: &schemapb.IDs{
+				IdField: &schemapb.IDs_IntId{
+					IntId: &schemapb.LongArray{
+						Data: []int64{11, 9, 8, 5, 3, 1, 34, 23, 22, 21},
+					},
+				},
+			},
+			Scores: []float32{1.1, 0.9, 0.8, 0.5, 0.3, 0.8, 0.7, 0.6, 0.5, 0.4},
+			Topks:  []int64{5, 5},
+		}
+
+		gt := &schemapb.SearchResultData{
+			NumQueries: 2,
+			Ids: &schemapb.IDs{
+				IdField: &schemapb.IDs_IntId{
+					IntId: &schemapb.LongArray{
+						Data: []int64{11, 9, 6, 5, 4, 1, 34, 23, 22, 20},
+					},
+				},
+			},
+			Scores: []float32{1.1, 0.9, 0.8, 0.5, 0.3, 0.8, 0.7, 0.6, 0.5, 0.4},
+			Topks:  []int64{5, 5},
+		}
+
+		err := computeRecall(result1, gt)
+		assert.NoError(t, err)
+		assert.Equal(t, result1.Recalls[0], float32(0.6))
+		assert.Equal(t, result1.Recalls[1], float32(0.8))
+	})
+
+	t.Run("not match size", func(t *testing.T) {
+		result1 := &schemapb.SearchResultData{
+			NumQueries: 2,
+			Ids: &schemapb.IDs{
+				IdField: &schemapb.IDs_IntId{
+					IntId: &schemapb.LongArray{
+						Data: []int64{11, 9, 8, 5, 3, 1, 34, 23, 22, 21},
+					},
+				},
+			},
+			Scores: []float32{1.1, 0.9, 0.8, 0.5, 0.3, 0.8, 0.7, 0.6, 0.5, 0.4},
+			Topks:  []int64{5, 5},
+		}
+
+		gt := &schemapb.SearchResultData{
+			NumQueries: 1,
+			Ids: &schemapb.IDs{
+				IdField: &schemapb.IDs_IntId{
+					IntId: &schemapb.LongArray{
+						Data: []int64{11, 9, 6, 5, 4},
+					},
+				},
+			},
+			Scores: []float32{1.1, 0.9, 0.8, 0.5, 0.3},
+			Topks:  []int64{5},
+		}
+
+		err := computeRecall(result1, gt)
+		assert.Error(t, err)
+	})
+
+	t.Run("not match type1", func(t *testing.T) {
+		result1 := &schemapb.SearchResultData{
+			NumQueries: 2,
+			Ids: &schemapb.IDs{
+				IdField: &schemapb.IDs_IntId{
+					IntId: &schemapb.LongArray{
+						Data: []int64{11, 9, 8, 5, 3, 1, 34, 23, 22, 21},
+					},
+				},
+			},
+			Scores: []float32{1.1, 0.9, 0.8, 0.5, 0.3, 0.8, 0.7, 0.6, 0.5, 0.4},
+			Topks:  []int64{5, 5},
+		}
+
+		gt := &schemapb.SearchResultData{
+			NumQueries: 2,
+			Ids: &schemapb.IDs{
+				IdField: &schemapb.IDs_StrId{
+					StrId: &schemapb.StringArray{
+						Data: []string{"11", "10", "8", "5", "3", "1", "23", "22", "21", "20"},
+					},
+				},
+			},
+			Scores: []float32{1.1, 0.9, 0.8, 0.5, 0.3, 0.8, 0.7, 0.6, 0.5, 0.4},
+			Topks:  []int64{5, 5},
+		}
+
+		err := computeRecall(result1, gt)
+		assert.Error(t, err)
+	})
+
+	t.Run("not match type2", func(t *testing.T) {
+		result1 := &schemapb.SearchResultData{
+			NumQueries: 2,
+			Ids: &schemapb.IDs{
+				IdField: &schemapb.IDs_StrId{
+					StrId: &schemapb.StringArray{
+						Data: []string{"11", "10", "8", "5", "3", "1", "23", "22", "21", "20"},
+					},
+				},
+			},
+			Scores: []float32{1.1, 0.9, 0.8, 0.5, 0.3, 0.8, 0.7, 0.6, 0.5, 0.4},
+			Topks:  []int64{5, 5},
+		}
+
+		gt := &schemapb.SearchResultData{
+			NumQueries: 2,
+			Ids: &schemapb.IDs{
+				IdField: &schemapb.IDs_IntId{
+					IntId: &schemapb.LongArray{
+						Data: []int64{11, 9, 8, 5, 3, 1, 34, 23, 22, 21},
+					},
+				},
+			},
+			Scores: []float32{1.1, 0.9, 0.8, 0.5, 0.3, 0.8, 0.7, 0.6, 0.5, 0.4},
+			Topks:  []int64{5, 5},
+		}
+
+		err := computeRecall(result1, gt)
+		assert.Error(t, err)
+	})
+
+	t.Run("empty result with nil ids", func(t *testing.T) {
+		result := &schemapb.SearchResultData{
+			NumQueries: 2,
+			Topks:      []int64{0, 0},
+		}
+		gt := &schemapb.SearchResultData{
+			NumQueries: 2,
+			Ids: &schemapb.IDs{
+				IdField: &schemapb.IDs_IntId{
+					IntId: &schemapb.LongArray{
+						Data: []int64{1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
+					},
+				},
+			},
+			Scores: []float32{1.0, 0.9, 0.8, 0.7, 0.6, 1.0, 0.9, 0.8, 0.7, 0.6},
+			Topks:  []int64{5, 5},
+		}
+
+		err := computeRecall(result, gt)
+		assert.NoError(t, err)
+		assert.Equal(t, 2, len(result.Recalls))
+		assert.Equal(t, float32(0), result.Recalls[0])
+		assert.Equal(t, float32(0), result.Recalls[1])
+	})
+
+	t.Run("empty gt with nil ids", func(t *testing.T) {
+		result := &schemapb.SearchResultData{
+			NumQueries: 1,
+			Ids: &schemapb.IDs{
+				IdField: &schemapb.IDs_IntId{
+					IntId: &schemapb.LongArray{
+						Data: []int64{1, 2, 3},
+					},
+				},
+			},
+			Scores: []float32{1.0, 0.9, 0.8},
+			Topks:  []int64{3},
+		}
+		gt := &schemapb.SearchResultData{
+			NumQueries: 1,
+			Topks:      []int64{0},
+		}
+
+		err := computeRecall(result, gt)
+		assert.NoError(t, err)
+		assert.Equal(t, 1, len(result.Recalls))
+		assert.Equal(t, float32(0), result.Recalls[0])
+	})
+
+	t.Run("both empty results", func(t *testing.T) {
+		result := &schemapb.SearchResultData{
+			NumQueries: 1,
+			Topks:      []int64{0},
+		}
+		gt := &schemapb.SearchResultData{
+			NumQueries: 1,
+			Topks:      []int64{0},
+		}
+
+		err := computeRecall(result, gt)
+		assert.NoError(t, err)
+		assert.Equal(t, 1, len(result.Recalls))
+		assert.Equal(t, float32(0), result.Recalls[0])
+	})
+}
+
+func TestCheckAndFlattenStructFieldData(t *testing.T) {
+	createTestSchema := func(name string, structFields []*schemapb.StructArrayFieldSchema, normalFields []*schemapb.FieldSchema) *schemapb.CollectionSchema {
+		return &schemapb.CollectionSchema{
+			Name:              name,
+			Description:       "test collection with struct array fields",
+			StructArrayFields: structFields,
+			Fields:            normalFields,
+		}
+	}
+
+	createTestInsertMsg := func(collectionName string, fieldsData []*schemapb.FieldData) *msgstream.InsertMsg {
+		return &msgstream.InsertMsg{
+			BaseMsg: msgstream.BaseMsg{},
+			InsertRequest: &msgpb.InsertRequest{
+				Base: &commonpb.MsgBase{
+					MsgType: commonpb.MsgType_Insert,
+				},
+				CollectionName: collectionName,
+				FieldsData:     fieldsData,
+			},
+		}
+	}
+
+	createScalarArrayFieldData := func(fieldName string, data []*schemapb.ScalarField) *schemapb.FieldData {
+		return &schemapb.FieldData{
+			FieldName: fieldName,
+			Type:      schemapb.DataType_Array,
+			Field: &schemapb.FieldData_Scalars{
+				Scalars: &schemapb.ScalarField{
+					Data: &schemapb.ScalarField_ArrayData{
+						ArrayData: &schemapb.ArrayArray{
+							Data: data,
+						},
+					},
+				},
+			},
+		}
+	}
+
+	createVectorArrayFieldData := func(fieldName string, data []*schemapb.VectorField) *schemapb.FieldData {
+		return &schemapb.FieldData{
+			FieldName: fieldName,
+			Type:      schemapb.DataType_ArrayOfVector,
+			Field: &schemapb.FieldData_Vectors{
+				Vectors: &schemapb.VectorField{
+					Data: &schemapb.VectorField_VectorArray{
+						VectorArray: &schemapb.VectorArray{
+							Data: data,
+						},
+					},
+				},
+			},
+		}
+	}
+
+	createStructArrayFieldData := func(fieldName string, subFields []*schemapb.FieldData) *schemapb.FieldData {
+		return &schemapb.FieldData{
+			FieldName: fieldName,
+			Type:      schemapb.DataType_ArrayOfStruct,
+			Field: &schemapb.FieldData_StructArrays{
+				StructArrays: &schemapb.StructArrayField{
+					Fields: subFields,
+				},
+			},
+		}
+	}
+
+	createNormalFieldData := func(fieldName string, dataType schemapb.DataType) *schemapb.FieldData {
+		return &schemapb.FieldData{
+			FieldName: fieldName,
+			Type:      dataType,
+			Field: &schemapb.FieldData_Scalars{
+				Scalars: &schemapb.ScalarField{
+					Data: &schemapb.ScalarField_LongData{
+						LongData: &schemapb.LongArray{Data: []int64{1, 2, 3}},
+					},
+				},
+			},
+		}
+	}
+
+	t.Run("success - valid single struct array field", func(t *testing.T) {
+		structField := &schemapb.StructArrayFieldSchema{
+			Name: "user_info",
+			Fields: []*schemapb.FieldSchema{
+				{
+					Name:        "age_array",
+					DataType:    schemapb.DataType_Array,
+					ElementType: schemapb.DataType_Int32,
+				},
+				{
+					Name:        "score_array",
+					DataType:    schemapb.DataType_Array,
+					ElementType: schemapb.DataType_Float,
+				},
+			},
+		}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{structField}, nil)
+
+		ageArrayData := createScalarArrayFieldData("age_array", []*schemapb.ScalarField{
+			{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{20, 25}}}},
+			{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{30, 35}}}},
+		})
+		scoreArrayData := createScalarArrayFieldData("score_array", []*schemapb.ScalarField{
+			{Data: &schemapb.ScalarField_FloatData{FloatData: &schemapb.FloatArray{Data: []float32{85.5, 90.0}}}},
+			{Data: &schemapb.ScalarField_FloatData{FloatData: &schemapb.FloatArray{Data: []float32{88.5, 92.0}}}},
+		})
+
+		structFieldData := createStructArrayFieldData("user_info", []*schemapb.FieldData{
+			ageArrayData, scoreArrayData,
+		})
+
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{structFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.NoError(t, err)
+		assert.Len(t, insertMsg.FieldsData, 2)
+		assert.Equal(t, "user_info[age_array]", insertMsg.FieldsData[0].FieldName)
+		assert.Equal(t, "user_info[score_array]", insertMsg.FieldsData[1].FieldName)
+	})
+
+	t.Run("success - valid struct array field with vector arrays", func(t *testing.T) {
+		structField := &schemapb.StructArrayFieldSchema{
+			Name: "embedding_info",
+			Fields: []*schemapb.FieldSchema{
+				{
+					Name:        "embeddings",
+					DataType:    schemapb.DataType_ArrayOfVector,
+					ElementType: schemapb.DataType_FloatVector,
+				},
+			},
+		}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{structField}, nil)
+
+		vectorArrayData := createVectorArrayFieldData("embeddings", []*schemapb.VectorField{
+			{Data: &schemapb.VectorField_FloatVector{FloatVector: &schemapb.FloatArray{Data: []float32{1.0, 2.0}}}},
+			{Data: &schemapb.VectorField_FloatVector{FloatVector: &schemapb.FloatArray{Data: []float32{3.0, 4.0}}}},
+		})
+
+		structFieldData := createStructArrayFieldData("embedding_info", []*schemapb.FieldData{vectorArrayData})
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{structFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.NoError(t, err)
+		assert.Len(t, insertMsg.FieldsData, 1)
+		assert.Equal(t, "embedding_info[embeddings]", insertMsg.FieldsData[0].FieldName)
+		assert.Equal(t, schemapb.DataType_ArrayOfVector, insertMsg.FieldsData[0].Type)
+	})
+
+	t.Run("success - multiple struct array fields", func(t *testing.T) {
+		structField1 := &schemapb.StructArrayFieldSchema{
+			Name: "struct1",
+			Fields: []*schemapb.FieldSchema{
+				{Name: "field1", DataType: schemapb.DataType_Array},
+			},
+		}
+		structField2 := &schemapb.StructArrayFieldSchema{
+			Name: "struct2",
+			Fields: []*schemapb.FieldSchema{
+				{Name: "field2", DataType: schemapb.DataType_Array, ElementType: schemapb.DataType_Int32},
+				{
+					Name:        "field3",
+					DataType:    schemapb.DataType_ArrayOfVector,
+					ElementType: schemapb.DataType_FloatVector,
+					TypeParams:  []*commonpb.KeyValuePair{{Key: common.DimKey, Value: "1"}},
+				},
+			},
+		}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{structField1, structField2}, nil)
+
+		field1Data := createScalarArrayFieldData("field1", []*schemapb.ScalarField{
+			{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{1}}}},
+		})
+		field2Data := createScalarArrayFieldData("field2", []*schemapb.ScalarField{
+			{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{2}}}},
+		})
+		field3Data := createVectorArrayFieldData("field3", []*schemapb.VectorField{
+			{Data: &schemapb.VectorField_FloatVector{FloatVector: &schemapb.FloatArray{Data: []float32{1.0}}}},
+		})
+
+		struct1Data := createStructArrayFieldData("struct1", []*schemapb.FieldData{field1Data})
+		struct2Data := createStructArrayFieldData("struct2", []*schemapb.FieldData{field2Data, field3Data})
+
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{struct1Data, struct2Data})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.NoError(t, err)
+		assert.Len(t, insertMsg.FieldsData, 3)
+		fieldNames := make([]string, len(insertMsg.FieldsData))
+		for i, field := range insertMsg.FieldsData {
+			fieldNames[i] = field.FieldName
+		}
+		assert.Contains(t, fieldNames, "struct1[field1]")
+		assert.Contains(t, fieldNames, "struct2[field2]")
+		assert.Contains(t, fieldNames, "struct2[field3]")
+	})
+
+	t.Run("success - mixed normal and struct fields", func(t *testing.T) {
+		normalField := &schemapb.FieldSchema{
+			Name:     "id",
+			DataType: schemapb.DataType_Int64,
+		}
+		structField := &schemapb.StructArrayFieldSchema{
+			Name: "metadata",
+			Fields: []*schemapb.FieldSchema{
+				{Name: "tags", DataType: schemapb.DataType_Array},
+			},
+		}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{structField}, []*schemapb.FieldSchema{normalField})
+
+		normalFieldData := createNormalFieldData("id", schemapb.DataType_Int64)
+		tagsData := createScalarArrayFieldData("tags", []*schemapb.ScalarField{
+			{Data: &schemapb.ScalarField_StringData{StringData: &schemapb.StringArray{Data: []string{"tag1", "tag2"}}}},
+		})
+		structFieldData := createStructArrayFieldData("metadata", []*schemapb.FieldData{tagsData})
+
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{normalFieldData, structFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.NoError(t, err)
+		assert.Len(t, insertMsg.FieldsData, 2)
+		fieldNames := make([]string, len(insertMsg.FieldsData))
+		for i, field := range insertMsg.FieldsData {
+			fieldNames[i] = field.FieldName
+		}
+		assert.Contains(t, fieldNames, "id")
+		assert.Contains(t, fieldNames, "metadata[tags]")
+	})
+
+	t.Run("success - empty struct array fields", func(t *testing.T) {
+		normalField := &schemapb.FieldSchema{
+			Name:     "normal_field",
+			DataType: schemapb.DataType_Int64,
+		}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{}, []*schemapb.FieldSchema{normalField})
+
+		normalFieldData := createNormalFieldData("normal_field", schemapb.DataType_Int64)
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{normalFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.NoError(t, err)
+		assert.Len(t, insertMsg.FieldsData, 1)
+		assert.Equal(t, "normal_field", insertMsg.FieldsData[0].FieldName)
+	})
+
+	t.Run("error - struct field not found in schema", func(t *testing.T) {
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{}, nil)
+
+		structFieldData := createStructArrayFieldData("non_existent_struct", []*schemapb.FieldData{})
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{structFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "fieldName non_existent_struct not exist in collection schema")
+	})
+
+	t.Run("error - invalid field type conversion", func(t *testing.T) {
+		structField := &schemapb.StructArrayFieldSchema{
+			Name:   "valid_struct",
+			Fields: []*schemapb.FieldSchema{},
+		}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{structField}, nil)
+
+		invalidFieldData := &schemapb.FieldData{
+			FieldName: "valid_struct",
+			Type:      schemapb.DataType_ArrayOfStruct,
+			Field: &schemapb.FieldData_Scalars{
+				Scalars: &schemapb.ScalarField{},
+			},
+		}
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{invalidFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "field convert FieldData_StructArrays fail")
+		assert.Contains(t, err.Error(), "valid_struct")
+	})
+
+	t.Run("error - field count mismatch", func(t *testing.T) {
+		structField := &schemapb.StructArrayFieldSchema{
+			Name: "test_struct",
+			Fields: []*schemapb.FieldSchema{
+				{Name: "field1", DataType: schemapb.DataType_Array},
+				{Name: "field2", DataType: schemapb.DataType_Array},
+			},
+		}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{structField}, nil)
+
+		field1Data := createScalarArrayFieldData("field1", []*schemapb.ScalarField{})
+		structFieldData := createStructArrayFieldData("test_struct", []*schemapb.FieldData{field1Data})
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{structFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "length of fields of struct field mismatch")
+		assert.Contains(t, err.Error(), "fieldData fields length:1, schema fields length:2")
+	})
+
+	t.Run("error - scalar array data is nil", func(t *testing.T) {
+		structField := &schemapb.StructArrayFieldSchema{
+			Name: "test_struct",
+			Fields: []*schemapb.FieldSchema{
+				{Name: "field1", DataType: schemapb.DataType_Array},
+			},
+		}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{structField}, nil)
+
+		nilScalarFieldData := &schemapb.FieldData{
+			FieldName: "field1",
+			Type:      schemapb.DataType_Array,
+			Field: &schemapb.FieldData_Scalars{
+				Scalars: &schemapb.ScalarField{
+					Data: &schemapb.ScalarField_ArrayData{
+						ArrayData: nil,
+					},
+				},
+			},
+		}
+		structFieldData := createStructArrayFieldData("test_struct", []*schemapb.FieldData{nilScalarFieldData})
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{structFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "scalar array data is nil in struct field")
+		assert.Contains(t, err.Error(), "test_struct")
+		assert.Contains(t, err.Error(), "field1")
+	})
+
+	t.Run("error - vector array data is nil", func(t *testing.T) {
+		structField := &schemapb.StructArrayFieldSchema{
+			Name: "test_struct",
+			Fields: []*schemapb.FieldSchema{
+				{Name: "vectors", DataType: schemapb.DataType_ArrayOfVector},
+			},
+		}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{structField}, nil)
+
+		nilVectorFieldData := &schemapb.FieldData{
+			FieldName: "vectors",
+			Type:      schemapb.DataType_ArrayOfVector,
+			Field: &schemapb.FieldData_Vectors{
+				Vectors: &schemapb.VectorField{
+					Data: &schemapb.VectorField_VectorArray{
+						VectorArray: nil,
+					},
+				},
+			},
+		}
+		structFieldData := createStructArrayFieldData("test_struct", []*schemapb.FieldData{nilVectorFieldData})
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{structFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "vector array data is nil in struct field")
+		assert.Contains(t, err.Error(), "test_struct")
+		assert.Contains(t, err.Error(), "vectors")
+	})
+
+	t.Run("error - unsupported field data type with data", func(t *testing.T) {
+		structField := &schemapb.StructArrayFieldSchema{
+			Name: "test_struct",
+			Fields: []*schemapb.FieldSchema{
+				{Name: "field1", DataType: schemapb.DataType_Array},
+			},
+		}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{structField}, nil)
+
+		// Use a Scalars field with non-ArrayData (e.g. LongData) to trigger "scalar array data is nil"
+		unsupportedFieldData := &schemapb.FieldData{
+			FieldName: "field1",
+			Type:      schemapb.DataType_Array,
+			Field: &schemapb.FieldData_Scalars{
+				Scalars: &schemapb.ScalarField{
+					Data: &schemapb.ScalarField_LongData{
+						LongData: &schemapb.LongArray{Data: []int64{1}},
+					},
+				},
+			},
+		}
+		structFieldData := createStructArrayFieldData("test_struct", []*schemapb.FieldData{unsupportedFieldData})
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{structFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "scalar array data is nil")
+	})
+
+	t.Run("error - inconsistent array length", func(t *testing.T) {
+		structField := &schemapb.StructArrayFieldSchema{
+			Name: "test_struct",
+			Fields: []*schemapb.FieldSchema{
+				{Name: "field1", DataType: schemapb.DataType_Array},
+				{Name: "field2", DataType: schemapb.DataType_Array},
+			},
+		}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{structField}, nil)
+
+		field1Data := createScalarArrayFieldData("field1", []*schemapb.ScalarField{
+			{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{1, 2}}}},
+			{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{3, 4}}}},
+		})
+		field2Data := createScalarArrayFieldData("field2", []*schemapb.ScalarField{
+			{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{5, 6}}}},
+			{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{7, 8}}}},
+			{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{9, 10}}}},
+		})
+
+		structFieldData := createStructArrayFieldData("test_struct", []*schemapb.FieldData{field1Data, field2Data})
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{structFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "inconsistent array length in struct field")
+		assert.Contains(t, err.Error(), "expected 2, got 3")
+		assert.Contains(t, err.Error(), "field2")
+	})
+
+	t.Run("error - struct field count mismatch", func(t *testing.T) {
+		structField1 := &schemapb.StructArrayFieldSchema{Name: "struct1", Fields: []*schemapb.FieldSchema{}}
+		structField2 := &schemapb.StructArrayFieldSchema{Name: "struct2", Fields: []*schemapb.FieldSchema{}}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{structField1, structField2}, nil)
+
+		structFieldData := createStructArrayFieldData("struct1", []*schemapb.FieldData{})
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{structFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "required struct array field")
+		assert.Contains(t, err.Error(), "struct2")
+	})
+
+	t.Run("edge case - empty struct fields", func(t *testing.T) {
+		structField := &schemapb.StructArrayFieldSchema{
+			Name:   "empty_struct",
+			Fields: []*schemapb.FieldSchema{},
+		}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{structField}, nil)
+
+		structFieldData := createStructArrayFieldData("empty_struct", []*schemapb.FieldData{})
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{structFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.NoError(t, err)
+		assert.Len(t, insertMsg.FieldsData, 0)
+	})
+
+	t.Run("edge case - single element arrays", func(t *testing.T) {
+		structField := &schemapb.StructArrayFieldSchema{
+			Name: "single_element_struct",
+			Fields: []*schemapb.FieldSchema{
+				{Name: "single_field", DataType: schemapb.DataType_Array},
+			},
+		}
+		schema := createTestSchema("test_collection", []*schemapb.StructArrayFieldSchema{structField}, nil)
+
+		singleFieldData := createScalarArrayFieldData("single_field", []*schemapb.ScalarField{
+			{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{42}}}},
+		})
+		structFieldData := createStructArrayFieldData("single_element_struct", []*schemapb.FieldData{singleFieldData})
+		insertMsg := createTestInsertMsg("test_collection", []*schemapb.FieldData{structFieldData})
+
+		err := checkAndFlattenStructFieldData(schema, insertMsg)
+
+		assert.NoError(t, err)
+		assert.Len(t, insertMsg.FieldsData, 1)
+		assert.Equal(t, "single_element_struct[single_field]", insertMsg.FieldsData[0].FieldName)
+	})
+}
+
+func TestLackOfFieldsDataBySchema(t *testing.T) {
+	schema := &schemapb.CollectionSchema{
+		Fields: []*schemapb.FieldSchema{
+			{FieldID: 100, Name: "pk_field", IsPrimaryKey: true, DataType: schemapb.DataType_Int64, AutoID: true},
+			{FieldID: 101, Name: "required_field", DataType: schemapb.DataType_Float},
+			{FieldID: 102, Name: "nullable_field", DataType: schemapb.DataType_VarChar, Nullable: true},
+			{FieldID: 103, Name: "default_value_field", DataType: schemapb.DataType_JSON, DefaultValue: &schemapb.ValueField{Data: &schemapb.ValueField_StringData{StringData: "{}"}}},
+		},
+	}
+
+	tests := []struct {
+		name             string
+		fieldsData       []*schemapb.FieldData
+		skipPkFieldCheck bool
+		expectErr        bool
+	}{
+		{
+			name: "all required fields present",
+			fieldsData: []*schemapb.FieldData{
+				{FieldName: "pk_field"},
+				{FieldName: "required_field"},
+				{FieldName: "nullable_field"},
+				{FieldName: "default_value_field"},
+			},
+			skipPkFieldCheck: false,
+			expectErr:        false,
+		},
+		{
+			name: "missing required field",
+			fieldsData: []*schemapb.FieldData{
+				{FieldName: "pk_field"},
+			},
+			skipPkFieldCheck: false,
+			expectErr:        true,
+		},
+		{
+			name: "missing nullable field is ok",
+			fieldsData: []*schemapb.FieldData{
+				{FieldName: "pk_field"},
+				{FieldName: "required_field"},
+				{FieldName: "default_value_field"},
+			},
+			skipPkFieldCheck: false,
+			expectErr:        false,
+		},
+		{
+			name: "missing default value field is ok",
+			fieldsData: []*schemapb.FieldData{
+				{FieldName: "pk_field"},
+				{FieldName: "required_field"},
+				{FieldName: "nullable_field"},
+			},
+			skipPkFieldCheck: false,
+			expectErr:        false,
+		},
+		{
+			name: "missing nullable and default value field is ok",
+			fieldsData: []*schemapb.FieldData{
+				{FieldName: "pk_field"},
+				{FieldName: "required_field"},
+			},
+			skipPkFieldCheck: false,
+			expectErr:        false,
+		},
+		{
+			name:             "empty fields data",
+			fieldsData:       []*schemapb.FieldData{},
+			skipPkFieldCheck: false,
+			expectErr:        true,
+		},
+		{
+			name: "skip pk check",
+			fieldsData: []*schemapb.FieldData{
+				{FieldName: "required_field"},
+			},
+			skipPkFieldCheck: true,
+			expectErr:        false,
+		},
+		{
+			name: "missing pk without skip",
+			fieldsData: []*schemapb.FieldData{
+				{FieldName: "required_field"},
+			},
+			skipPkFieldCheck: false,
+			expectErr:        true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := LackOfFieldsDataBySchema(schema, tt.fieldsData, tt.skipPkFieldCheck, false)
+			if tt.expectErr {
+				assert.Error(t, err)
+			} else {
+				assert.NoError(t, err)
+			}
+		})
+	}
+}
+
+func TestGetStorageCost(t *testing.T) {
+	// nil and empty cases
+	t.Run("nil or empty status", func(t *testing.T) {
+		{
+			remote, total, ratio, ok := GetStorageCost(nil)
+			assert.Equal(t, int64(0), remote)
+			assert.Equal(t, int64(0), total)
+			assert.Equal(t, 0.0, ratio)
+			assert.False(t, ok)
+		}
+		{
+			remote, total, ratio, ok := GetStorageCost(&commonpb.Status{})
+			assert.Equal(t, int64(0), remote)
+			assert.Equal(t, int64(0), total)
+			assert.Equal(t, 0.0, ratio)
+			assert.False(t, ok)
+		}
+	})
+
+	// missing keys should result in zeros
+	t.Run("missing keys", func(t *testing.T) {
+		st := &commonpb.Status{ExtraInfo: map[string]string{
+			"scanned_remote_bytes": "100",
+		}}
+		remote, total, ratio, ok := GetStorageCost(st)
+		assert.Equal(t, int64(0), remote)
+		assert.Equal(t, int64(0), total)
+		assert.Equal(t, 0.0, ratio)
+		assert.False(t, ok)
+	})
+
+	// invalid number formats should result in zeros
+	t.Run("invalid formats", func(t *testing.T) {
+		st := &commonpb.Status{ExtraInfo: map[string]string{
+			"scanned_remote_bytes": "x",
+			"scanned_total_bytes":  "200",
+			"cache_hit_ratio":      "0.5",
+		}}
+		remote, total, ratio, ok := GetStorageCost(st)
+		assert.Equal(t, int64(0), remote)
+		assert.Equal(t, int64(0), total)
+		assert.Equal(t, 0.0, ratio)
+		assert.False(t, ok)
+
+		st = &commonpb.Status{ExtraInfo: map[string]string{
+			"scanned_remote_bytes": "100",
+			"scanned_total_bytes":  "y",
+			"cache_hit_ratio":      "0.5",
+		}}
+		remote, total, ratio, ok = GetStorageCost(st)
+		assert.Equal(t, int64(0), remote)
+		assert.Equal(t, int64(0), total)
+		assert.Equal(t, 0.0, ratio)
+		assert.False(t, ok)
+
+		st = &commonpb.Status{ExtraInfo: map[string]string{
+			"scanned_remote_bytes": "100",
+			"scanned_total_bytes":  "200",
+			"cache_hit_ratio":      "abc",
+		}}
+		remote, total, ratio, ok = GetStorageCost(st)
+		assert.Equal(t, int64(0), remote)
+		assert.Equal(t, int64(0), total)
+		assert.Equal(t, 0.0, ratio)
+		assert.False(t, ok)
+	})
+
+	// success case
+	t.Run("success", func(t *testing.T) {
+		st := &commonpb.Status{ExtraInfo: map[string]string{
+			"scanned_remote_bytes": "123",
+			"scanned_total_bytes":  "456",
+			"cache_hit_ratio":      "0.27",
+		}}
+		remote, total, ratio, ok := GetStorageCost(st)
+		assert.Equal(t, int64(123), remote)
+		assert.Equal(t, int64(456), total)
+		assert.InDelta(t, 0.27, ratio, 1e-9)
+		assert.True(t, ok)
+	})
+}
+
+func TestSetStorageCost(t *testing.T) {
+	old := Params.QueryNodeCfg.StorageUsageTrackingEnabled.SwapTempValue("true")
+	defer Params.QueryNodeCfg.StorageUsageTrackingEnabled.SwapTempValue(old)
+
+	cost := segcore.StorageCost{
+		ScannedRemoteBytes: 25,
+		ScannedTotalBytes:  100,
+	}
+
+	t.Run("nil extra info initializes report_value default", func(t *testing.T) {
+		st := merr.Success()
+		SetStorageCost(st, cost)
+		require.NotNil(t, st.ExtraInfo)
+		assert.Equal(t, "0", st.ExtraInfo["report_value"])
+		assert.Equal(t, "25", st.ExtraInfo["scanned_remote_bytes"])
+		assert.Equal(t, "100", st.ExtraInfo["scanned_total_bytes"])
+		assert.Equal(t, "0.75", st.ExtraInfo["cache_hit_ratio"])
+	})
+
+	t.Run("non-nil extra info without report_value backfills default", func(t *testing.T) {
+		st := merr.Success()
+		st.ExtraInfo = map[string]string{"custom_key": "custom_val"}
+		SetReportValue(st, 0)
+		SetStorageCost(st, cost)
+		assert.Equal(t, "custom_val", st.ExtraInfo["custom_key"])
+		assert.Equal(t, "0", st.ExtraInfo["report_value"])
+		assert.Equal(t, "25", st.ExtraInfo["scanned_remote_bytes"])
+		assert.Equal(t, "100", st.ExtraInfo["scanned_total_bytes"])
+		assert.Equal(t, "0.75", st.ExtraInfo["cache_hit_ratio"])
+	})
+
+	t.Run("existing report_value is preserved", func(t *testing.T) {
+		st := merr.Success()
+		SetReportValue(st, 42)
+		SetStorageCost(st, cost)
+		assert.Equal(t, "42", st.ExtraInfo["report_value"])
+		assert.Equal(t, "25", st.ExtraInfo["scanned_remote_bytes"])
+		assert.Equal(t, "100", st.ExtraInfo["scanned_total_bytes"])
+		assert.Equal(t, "0.75", st.ExtraInfo["cache_hit_ratio"])
+	})
+
+	t.Run("skips when disabled or zero bytes or non-ok status", func(t *testing.T) {
+		stZero := merr.Success()
+		SetStorageCost(stZero, segcore.StorageCost{ScannedTotalBytes: 0})
+		assert.Nil(t, stZero.ExtraInfo)
+
+		stErr := merr.Status(merr.ErrServiceInternal)
+		SetStorageCost(stErr, cost)
+		assert.Nil(t, stErr.ExtraInfo)
+
+		prev := Params.QueryNodeCfg.StorageUsageTrackingEnabled.SwapTempValue("false")
+		defer Params.QueryNodeCfg.StorageUsageTrackingEnabled.SwapTempValue(prev)
+		stDisabled := merr.Success()
+		SetStorageCost(stDisabled, cost)
+		assert.Nil(t, stDisabled.ExtraInfo)
+	})
+}
+
+func TestMinHashFunction(t *testing.T) {
+	t.Run("MinHash function without permutations ", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "text_field", DataType: schemapb.DataType_VarChar, Nullable: true},
+				{
+					Name:     "minhash_output",
+					DataType: schemapb.DataType_BinaryVector,
+					TypeParams: []*commonpb.KeyValuePair{
+						{
+							Key:   common.DimKey,
+							Value: "4096",
+						},
+					},
+				},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "text_to_minhash",
+					Type:             schemapb.FunctionType_MinHash,
+					InputFieldNames:  []string{"text_field"},
+					OutputFieldNames: []string{"minhash_output"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "num_hashes", Value: "128"},
+						{Key: "shingle_size", Value: "3"},
+						{Key: "hash_function", Value: "xxhash64"},
+						{Key: "seed", Value: "42"},
+					},
+				},
+			},
+		}
+
+		err := validator.ValidateFunction(schema, "", false)
+		assert.NoError(t, err)
+	})
+
+	t.Run("create schema allows nullable mismatch", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "text_field", DataType: schemapb.DataType_VarChar, Nullable: true},
+				{
+					Name:     "minhash_output",
+					DataType: schemapb.DataType_BinaryVector,
+					TypeParams: []*commonpb.KeyValuePair{
+						{Key: common.DimKey, Value: "4096"},
+					},
+				},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "text_to_minhash",
+					Type:             schemapb.FunctionType_MinHash,
+					InputFieldNames:  []string{"text_field"},
+					OutputFieldNames: []string{"minhash_output"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "num_hashes", Value: "128"},
+						{Key: "shingle_size", Value: "3"},
+					},
+				},
+			},
+		}
+
+		err := validator.ValidateFunction(schema, "", false)
+		assert.NoError(t, err)
+	})
+
+	t.Run("miss num_hashes", func(t *testing.T) {
+		createSchema := func() *schemapb.CollectionSchema {
+			return &schemapb.CollectionSchema{
+				Fields: []*schemapb.FieldSchema{
+					{Name: "text_field", DataType: schemapb.DataType_VarChar},
+					{Name: "minhash_output", DataType: schemapb.DataType_BinaryVector, TypeParams: []*commonpb.KeyValuePair{
+						{Key: common.DimKey, Value: "4096"},
+					}},
+				},
+				Functions: []*schemapb.FunctionSchema{
+					{
+						Name:             "text_to_minhash",
+						Type:             schemapb.FunctionType_MinHash,
+						InputFieldNames:  []string{"text_field"},
+						OutputFieldNames: []string{"minhash_output"},
+						Params: []*commonpb.KeyValuePair{
+							{Key: "seed", Value: "999"},
+						},
+					},
+				},
+			}
+		}
+
+		schema1 := createSchema()
+
+		// Inject permutations in both schemas
+		err := validator.ValidateFunction(schema1, "", false)
+		assert.NoError(t, err)
+	})
+
+	t.Run("num_hashes * 32 != dim", func(t *testing.T) {
+		createSchema := func() *schemapb.CollectionSchema {
+			return &schemapb.CollectionSchema{
+				Fields: []*schemapb.FieldSchema{
+					{Name: "text_field", DataType: schemapb.DataType_VarChar},
+					{Name: "minhash_output", DataType: schemapb.DataType_BinaryVector, TypeParams: []*commonpb.KeyValuePair{
+						{Key: common.DimKey, Value: "4096"},
+					}},
+				},
+				Functions: []*schemapb.FunctionSchema{
+					{
+						Name:             "text_to_minhash",
+						Type:             schemapb.FunctionType_MinHash,
+						InputFieldNames:  []string{"text_field"},
+						OutputFieldNames: []string{"minhash_output"},
+						Params: []*commonpb.KeyValuePair{
+							{Key: "num_hashes", Value: "9999"},
+							{Key: "seed", Value: "999"},
+						},
+					},
+				},
+			}
+		}
+
+		schema1 := createSchema()
+
+		// Inject permutations in both schemas
+		err := validator.ValidateFunction(schema1, "", false)
+		assert.Error(t, err)
+	})
+
+	t.Run("invalid num_hashes string value", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "text_field", DataType: schemapb.DataType_VarChar},
+				{Name: "minhash_output", DataType: schemapb.DataType_BinaryVector, TypeParams: []*commonpb.KeyValuePair{
+					{Key: common.DimKey, Value: "4096"},
+				}},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "text_to_minhash",
+					Type:             schemapb.FunctionType_MinHash,
+					InputFieldNames:  []string{"text_field"},
+					OutputFieldNames: []string{"minhash_output"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "num_hashes", Value: "abc"},
+					},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "num_hashes")
+		assert.Contains(t, err.Error(), "not a number")
+	})
+
+	t.Run("invalid num_hashes negative value", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "text_field", DataType: schemapb.DataType_VarChar},
+				{Name: "minhash_output", DataType: schemapb.DataType_BinaryVector, TypeParams: []*commonpb.KeyValuePair{
+					{Key: common.DimKey, Value: "4096"},
+				}},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "text_to_minhash",
+					Type:             schemapb.FunctionType_MinHash,
+					InputFieldNames:  []string{"text_field"},
+					OutputFieldNames: []string{"minhash_output"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "num_hashes", Value: "-1"},
+					},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "num_hashes")
+		assert.Contains(t, err.Error(), "positive")
+	})
+
+	t.Run("invalid shingle_size string value", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "text_field", DataType: schemapb.DataType_VarChar},
+				{Name: "minhash_output", DataType: schemapb.DataType_BinaryVector, TypeParams: []*commonpb.KeyValuePair{
+					{Key: common.DimKey, Value: "4096"},
+				}},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "text_to_minhash",
+					Type:             schemapb.FunctionType_MinHash,
+					InputFieldNames:  []string{"text_field"},
+					OutputFieldNames: []string{"minhash_output"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "shingle_size", Value: "abc"},
+					},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "shingle_size")
+		assert.Contains(t, err.Error(), "not a number")
+	})
+
+	t.Run("invalid shingle_size zero value", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "text_field", DataType: schemapb.DataType_VarChar},
+				{Name: "minhash_output", DataType: schemapb.DataType_BinaryVector, TypeParams: []*commonpb.KeyValuePair{
+					{Key: common.DimKey, Value: "4096"},
+				}},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "text_to_minhash",
+					Type:             schemapb.FunctionType_MinHash,
+					InputFieldNames:  []string{"text_field"},
+					OutputFieldNames: []string{"minhash_output"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "shingle_size", Value: "0"},
+					},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "shingle_size")
+		assert.Contains(t, err.Error(), "positive")
+	})
+
+	t.Run("invalid hash_function value", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "text_field", DataType: schemapb.DataType_VarChar},
+				{Name: "minhash_output", DataType: schemapb.DataType_BinaryVector, TypeParams: []*commonpb.KeyValuePair{
+					{Key: common.DimKey, Value: "4096"},
+				}},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "text_to_minhash",
+					Type:             schemapb.FunctionType_MinHash,
+					InputFieldNames:  []string{"text_field"},
+					OutputFieldNames: []string{"minhash_output"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "hash_function", Value: "md5"},
+					},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "unknown hash function")
+	})
+
+	t.Run("invalid hash_function empty value", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "text_field", DataType: schemapb.DataType_VarChar},
+				{Name: "minhash_output", DataType: schemapb.DataType_BinaryVector, TypeParams: []*commonpb.KeyValuePair{
+					{Key: common.DimKey, Value: "4096"},
+				}},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "text_to_minhash",
+					Type:             schemapb.FunctionType_MinHash,
+					InputFieldNames:  []string{"text_field"},
+					OutputFieldNames: []string{"minhash_output"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "hash_function", Value: ""},
+					},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "unknown hash function")
+	})
+
+	t.Run("invalid token_level value", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "text_field", DataType: schemapb.DataType_VarChar},
+				{Name: "minhash_output", DataType: schemapb.DataType_BinaryVector, TypeParams: []*commonpb.KeyValuePair{
+					{Key: common.DimKey, Value: "4096"},
+				}},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "text_to_minhash",
+					Type:             schemapb.FunctionType_MinHash,
+					InputFieldNames:  []string{"text_field"},
+					OutputFieldNames: []string{"minhash_output"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "token_level", Value: "sentence"},
+					},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "unknown token_level")
+	})
+
+	t.Run("invalid token_level empty value", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "text_field", DataType: schemapb.DataType_VarChar},
+				{Name: "minhash_output", DataType: schemapb.DataType_BinaryVector, TypeParams: []*commonpb.KeyValuePair{
+					{Key: common.DimKey, Value: "4096"},
+				}},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "text_to_minhash",
+					Type:             schemapb.FunctionType_MinHash,
+					InputFieldNames:  []string{"text_field"},
+					OutputFieldNames: []string{"minhash_output"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "token_level", Value: ""},
+					},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "unknown token_level")
+	})
+
+	t.Run("invalid seed string value", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "text_field", DataType: schemapb.DataType_VarChar},
+				{Name: "minhash_output", DataType: schemapb.DataType_BinaryVector, TypeParams: []*commonpb.KeyValuePair{
+					{Key: common.DimKey, Value: "4096"},
+				}},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "text_to_minhash",
+					Type:             schemapb.FunctionType_MinHash,
+					InputFieldNames:  []string{"text_field"},
+					OutputFieldNames: []string{"minhash_output"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "seed", Value: "abc"},
+					},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "seed")
+		assert.Contains(t, err.Error(), "not a number")
+	})
+
+	t.Run("valid token_level char", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "text_field", DataType: schemapb.DataType_VarChar},
+				{Name: "minhash_output", DataType: schemapb.DataType_BinaryVector, TypeParams: []*commonpb.KeyValuePair{
+					{Key: common.DimKey, Value: "4096"},
+				}},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "text_to_minhash",
+					Type:             schemapb.FunctionType_MinHash,
+					InputFieldNames:  []string{"text_field"},
+					OutputFieldNames: []string{"minhash_output"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "token_level", Value: "char"},
+					},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.NoError(t, err)
+	})
+
+	t.Run("valid hash_function sha1", func(t *testing.T) {
+		schema := &schemapb.CollectionSchema{
+			Fields: []*schemapb.FieldSchema{
+				{Name: "text_field", DataType: schemapb.DataType_VarChar},
+				{Name: "minhash_output", DataType: schemapb.DataType_BinaryVector, TypeParams: []*commonpb.KeyValuePair{
+					{Key: common.DimKey, Value: "4096"},
+				}},
+			},
+			Functions: []*schemapb.FunctionSchema{
+				{
+					Name:             "text_to_minhash",
+					Type:             schemapb.FunctionType_MinHash,
+					InputFieldNames:  []string{"text_field"},
+					OutputFieldNames: []string{"minhash_output"},
+					Params: []*commonpb.KeyValuePair{
+						{Key: "hash_function", Value: "sha1"},
+					},
+				},
+			},
+		}
+		err := validator.ValidateFunction(schema, "", false)
+		assert.NoError(t, err)
+	})
+}
+
+func TestCheckAndFlattenStructFieldData_ValidDataCopied(t *testing.T) {
+	structName := "my_struct"
+	subFieldName := "sub_a"
+	transformedName := typeutil.ConcatStructFieldName(structName, subFieldName)
+
+	schema := &schemapb.CollectionSchema{
+		Name: "test_collection",
+		Fields: []*schemapb.FieldSchema{
+			{FieldID: 100, Name: "pk", DataType: schemapb.DataType_Int64, IsPrimaryKey: true},
+		},
+		StructArrayFields: []*schemapb.StructArrayFieldSchema{
+			{
+				FieldID:  200,
+				Name:     structName,
+				Nullable: true,
+				Fields: []*schemapb.FieldSchema{
+					{
+						FieldID:     201,
+						Name:        transformedName,
+						DataType:    schemapb.DataType_Array,
+						ElementType: schemapb.DataType_Int32,
+						Nullable:    true,
+					},
+				},
+			},
+		},
+	}
+
+	validData := []bool{true, false, true}
+	insertMsg := &msgstream.InsertMsg{
+		InsertRequest: &msgpb.InsertRequest{
+			FieldsData: []*schemapb.FieldData{
+				{
+					FieldName: "pk",
+					Type:      schemapb.DataType_Int64,
+					Field: &schemapb.FieldData_Scalars{
+						Scalars: &schemapb.ScalarField{
+							Data: &schemapb.ScalarField_LongData{
+								LongData: &schemapb.LongArray{Data: []int64{1, 2, 3}},
+							},
+						},
+					},
+				},
+				{
+					FieldName: structName,
+					Type:      schemapb.DataType_ArrayOfStruct,
+					Field: &schemapb.FieldData_StructArrays{
+						StructArrays: &schemapb.StructArrayField{
+							Fields: []*schemapb.FieldData{
+								{
+									FieldName: subFieldName,
+									FieldId:   201,
+									Type:      schemapb.DataType_Array,
+									Field: &schemapb.FieldData_Scalars{
+										Scalars: &schemapb.ScalarField{
+											ValidData: validData,
+											Data: &schemapb.ScalarField_ArrayData{
+												ArrayData: &schemapb.ArrayArray{
+													Data: []*schemapb.ScalarField{
+														{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{1}}}},
+														{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{}}}},
+														{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{3}}}},
+													},
+													ElementType: schemapb.DataType_Int32,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	err := checkAndFlattenStructFieldData(schema, insertMsg)
+	require.NoError(t, err)
+
+	found := false
+	for _, fd := range insertMsg.GetFieldsData() {
+		if fd.FieldName == transformedName {
+			found = true
+			assert.Equal(t, validData, fd.GetValidData(), "flattened sub-field should carry legacy ValidData")
+			assert.Equal(t, validData, fd.GetScalars().GetValidData(), "flattened sub-field should carry field-specific ValidData")
+			break
+		}
+	}
+	assert.True(t, found, "flattened sub-field should exist")
+}
+
+func TestCheckAndFlattenStructFieldData_NullableStructCanBeOmitted(t *testing.T) {
+	schema := &schemapb.CollectionSchema{
+		Name: "test_collection",
+		Fields: []*schemapb.FieldSchema{
+			{FieldID: 100, Name: "pk", DataType: schemapb.DataType_Int64, IsPrimaryKey: true},
+		},
+		StructArrayFields: []*schemapb.StructArrayFieldSchema{
+			{
+				FieldID:  200,
+				Name:     "nullable_struct",
+				Nullable: true,
+				Fields: []*schemapb.FieldSchema{
+					{
+						FieldID:     201,
+						Name:        "nullable_struct[sub_a]",
+						DataType:    schemapb.DataType_Array,
+						ElementType: schemapb.DataType_Int32,
+						Nullable:    true,
+					},
+				},
+			},
+		},
+	}
+
+	insertMsg := &msgstream.InsertMsg{
+		InsertRequest: &msgpb.InsertRequest{
+			FieldsData: []*schemapb.FieldData{
+				{
+					FieldName: "pk",
+					Type:      schemapb.DataType_Int64,
+					Field: &schemapb.FieldData_Scalars{
+						Scalars: &schemapb.ScalarField{
+							Data: &schemapb.ScalarField_LongData{
+								LongData: &schemapb.LongArray{Data: []int64{1, 2}},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	err := checkAndFlattenStructFieldData(schema, insertMsg)
+	assert.NoError(t, err)
+}
+
+func TestCheckAndFlattenStructFieldData_RequiredStructMustBePresent(t *testing.T) {
+	schema := &schemapb.CollectionSchema{
+		Name: "test_collection",
+		Fields: []*schemapb.FieldSchema{
+			{FieldID: 100, Name: "pk", DataType: schemapb.DataType_Int64, IsPrimaryKey: true},
+		},
+		StructArrayFields: []*schemapb.StructArrayFieldSchema{
+			{
+				FieldID:  200,
+				Name:     "required_struct",
+				Nullable: false,
+				Fields: []*schemapb.FieldSchema{
+					{
+						FieldID:     201,
+						Name:        "required_struct[sub_a]",
+						DataType:    schemapb.DataType_Array,
+						ElementType: schemapb.DataType_Int32,
+					},
+				},
+			},
+		},
+	}
+
+	insertMsg := &msgstream.InsertMsg{
+		InsertRequest: &msgpb.InsertRequest{
+			FieldsData: []*schemapb.FieldData{
+				{
+					FieldName: "pk",
+					Type:      schemapb.DataType_Int64,
+					Field: &schemapb.FieldData_Scalars{
+						Scalars: &schemapb.ScalarField{
+							Data: &schemapb.ScalarField_LongData{
+								LongData: &schemapb.LongArray{Data: []int64{1, 2}},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	err := checkAndFlattenStructFieldData(schema, insertMsg)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "required struct array field")
+}
+
+func TestCheckAndFlattenStructFieldData_RequiredMissingButNullablePresent(t *testing.T) {
+	// Regression: required struct A missing while nullable struct B is present.
+	// Previously the count-based guard (requiredCount > structFieldCount) would
+	// pass because structFieldCount included the nullable struct.
+	schema := &schemapb.CollectionSchema{
+		Name: "test_collection",
+		Fields: []*schemapb.FieldSchema{
+			{FieldID: 100, Name: "pk", DataType: schemapb.DataType_Int64, IsPrimaryKey: true},
+		},
+		StructArrayFields: []*schemapb.StructArrayFieldSchema{
+			{
+				FieldID:  200,
+				Name:     "required_struct",
+				Nullable: false,
+				Fields: []*schemapb.FieldSchema{
+					{
+						FieldID:     201,
+						Name:        "required_struct[sub_a]",
+						DataType:    schemapb.DataType_Array,
+						ElementType: schemapb.DataType_Int32,
+					},
+				},
+			},
+			{
+				FieldID:  300,
+				Name:     "nullable_struct",
+				Nullable: true,
+				Fields: []*schemapb.FieldSchema{
+					{
+						FieldID:     301,
+						Name:        "nullable_struct[sub_b]",
+						DataType:    schemapb.DataType_Array,
+						ElementType: schemapb.DataType_Int32,
+						Nullable:    true,
+					},
+				},
+			},
+		},
+	}
+
+	// Only provide nullable_struct, omit required_struct
+	insertMsg := &msgstream.InsertMsg{
+		InsertRequest: &msgpb.InsertRequest{
+			FieldsData: []*schemapb.FieldData{
+				{
+					FieldName: "pk",
+					Type:      schemapb.DataType_Int64,
+					Field: &schemapb.FieldData_Scalars{
+						Scalars: &schemapb.ScalarField{
+							Data: &schemapb.ScalarField_LongData{
+								LongData: &schemapb.LongArray{Data: []int64{1, 2}},
+							},
+						},
+					},
+				},
+				{
+					FieldName: "nullable_struct",
+					Type:      schemapb.DataType_ArrayOfStruct,
+					Field: &schemapb.FieldData_StructArrays{
+						StructArrays: &schemapb.StructArrayField{
+							Fields: []*schemapb.FieldData{
+								{
+									FieldName: "sub_b",
+									FieldId:   301,
+									Type:      schemapb.DataType_Array,
+									Field: &schemapb.FieldData_Scalars{
+										Scalars: &schemapb.ScalarField{
+											ValidData: []bool{true, false},
+											Data: &schemapb.ScalarField_ArrayData{
+												ArrayData: &schemapb.ArrayArray{
+													Data: []*schemapb.ScalarField{
+														{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{1}}}},
+														{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{}}}},
+													},
+													ElementType: schemapb.DataType_Int32,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	err := checkAndFlattenStructFieldData(schema, insertMsg)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "required struct array field")
+	assert.Contains(t, err.Error(), "required_struct")
+}
+
+func TestCheckAndFlattenStructFieldData_AllNullWithInitializedVectorsOneof(t *testing.T) {
+	schema := &schemapb.CollectionSchema{
+		Name: "test_collection",
+		Fields: []*schemapb.FieldSchema{
+			{FieldID: 100, Name: "pk", DataType: schemapb.DataType_Int64, IsPrimaryKey: true},
+		},
+		StructArrayFields: []*schemapb.StructArrayFieldSchema{
+			{
+				FieldID:  200,
+				Name:     "nullable_struct",
+				Nullable: true,
+				Fields: []*schemapb.FieldSchema{
+					{
+						FieldID:     201,
+						Name:        "nullable_struct[tag]",
+						DataType:    schemapb.DataType_Array,
+						ElementType: schemapb.DataType_VarChar,
+						Nullable:    true,
+					},
+					{
+						FieldID:     202,
+						Name:        "nullable_struct[vec]",
+						DataType:    schemapb.DataType_ArrayOfVector,
+						ElementType: schemapb.DataType_FloatVector,
+						Nullable:    true,
+						TypeParams:  []*commonpb.KeyValuePair{{Key: "dim", Value: "4"}},
+					},
+				},
+			},
+		},
+	}
+
+	insertMsg := &msgstream.InsertMsg{
+		InsertRequest: &msgpb.InsertRequest{
+			FieldsData: []*schemapb.FieldData{
+				{
+					FieldName: "pk",
+					Type:      schemapb.DataType_Int64,
+					Field: &schemapb.FieldData_Scalars{
+						Scalars: &schemapb.ScalarField{
+							Data: &schemapb.ScalarField_LongData{
+								LongData: &schemapb.LongArray{Data: []int64{1, 2}},
+							},
+						},
+					},
+				},
+				{
+					FieldName: "nullable_struct",
+					Type:      schemapb.DataType_ArrayOfStruct,
+					Field: &schemapb.FieldData_StructArrays{
+						StructArrays: &schemapb.StructArrayField{
+							Fields: []*schemapb.FieldData{
+								{
+									FieldName: "tag",
+									FieldId:   201,
+									Type:      schemapb.DataType_Array,
+									Field: &schemapb.FieldData_Scalars{
+										Scalars: &schemapb.ScalarField{ValidData: []bool{false, false}},
+									},
+								},
+								{
+									FieldName: "vec",
+									FieldId:   202,
+									Type:      schemapb.DataType_ArrayOfVector,
+									Field: &schemapb.FieldData_Vectors{
+										Vectors: &schemapb.VectorField{
+											ValidData: []bool{false, false},
+											Dim:       4,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	err := checkAndFlattenStructFieldData(schema, insertMsg)
+	assert.NoError(t, err)
+}
+
+// TestCheckAndFlattenStructFieldData_OmittedVsAllNullSubfieldsEquivalent verifies
+// that "nullable struct omitted entirely" and "nullable struct present but all
+// sub-fields empty" produce the same flattened FieldsData shape: neither adds
+// any sub-field entry, and both rely on downstream checkFieldsDataBySchema to
+// backfill empty FieldData for the missing nullable sub-fields.
+func TestCheckAndFlattenStructFieldData_OmittedVsAllNullSubfieldsEquivalent(t *testing.T) {
+	schema := &schemapb.CollectionSchema{
+		Name: "test_collection",
+		Fields: []*schemapb.FieldSchema{
+			{FieldID: 100, Name: "pk", DataType: schemapb.DataType_Int64, IsPrimaryKey: true},
+		},
+		StructArrayFields: []*schemapb.StructArrayFieldSchema{
+			{
+				FieldID:  200,
+				Name:     "my_struct",
+				Nullable: true,
+				Fields: []*schemapb.FieldSchema{
+					{FieldID: 201, Name: "my_struct[tag]", DataType: schemapb.DataType_Array, ElementType: schemapb.DataType_VarChar, Nullable: true},
+					{FieldID: 202, Name: "my_struct[vec]", DataType: schemapb.DataType_ArrayOfVector, ElementType: schemapb.DataType_FloatVector, Nullable: true, TypeParams: []*commonpb.KeyValuePair{{Key: "dim", Value: "4"}}},
+				},
+			},
+		},
+	}
+
+	pkField := func() *schemapb.FieldData {
+		return &schemapb.FieldData{
+			FieldName: "pk",
+			Type:      schemapb.DataType_Int64,
+			Field: &schemapb.FieldData_Scalars{
+				Scalars: &schemapb.ScalarField{
+					Data: &schemapb.ScalarField_LongData{LongData: &schemapb.LongArray{Data: []int64{1, 2}}},
+				},
+			},
+		}
+	}
+
+	// Scenario A: struct entry completely omitted from FieldsData.
+	msgA := &msgstream.InsertMsg{
+		InsertRequest: &msgpb.InsertRequest{
+			NumRows:    2,
+			FieldsData: []*schemapb.FieldData{pkField()},
+		},
+	}
+
+	// Scenario B: struct entry present, but every sub-field has empty payload
+	// (e.g. what pymilvus sends when the user omits the struct key).
+	msgB := &msgstream.InsertMsg{
+		InsertRequest: &msgpb.InsertRequest{
+			NumRows: 2,
+			FieldsData: []*schemapb.FieldData{
+				pkField(),
+				{
+					FieldName: "my_struct",
+					Type:      schemapb.DataType_ArrayOfStruct,
+					Field: &schemapb.FieldData_StructArrays{
+						StructArrays: &schemapb.StructArrayField{
+							Fields: []*schemapb.FieldData{
+								{FieldName: "tag", FieldId: 201, Type: schemapb.DataType_Array},
+								{
+									FieldName: "vec", FieldId: 202, Type: schemapb.DataType_ArrayOfVector,
+									Field: &schemapb.FieldData_Vectors{Vectors: &schemapb.VectorField{Dim: 4}},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	require.NoError(t, checkAndFlattenStructFieldData(schema, msgA))
+	require.NoError(t, checkAndFlattenStructFieldData(schema, msgB))
+
+	// Both scenarios leave FieldsData with only the pk entry — no sub-field
+	// entry is added during flatten. Downstream checkFieldsDataBySchema is
+	// responsible for backfilling.
+	assertOnlyPK := func(name string, fields []*schemapb.FieldData) {
+		require.Equal(t, 1, len(fields), "%s: expected only pk, got %d entries", name, len(fields))
+		assert.Equal(t, "pk", fields[0].FieldName, "%s", name)
+	}
+	assertOnlyPK("scenario A", msgA.GetFieldsData())
+	assertOnlyPK("scenario B", msgB.GetFieldsData())
+}
+
+func TestSubFieldHasData(t *testing.T) {
+	t.Run("scalars with data", func(t *testing.T) {
+		fd := &schemapb.FieldData{
+			Field: &schemapb.FieldData_Scalars{
+				Scalars: &schemapb.ScalarField{
+					Data: &schemapb.ScalarField_LongData{
+						LongData: &schemapb.LongArray{Data: []int64{1}},
+					},
+				},
+			},
+		}
+		assert.True(t, subFieldHasData(fd))
+	})
+
+	t.Run("scalars without data", func(t *testing.T) {
+		fd := &schemapb.FieldData{
+			Field: &schemapb.FieldData_Scalars{
+				Scalars: &schemapb.ScalarField{},
+			},
+		}
+		assert.False(t, subFieldHasData(fd))
+	})
+
+	t.Run("vectors with data", func(t *testing.T) {
+		fd := &schemapb.FieldData{
+			Field: &schemapb.FieldData_Vectors{
+				Vectors: &schemapb.VectorField{
+					Data: &schemapb.VectorField_FloatVector{
+						FloatVector: &schemapb.FloatArray{Data: []float32{1, 2, 3, 4}},
+					},
+				},
+			},
+		}
+		assert.True(t, subFieldHasData(fd))
+	})
+
+	t.Run("vectors initialized but no data (pymilvus dim-only case)", func(t *testing.T) {
+		fd := &schemapb.FieldData{
+			Field: &schemapb.FieldData_Vectors{
+				Vectors: &schemapb.VectorField{
+					Dim: 4,
+				},
+			},
+		}
+		assert.False(t, subFieldHasData(fd))
+	})
+
+	t.Run("nil field", func(t *testing.T) {
+		fd := &schemapb.FieldData{}
+		assert.False(t, subFieldHasData(fd))
+	})
+}
+
+func TestCheckAndFlattenStructFieldData_InconsistentSubFields(t *testing.T) {
+	schema := &schemapb.CollectionSchema{
+		Name: "test_collection",
+		Fields: []*schemapb.FieldSchema{
+			{FieldID: 100, Name: "pk", DataType: schemapb.DataType_Int64, IsPrimaryKey: true},
+		},
+		StructArrayFields: []*schemapb.StructArrayFieldSchema{
+			{
+				FieldID:  200,
+				Name:     "my_struct",
+				Nullable: true,
+				Fields: []*schemapb.FieldSchema{
+					{FieldID: 201, Name: "my_struct[a]", DataType: schemapb.DataType_Array, ElementType: schemapb.DataType_Int32, Nullable: true},
+					{FieldID: 202, Name: "my_struct[b]", DataType: schemapb.DataType_Array, ElementType: schemapb.DataType_Int32, Nullable: true},
+				},
+			},
+		},
+	}
+
+	insertMsg := &msgstream.InsertMsg{
+		InsertRequest: &msgpb.InsertRequest{
+			FieldsData: []*schemapb.FieldData{
+				{
+					FieldName: "pk",
+					Type:      schemapb.DataType_Int64,
+					Field: &schemapb.FieldData_Scalars{
+						Scalars: &schemapb.ScalarField{
+							Data: &schemapb.ScalarField_LongData{LongData: &schemapb.LongArray{Data: []int64{1}}},
+						},
+					},
+				},
+				{
+					FieldName: "my_struct",
+					Type:      schemapb.DataType_ArrayOfStruct,
+					Field: &schemapb.FieldData_StructArrays{
+						StructArrays: &schemapb.StructArrayField{
+							Fields: []*schemapb.FieldData{
+								{
+									FieldName: "a",
+									Type:      schemapb.DataType_Array,
+									Field: &schemapb.FieldData_Scalars{
+										Scalars: &schemapb.ScalarField{
+											Data: &schemapb.ScalarField_ArrayData{
+												ArrayData: &schemapb.ArrayArray{
+													Data:        []*schemapb.ScalarField{{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{1}}}}},
+													ElementType: schemapb.DataType_Int32,
+												},
+											},
+										},
+									},
+								},
+								{
+									FieldName: "b",
+									Type:      schemapb.DataType_Array,
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	err := checkAndFlattenStructFieldData(schema, insertMsg)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "inconsistent sub-field data")
+}
+
+func TestCheckAndFlattenStructFieldData_ValidDataMaskMismatch(t *testing.T) {
+	schema := &schemapb.CollectionSchema{
+		Name: "test_collection",
+		Fields: []*schemapb.FieldSchema{
+			{FieldID: 100, Name: "pk", DataType: schemapb.DataType_Int64, IsPrimaryKey: true},
+		},
+		StructArrayFields: []*schemapb.StructArrayFieldSchema{
+			{
+				FieldID:  200,
+				Name:     "my_struct",
+				Nullable: true,
+				Fields: []*schemapb.FieldSchema{
+					{FieldID: 201, Name: "my_struct[a]", DataType: schemapb.DataType_Array, ElementType: schemapb.DataType_Int32, Nullable: true},
+					{FieldID: 202, Name: "my_struct[b]", DataType: schemapb.DataType_Array, ElementType: schemapb.DataType_Int32, Nullable: true},
+				},
+			},
+		},
+	}
+
+	// Sub-field "a" valid at row 0, "b" valid at row 1 — violates struct-level null semantics
+	insertMsg := &msgstream.InsertMsg{
+		InsertRequest: &msgpb.InsertRequest{
+			FieldsData: []*schemapb.FieldData{
+				{
+					FieldName: "pk",
+					Type:      schemapb.DataType_Int64,
+					Field: &schemapb.FieldData_Scalars{
+						Scalars: &schemapb.ScalarField{
+							Data: &schemapb.ScalarField_LongData{LongData: &schemapb.LongArray{Data: []int64{1, 2}}},
+						},
+					},
+				},
+				{
+					FieldName: "my_struct",
+					Type:      schemapb.DataType_ArrayOfStruct,
+					Field: &schemapb.FieldData_StructArrays{
+						StructArrays: &schemapb.StructArrayField{
+							Fields: []*schemapb.FieldData{
+								{
+									FieldName: "a",
+									Type:      schemapb.DataType_Array,
+									Field: &schemapb.FieldData_Scalars{
+										Scalars: &schemapb.ScalarField{
+											ValidData: []bool{true, false},
+											Data: &schemapb.ScalarField_ArrayData{
+												ArrayData: &schemapb.ArrayArray{
+													Data: []*schemapb.ScalarField{
+														{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{1}}}},
+														{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{}}}},
+													},
+													ElementType: schemapb.DataType_Int32,
+												},
+											},
+										},
+									},
+								},
+								{
+									FieldName: "b",
+									Type:      schemapb.DataType_Array,
+									Field: &schemapb.FieldData_Scalars{
+										Scalars: &schemapb.ScalarField{
+											ValidData: []bool{false, true},
+											Data: &schemapb.ScalarField_ArrayData{
+												ArrayData: &schemapb.ArrayArray{
+													Data: []*schemapb.ScalarField{
+														{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{}}}},
+														{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{2}}}},
+													},
+													ElementType: schemapb.DataType_Int32,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	err := checkAndFlattenStructFieldData(schema, insertMsg)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "ValidData mismatch")
+}
+
+func TestCheckAndFlattenStructFieldData_ValidDataNilVsNonNil(t *testing.T) {
+	schema := &schemapb.CollectionSchema{
+		Name: "test_collection",
+		Fields: []*schemapb.FieldSchema{
+			{FieldID: 100, Name: "pk", DataType: schemapb.DataType_Int64, IsPrimaryKey: true},
+		},
+		StructArrayFields: []*schemapb.StructArrayFieldSchema{
+			{
+				FieldID:  200,
+				Name:     "my_struct",
+				Nullable: true,
+				Fields: []*schemapb.FieldSchema{
+					{FieldID: 201, Name: "my_struct[a]", DataType: schemapb.DataType_Array, ElementType: schemapb.DataType_Int32, Nullable: true},
+					{FieldID: 202, Name: "my_struct[b]", DataType: schemapb.DataType_Array, ElementType: schemapb.DataType_Int32, Nullable: true},
+				},
+			},
+		},
+	}
+
+	// Sub-field "a" has nil ValidData (len=0), "b" has non-nil ValidData (len=2).
+	// Before the fix, refValidData=nil caused all subsequent fields to hit the
+	// "initialize ref" branch, so this mismatch was silently ignored.
+	insertMsg := &msgstream.InsertMsg{
+		InsertRequest: &msgpb.InsertRequest{
+			FieldsData: []*schemapb.FieldData{
+				{
+					FieldName: "pk",
+					Type:      schemapb.DataType_Int64,
+					Field: &schemapb.FieldData_Scalars{
+						Scalars: &schemapb.ScalarField{
+							Data: &schemapb.ScalarField_LongData{LongData: &schemapb.LongArray{Data: []int64{1, 2}}},
+						},
+					},
+				},
+				{
+					FieldName: "my_struct",
+					Type:      schemapb.DataType_ArrayOfStruct,
+					Field: &schemapb.FieldData_StructArrays{
+						StructArrays: &schemapb.StructArrayField{
+							Fields: []*schemapb.FieldData{
+								{
+									FieldName: "a",
+									Type:      schemapb.DataType_Array,
+									Field: &schemapb.FieldData_Scalars{
+										Scalars: &schemapb.ScalarField{
+											ValidData: nil, // no ValidData
+											Data: &schemapb.ScalarField_ArrayData{
+												ArrayData: &schemapb.ArrayArray{
+													Data: []*schemapb.ScalarField{
+														{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{1}}}},
+														{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{2}}}},
+													},
+													ElementType: schemapb.DataType_Int32,
+												},
+											},
+										},
+									},
+								},
+								{
+									FieldName: "b",
+									Type:      schemapb.DataType_Array,
+									Field: &schemapb.FieldData_Scalars{
+										Scalars: &schemapb.ScalarField{
+											ValidData: []bool{true, false}, // has ValidData
+											Data: &schemapb.ScalarField_ArrayData{
+												ArrayData: &schemapb.ArrayArray{
+													Data: []*schemapb.ScalarField{
+														{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{3}}}},
+														{Data: &schemapb.ScalarField_IntData{IntData: &schemapb.IntArray{Data: []int32{}}}},
+													},
+													ElementType: schemapb.DataType_Int32,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	err := checkAndFlattenStructFieldData(schema, insertMsg)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "ValidData length mismatch")
+}
+
+func TestCheckAndFlattenStructFieldData_ValidDataWithoutPayload(t *testing.T) {
+	schema := &schemapb.CollectionSchema{
+		Name: "test_collection",
+		Fields: []*schemapb.FieldSchema{
+			{FieldID: 100, Name: "pk", DataType: schemapb.DataType_Int64, IsPrimaryKey: true},
+		},
+		StructArrayFields: []*schemapb.StructArrayFieldSchema{
+			{
+				FieldID:  200,
+				Name:     "my_struct",
+				Nullable: true,
+				Fields: []*schemapb.FieldSchema{
+					{FieldID: 201, Name: "my_struct[a]", DataType: schemapb.DataType_Array, ElementType: schemapb.DataType_Int32, Nullable: true},
+				},
+			},
+		},
+	}
+
+	// ValidData says row 0 is valid, but there's no actual data payload. This is
+	// self-contradictory input — reject it at flatten time instead of deferring to
+	// downstream, where a ValidData=all-false backfill would silently absorb it.
+	insertMsg := &msgstream.InsertMsg{
+		InsertRequest: &msgpb.InsertRequest{
+			NumRows: 2,
+			FieldsData: []*schemapb.FieldData{
+				{
+					FieldName: "pk",
+					Type:      schemapb.DataType_Int64,
+					Field: &schemapb.FieldData_Scalars{
+						Scalars: &schemapb.ScalarField{
+							Data: &schemapb.ScalarField_LongData{LongData: &schemapb.LongArray{Data: []int64{1, 2}}},
+						},
+					},
+				},
+				{
+					FieldName: "my_struct",
+					Type:      schemapb.DataType_ArrayOfStruct,
+					Field: &schemapb.FieldData_StructArrays{
+						StructArrays: &schemapb.StructArrayField{
+							Fields: []*schemapb.FieldData{
+								{
+									FieldName: "a",
+									FieldId:   201,
+									Type:      schemapb.DataType_Array,
+									Field: &schemapb.FieldData_Scalars{
+										// Claims row 0 is valid, but provides no payload.
+										Scalars: &schemapb.ScalarField{ValidData: []bool{true, false}},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	err := checkAndFlattenStructFieldData(schema, insertMsg)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "no payload is provided")
+}
+
+// newTestSchema builds a schema exercising every supported data type. It used
+// to live in the task index tests; kept in the root package for root tests.
+func newTestSchema() *schemapb.CollectionSchema {
+	fields := []*schemapb.FieldSchema{
+		{FieldID: 0, Name: "FieldID", IsPrimaryKey: false, Description: "field no.1", DataType: schemapb.DataType_Int64},
+	}
+
+	for name, value := range schemapb.DataType_value {
+		dataType := schemapb.DataType(value)
+		if !typeutil.IsIntegerType(dataType) && !typeutil.IsFloatingType(dataType) && !typeutil.IsVectorType(dataType) && !typeutil.IsStringType(dataType) {
+			continue
+		}
+		newField := &schemapb.FieldSchema{
+			FieldID: int64(100 + value), Name: name + "Field", IsPrimaryKey: false, Description: "", DataType: dataType,
+		}
+		fields = append(fields, newField)
+	}
+
+	return &schemapb.CollectionSchema{
+		Name:               "test",
+		Description:        "schema for test used",
+		AutoID:             true,
+		Fields:             fields,
+		EnableDynamicField: true,
+	}
+}

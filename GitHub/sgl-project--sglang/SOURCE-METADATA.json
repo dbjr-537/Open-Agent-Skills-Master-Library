@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/sgl-project/sglang",
+  "repository": "sgl-project/sglang",
+  "source_commit": "aa754655a936ff17a0efe2b256303fa7f1604ae5",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "local-ai-runtime",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

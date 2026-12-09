@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/huggingface/smolagents",
+  "repository": "huggingface/smolagents",
+  "source_commit": "d70f95ee6f03f670b05db903504b5d4c31d388c2",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "agent-framework",
+  "import_method": "shallow-clone snapshot; upstream files retained",
+  "source_default_branch": "main"
+}

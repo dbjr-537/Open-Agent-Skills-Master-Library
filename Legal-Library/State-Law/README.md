@@ -92,3 +92,5 @@ Do not assume that a code website is official merely because it looks government
 - [South Carolina](South-Carolina/README.md) — initial source map, agency directory, courts, session-law history, administrative law, and statutory subject map.
 - [Virginia](Virginia/README.md) — initial source map, agency directory, courts, session-law history, administrative law, and statutory subject map.
 - [Georgia](Georgia/README.md) — initial source map, agency directory, courts, session-law history, administrative law, and statutory subject map.
+
+- [Florida](Florida/README.md) — initial source map, agency directory, courts, session-law history, administrative law, and statutory subject map.

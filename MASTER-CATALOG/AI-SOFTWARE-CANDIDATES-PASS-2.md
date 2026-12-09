@@ -21,10 +21,10 @@
 
 | Project or discovery page | Upstream | Area | Intake status |
 |---|---|---|---|
-| JessieCLI | https://gitlab.com/dkonopacki/jessie-cli | CLI agent; GitLab topic page reports AGPL-3.0 | Candidate; verify canonical project URL and license file |
-| stepmold | https://gitlab.com/explore/projects/topics/local-llm | Local LLM multi-step agent reliability | Discovery lead; identify canonical project URL and verify terms |
-| Yana-AI-project | https://gitlab.com/Yana-AI/Yana-AI-project | Local-first agent runtime and governance | Discovery lead; verify canonical URL and license |
-| agents-govern-framework | https://gitlab.com/janipaijanen/agents-govern-framework | Human approval gates, audit trail and agent governance | Candidate; project page describes CC BY-SA 4.0 framework content and MIT tooling; verify files and commercial terms |
+| JessieCLI | https://gitlab.com/explore/projects/topics/local-llm | CLI agent; GitLab topic page reports AGPL-3.0 | Discovery lead; canonical project URL not independently verified |
+| stepmold | https://gitlab.com/explore/projects/topics/local-llm | Local LLM multi-step agent reliability | Discovery lead; canonical project URL not independently verified |
+| Yana-AI-project | https://gitlab.com/explore/projects/topics/agentic-ai | Local-first agent runtime and governance | Discovery lead; canonical project URL not independently verified |
+| agents-govern-framework | https://gitlab.com/explore/projects/topics/human-in-the-loop | Human approval gates, audit trail and agent governance | Discovery lead; topic page describes CC BY-SA 4.0 framework content and MIT tooling; resolve canonical project URL and verify terms |
 | GitLab local-llm topic | https://gitlab.com/explore/projects/topics/local-llm | Discovery index | Search source; not an import |
 | GitLab agentic-ai topic | https://gitlab.com/explore/projects/topics/agentic-ai | Discovery index | Search source; not an import |
 

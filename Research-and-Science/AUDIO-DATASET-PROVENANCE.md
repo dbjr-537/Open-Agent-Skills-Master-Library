@@ -12,7 +12,6 @@ Audio datasets often contain copyrighted recordings, identifiable voices, person
 | TED-LIUM | https://www.openslr.org/ | Speech recognition and alignment | Verify source TED talk terms and dataset release conditions |
 | VoxForge | http://www.voxforge.org/ | Speech recognition | Check current download terms and each language pack |
 | MUSDB18 | https://sigsep.github.io/datasets/musdb.html | Music source separation | Check dataset license and commercial-use restrictions |
-| FSD50K | https://github.com/sonyc-project/弱 | Environmental sound event detection | Confirm canonical dataset URL and license; review source recordings |
 | AudioSet | https://research.google.com/audioset/ | General audio event classification | Dataset metadata and linked media have distinct access and rights restrictions |
 | Freesound | https://freesound.org/ | Sound effects and field recordings | Every recording has an individual license; preserve creator attribution and terms |
 | MusicCaps | https://github.com/google-research/google-research/tree/master/music_caps | Music captioning | Review annotations, source music links and use restrictions |

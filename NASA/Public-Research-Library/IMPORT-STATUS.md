@@ -59,3 +59,14 @@ These are research indexes and citations. No new binaries were downloaded in thi
 - All items in these two batches were indexed with official NTRS source links and checked for Public Use Permitted in the NTRS record metadata at time of review.
 - These are metadata/source-link imports only. No PDF binaries were downloaded or mirrored in these batches.
 - The new AI/autonomy folder expands the collection from ten to eleven subject collections.
+
+
+## Expansion batches 08–10 — spacecraft and end-to-end space transportation
+
+- Added `12_Spacecraft_Engineering_Design_and_Development/EXPANSION-BATCH-08.md`: spacecraft technology surveys, systems/structures design, spacecraft thermal architecture, orbital-transfer vehicle design, low-thrust trajectory design, and a historical spacecraft configuration engineering drawing source.
+- Added `13_Launch_Vehicles_Rockets_Engines_and_Testing/EXPANSION-BATCH-09.md`: rotating-detonation rocket engine research, SLS/RS-25 development, solid motor performance, Artemis flight-test lessons, launch-vehicle structures and manufacturing.
+- Added `14_Rocket_Propellants_Cryogenics_and_In_Space_Refueling/EXPANSION-BATCH-10.md`: solid-propellant evaluation, cryogenic propellant transfer, low-gravity LOX flow modeling, no-vent fill, tank boil-off control, CFD validation and microgravity gas-free fluid transfer.
+- Added `catalog/space-transport-expansion-batches-08-10.json` with structured records and official NASA NTRS links.
+- The three new collections expand the research library to fourteen subject collections.
+- These are metadata/source-link imports only. No PDF, DOCX, PPTX or blueprint-image binaries were copied in these batches.
+- Rights vary by record. Items with government-use-only language, possible third-party copyright, or unclear terms remain linked rather than mirrored.

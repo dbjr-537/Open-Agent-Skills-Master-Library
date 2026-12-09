@@ -64,3 +64,13 @@ The new catalog and templates are local documentation and original starter mater
 - [AI skill evaluation framework](Research-and-Science/AI-SKILL-EVALUATION/README.md)
 - [Agentic RAG workflow template](Automation/Templates/AGENTIC-RAG-WORKFLOW.md)
 - [OCR benchmark and test plan](Research-and-Science/Document-Processing-OCR/BENCHMARK-AND-TEST-PLAN.md)
+
+
+## AI coding and automation engineering
+
+- [Python automation engineering playbook](Developer-Tools/PYTHON-AUTOMATION-PLAYBOOK.md)
+- [TypeScript agent service template](Developer-Tools/Coding-Templates/TYPESCRIPT-AGENT-SERVICE-TEMPLATE.md)
+- [MCP tool server design template](Developer-Tools/Coding-Templates/MCP-TOOL-SERVER-TEMPLATE.md)
+- [Multi-agent orchestration patterns](AI-Agents/MULTI-AGENT-ORCHESTRATION-PATTERNS.md)
+- [Browser and desktop automation patterns](Agent-Workflows/BROWSER-DESKTOP-AUTOMATION-PATTERNS.md)
+- [AI engineering testing and evaluation](Research-and-Science/AI-ENGINEERING-TESTING-AND-EVALUATION.md)

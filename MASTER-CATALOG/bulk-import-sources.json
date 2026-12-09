@@ -317,6 +317,204 @@
       "category": "observability",
       "platform": "GitHub",
       "import_status": "pending_license_check"
+    },
+    {
+      "repository": "agno-agi/agno",
+      "category": "agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "pydantic/pydantic-ai",
+      "category": "agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "stanfordnlp/dspy",
+      "category": "llm-programming",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "deepset-ai/haystack",
+      "category": "rag-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "run-llama/llama_deploy",
+      "category": "agent-deployment",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "microsoft/graphrag",
+      "category": "knowledge-graph-rag",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "instructor-ai/instructor",
+      "category": "structured-llm-output",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "guidance-ai/guidance",
+      "category": "llm-programming",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "dottxt-ai/outlines",
+      "category": "structured-generation",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "vercel/ai",
+      "category": "genai-sdk",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "mastra-ai/mastra",
+      "category": "agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "mlflow/mlflow",
+      "category": "mlops",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "wandb/wandb",
+      "category": "mlops",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "ray-project/ray",
+      "category": "distributed-compute",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "astral-sh/uv",
+      "category": "python-tooling",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "astral-sh/ruff",
+      "category": "python-tooling",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "pytest-dev/pytest",
+      "category": "python-testing",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "jupyter/notebook",
+      "category": "python-research",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "ipython/ipython",
+      "category": "python-research",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "pallets/flask",
+      "category": "python-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "encode/httpx",
+      "category": "python-http-client",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "psf/requests",
+      "category": "python-http-client",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "huggingface/datasets",
+      "category": "ai-datasets",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "huggingface/tokenizers",
+      "category": "llm-tokenization",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "huggingface/accelerate",
+      "category": "model-training",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "huggingface/evaluate",
+      "category": "model-evaluation",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "openai/agents-python",
+      "category": "agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "google/adk-python",
+      "category": "agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "microsoft/markitdown",
+      "category": "document-ai",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "microsoft/TypeChat",
+      "category": "structured-llm-output",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "Significant-Gravitas/AutoGPT",
+      "category": "autonomous-agents",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "geekan/MetaGPT",
+      "category": "multi-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "mindsdb/mindsdb",
+      "category": "ai-data-platform",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
     }
   ]
 }

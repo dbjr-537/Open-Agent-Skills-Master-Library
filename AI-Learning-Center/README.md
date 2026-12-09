@@ -4,6 +4,10 @@ A curated learning hub for books, practical tutorials, coding references, short 
 
 **Scope:** Python and software development; machine learning and deep learning; neural networks; LLM architecture and training; fine-tuning and inference; AI agents; chatbots and bots; RAG; APIs and SDKs; prompt/context engineering; evaluation, security, and deployment.
 
+## Expanded learning library
+
+See [Expanded Books, Notebooks and Practice Library](EXPANDED-BOOKS-NOTEBOOKS-AND-PRACTICE-LIBRARY.md) for the expanded book index, LLM-building notebooks, agent and bot courses, Python/AI coding references, cheat-sheet topics, short lessons, and ten hands-on milestones. It distinguishes free-to-read resources from materials whose licenses permit redistribution.
+
 ## How to use this center
 
 - **Start here:** Python fundamentals, basic Git, APIs, and core ML concepts.

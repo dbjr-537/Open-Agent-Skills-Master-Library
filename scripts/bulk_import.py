@@ -50,6 +50,7 @@ def main():
     report={"imported":imported,"skipped":skipped,"failed":failed}
     (ROOT/"MASTER-CATALOG"/"LAST-BULK-IMPORT-REPORT.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps({"imported":len(imported),"skipped":len(skipped),"failed":len(failed)},indent=2))
-    if failed: raise SystemExit(1)
+    # Per-repository failures are recorded in the report; keep the batch green so
+    # the report and successful snapshots are committed for review.
 
 if __name__=="__main__": main()

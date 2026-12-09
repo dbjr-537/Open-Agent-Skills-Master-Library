@@ -55,3 +55,7 @@ See [AI Software Candidate Intake — Research Pass 2](AI-SOFTWARE-CANDIDATES-PA
 ## Multidisciplinary research intake — December 9, 2026
 
 See [Earth, Magnetism, Materials, Mathematics & Aerospace — Research Pass 3](EARTH-MAGNETISM-MATERIALS-MATH-AEROSPACE-PASS-3.md) for official USGS/NOAA/NIST/Materials Project sources, mathematics learning resources, NASA aerospace research portals, preliminary GitHub leads, and the next discovery queue. These are research references and unverified candidate leads; no third-party source trees or datasets were imported in this pass.
+
+## Botanical, biodiversity and NASA software intake — December 9, 2026
+
+See [Botanical Data, Biodiversity APIs & NASA Software — Research Pass 4](BOTANICAL-BIODIVERSITY-NASA-SOFTWARE-PASS-4.md) for Kew POWO, GBIF occurrence/download APIs, USDA PLANTS downloads, NASA Software Catalog release controls, and preliminary GitHub leads. These are catalogued references; no third-party source trees or datasets were imported in this pass.

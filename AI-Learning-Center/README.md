@@ -8,6 +8,10 @@ A curated learning hub for books, practical tutorials, coding references, short 
 
 See [Expanded Books, Notebooks and Practice Library](EXPANDED-BOOKS-NOTEBOOKS-AND-PRACTICE-LIBRARY.md) for the expanded book index, LLM-building notebooks, agent and bot courses, Python/AI coding references, cheat-sheet topics, short lessons, and ten hands-on milestones. It distinguishes free-to-read resources from materials whose licenses permit redistribution.
 
+## Hands-on AI Learning Lab
+
+Open the [AI Learning Lab](AI-LEARNING-LAB/README.md) for original, runnable Python exercises, a scikit-learn project, a tiny educational GPT-style model, a constrained tool-using agent, bot setup guidance, and original AI engineering quick-reference notes.
+
 ## How to use this center
 
 - **Start here:** Python fundamentals, basic Git, APIs, and core ML concepts.

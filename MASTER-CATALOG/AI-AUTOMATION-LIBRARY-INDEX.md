@@ -138,3 +138,22 @@ These are original starter templates, not imported or production-validated third
 - [Kestra](https://github.com/kestra-io/kestra)
 - [Microsoft MarkItDown](https://github.com/microsoft/markitdown)
 - [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF)
+
+
+## 14. AI coding and automation engineering
+
+- Python automation engineering playbook: `Developer-Tools/PYTHON-AUTOMATION-PLAYBOOK.md`
+- TypeScript agent service template: `Developer-Tools/Coding-Templates/TYPESCRIPT-AGENT-SERVICE-TEMPLATE.md`
+- MCP tool server design template: `Developer-Tools/Coding-Templates/MCP-TOOL-SERVER-TEMPLATE.md`
+- Multi-agent orchestration patterns: `AI-Agents/MULTI-AGENT-ORCHESTRATION-PATTERNS.md`
+- Browser and desktop automation patterns: `Agent-Workflows/BROWSER-DESKTOP-AUTOMATION-PATTERNS.md`
+- AI engineering testing and evaluation: `Research-and-Science/AI-ENGINEERING-TESTING-AND-EVALUATION.md`
+
+## 15. Additional source discovery
+
+- Awesome AI Agents ecosystem directory: https://github.com/awesome-llms-labs/awesome-ai-agents
+- AI agent frameworks and orchestration directory: https://github.com/aglio-lab/ai-agent-frameworks
+- Agent infrastructure directory: https://github.com/backblaze-labs/awesome-agent-infrastructure
+- AI developer tools directory: https://github.com/yeaight7/awesome-ai-devtools
+
+These are discovery indexes. Verify individual repositories, licenses, security, and activity before importing.

@@ -1,0 +1,235 @@
+{
+  "source": "NASA STI / NTRS",
+  "source_api": "https://ntrs.nasa.gov/api/openapi/",
+  "generated_on": "2026-12-09",
+  "note": "Curated seed set; revalidate metadata, current availability, copyright, third-party content and redistribution before mirroring.",
+  "records": [
+    {
+      "id": "20240007435",
+      "title": "Autonomous Robotic Manipulator Software (ARMS)",
+      "topics": [
+        "robotics",
+        "autonomy",
+        "ROS 2",
+        "robotic manipulation"
+      ],
+      "rights": "recheck"
+    },
+    {
+      "id": "19900016230",
+      "title": "A Task Control Architecture for Autonomous Robots",
+      "topics": [
+        "robotics",
+        "autonomous systems",
+        "planning"
+      ],
+      "rights": "public; no download shown"
+    },
+    {
+      "id": "19810013239",
+      "title": "Machine Intelligence and Robotics: Report of the NASA Study Group",
+      "topics": [
+        "robotics",
+        "machine intelligence"
+      ],
+      "rights": "US Government work; public use permitted"
+    },
+    {
+      "id": "20100009526",
+      "title": "Robot Manipulator Technologies for Planetary Exploration",
+      "topics": [
+        "robotics",
+        "ultrasonic motors",
+        "materials"
+      ],
+      "rights": "recheck"
+    },
+    {
+      "id": "19910012214",
+      "title": "Control of Free-Flying Space Robot Manipulator Systems",
+      "topics": [
+        "robotics",
+        "control systems"
+      ],
+      "rights": "US Government work; public use permitted"
+    },
+    {
+      "id": "20130013439",
+      "title": "Aircraft Turbine Engine Control Research at NASA Glenn Research Center",
+      "topics": [
+        "engines",
+        "turbines",
+        "control"
+      ],
+      "rights": "US Government work; public use permitted"
+    },
+    {
+      "id": "19920012292",
+      "title": "NASA's Hypersonic Propulsion Program: History and Direction",
+      "topics": [
+        "engines",
+        "hypersonic propulsion"
+      ],
+      "rights": "US Government work; public use permitted"
+    },
+    {
+      "id": "19760016176",
+      "title": "Hypersonic Research Engine/Aerothermodynamic Integration Model, Volume 1",
+      "topics": [
+        "engines",
+        "combustion",
+        "hypersonics"
+      ],
+      "rights": "US Government work; public use permitted"
+    },
+    {
+      "id": "20190031945",
+      "title": "Control Technology Needs for Electrified Aircraft Propulsion Systems",
+      "topics": [
+        "aircraft",
+        "electric propulsion"
+      ],
+      "rights": "US Government work; public use permitted"
+    },
+    {
+      "id": "20170005426",
+      "title": "An N+3 Technology Level Reference Propulsion System",
+      "topics": [
+        "aircraft",
+        "gas turbines",
+        "propulsion"
+      ],
+      "rights": "US Government work; public use permitted"
+    },
+    {
+      "id": "20060046621",
+      "title": "Adaptive Engine Technologies for Aviation CO2 Emissions Reduction",
+      "topics": [
+        "engines",
+        "adaptive controls",
+        "sensors"
+      ],
+      "rights": "US Government work; public use permitted"
+    },
+    {
+      "id": "20200001620",
+      "title": "Development of a Thermal Management System for Electrified Aircraft",
+      "topics": [
+        "aircraft",
+        "thermal management",
+        "electric motors"
+      ],
+      "rights": "public; verify copyright"
+    },
+    {
+      "id": "20220004926",
+      "title": "Urban Air Mobility Electric Motor Winding Insulation Reliability",
+      "topics": [
+        "electric motors",
+        "insulation",
+        "aircraft"
+      ],
+      "rights": "US Government work; public use permitted"
+    },
+    {
+      "id": "20140003870",
+      "title": "Aircraft Engine Technology for Green Aviation to Reduce Fuel Burn",
+      "topics": [
+        "aircraft",
+        "engines",
+        "fuel efficiency"
+      ],
+      "rights": "US Government work; public use permitted"
+    },
+    {
+      "id": "19850000386",
+      "title": "Compact Hybrid Automotive Propulsion System",
+      "topics": [
+        "automotive",
+        "hybrid drivetrain"
+      ],
+      "rights": "public; third-party rights review"
+    },
+    {
+      "id": "19830007986",
+      "title": "Improved SCR AC Motor Controller for Battery-Powered Urban Electric Vehicles",
+      "topics": [
+        "automotive",
+        "electric vehicles",
+        "motor controller"
+      ],
+      "rights": "US Government work; public use permitted"
+    },
+    {
+      "id": "20190002561",
+      "title": "Structural Framework for Flight I: NASA's Role in Development of Advanced Composite Materials for Aircraft and Space Structures",
+      "topics": [
+        "materials",
+        "composites",
+        "aircraft"
+      ],
+      "rights": "public use permitted"
+    },
+    {
+      "id": "20205009796",
+      "title": "Composite Manufacturing Technologies for Aerospace Performance at Automotive Production Rates",
+      "topics": [
+        "materials",
+        "composites",
+        "manufacturing"
+      ],
+      "rights": "government-use limitation; do not assume commercial reuse"
+    },
+    {
+      "id": "20200007708",
+      "title": "An Advanced Composites Capability for NASA",
+      "topics": [
+        "materials",
+        "robotics",
+        "automated fiber placement"
+      ],
+      "rights": "recheck"
+    },
+    {
+      "id": "19900039255",
+      "title": "NDE in Aerospace — Requirements for Science, Sensors and Sense",
+      "topics": [
+        "ultrasound",
+        "acoustics",
+        "nondestructive evaluation"
+      ],
+      "rights": "copyright other; link-only pending review"
+    },
+    {
+      "id": "20020090946",
+      "title": "Acousto-Ultrasonics to Assess Material and Structural Properties",
+      "topics": [
+        "ultrasound",
+        "materials",
+        "NDE"
+      ],
+      "rights": "inspect rights"
+    },
+    {
+      "id": "20200002023",
+      "title": "Inspection Technology Summaries and Capabilities",
+      "topics": [
+        "ultrasonic inspection",
+        "NDE",
+        "materials"
+      ],
+      "rights": "recheck"
+    },
+    {
+      "id": "20200000654",
+      "title": "Space Flight LiDARs, Navigation & Science Instrument Implementations",
+      "topics": [
+        "light",
+        "laser",
+        "LiDAR",
+        "photonics"
+      ],
+      "rights": "recheck"
+    }
+  ]
+}

@@ -70,3 +70,11 @@ These are research indexes and citations. No new binaries were downloaded in thi
 - The three new collections expand the research library to fourteen subject collections.
 - These are metadata/source-link imports only. No PDF, DOCX, PPTX or blueprint-image binaries were copied in these batches.
 - Rights vary by record. Items with government-use-only language, possible third-party copyright, or unclear terms remain linked rather than mirrored.
+
+
+## Expansion batch 11 — spacecraft GN&C and propulsion component testing
+
+- Added `15_Spacecraft_Guidance_Control_and_Propulsion_Testing/EXPANSION-BATCH-11.md` with NASA NTRS records on spacecraft guidance/navigation/control, small-spacecraft technology, nuclear-propulsion cold-flow validation, rocket injectors, gas generators, thrust chambers, turbopumps, launch-vehicle staging and flight-test correlation.
+- Added `catalog/spacecraft-gnc-propulsion-testing-batch-11.json` with 15 structured source records.
+- This adds a fifteenth subject collection to the NASA Public Research Library.
+- The batch is an index/source-link import. No new PDFs, CAD files or image binaries were copied. Records with uncertain or third-party rights remain link-only; even Public Use Permitted records require full-document review before mirroring.

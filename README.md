@@ -27,7 +27,7 @@ These documents establish the collection structure and discovery starting points
 
 ## Current status
 
-The public repository is created and the initial source register and catalog files are in place. **Candidate sources listed in the register have not yet been imported.** Import status must reflect actual files present in this repository.
+The public repository contains original catalog and engineering documents. **Candidate sources listed in the register have not yet been imported unless the import log explicitly says otherwise.** Import status must reflect actual files present in this repository.
 
 See [MASTER-CATALOG/SOURCE-REGISTER.md](MASTER-CATALOG/SOURCE-REGISTER.md) and [MASTER-CATALOG/IMPORT-LOG.md](MASTER-CATALOG/IMPORT-LOG.md).
 
@@ -41,11 +41,6 @@ Public visibility does not automatically grant redistribution rights. Preserve o
 
 Each imported source folder should retain the upstream repository's original structure and include a `SOURCE-METADATA.md` recording upstream URL, source revision, import date, license, and local changes. Do not overwrite upstream files with local edits.
 
-## Import log
-
-See [MASTER-CATALOG/IMPORT-LOG.md](MASTER-CATALOG/IMPORT-LOG.md).
-
-
 ## AI automation and engineering library
 
 - [AI Models, Skills, Agents & Automation Master Index](MASTER-CATALOG/AI-AUTOMATION-LIBRARY-INDEX.md)
@@ -55,12 +50,20 @@ See [MASTER-CATALOG/IMPORT-LOG.md](MASTER-CATALOG/IMPORT-LOG.md).
 - [Agent Pipeline R&D Template](Agent-Workflows/PIPELINE-RD-TEMPLATE.md)
 - [Document OCR Workflow Template](Automation/Templates/DOCUMENT-OCR-WORKFLOW.md)
 
-The new catalog and templates are local documentation and original starter materials. Upstream candidate projects remain catalogued only until rights-aware import is completed and recorded in the import log.
-
-
-### Research, skill curation and evaluation
+## Research, skill curation and evaluation
 
 - [Skill ingestion and catalog pipeline](AI-Agents/SKILL-INGESTION-AND-CATALOG-PIPELINE.md)
 - [AI skill evaluation framework](Research-and-Science/AI-SKILL-EVALUATION/README.md)
 - [Agentic RAG workflow template](Automation/Templates/AGENTIC-RAG-WORKFLOW.md)
 - [OCR benchmark and test plan](Research-and-Science/Document-Processing-OCR/BENCHMARK-AND-TEST-PLAN.md)
+
+## AI video creation and production
+
+- [Video generation model catalog](AI-Video/VIDEO-GENERATION-MODEL-CATALOG.md)
+- [Video editing and compositing catalog](AI-Video/VIDEO-EDITING-AND-COMPOSITING-CATALOG.md)
+- [Animation, lip-sync and motion catalog](AI-Video/ANIMATION-LIPSYNC-AND-MOTION-CATALOG.md)
+- [Local video production pipeline template](AI-Video/LOCAL-VIDEO-PRODUCTION-PIPELINE-TEMPLATE.md)
+- [Video dataset provenance register](Research-and-Science/VIDEO-DATASET-PROVENANCE.md)
+- [Video model evaluation runbook](Research-and-Science/VIDEO-MODEL-EVALUATION-RUNBOOK.md)
+
+The video collection currently consists of original research catalogs and workflow/evaluation templates. Upstream code, model weights, datasets, footage and media assets have not been copied in this expansion.

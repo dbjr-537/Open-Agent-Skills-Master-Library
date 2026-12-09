@@ -89,3 +89,4 @@ Do not assume that a code website is official merely because it looks government
 
 ## State-by-state collections
 - [North Carolina](North-Carolina/README.md) — initial state collection, agency directory, courts, administrative law, session-law history, and statutory subject map.
+- [South Carolina](South-Carolina/README.md) — initial source map, agency directory, courts, session-law history, administrative law, and statutory subject map.

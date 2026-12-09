@@ -1,0 +1,176 @@
+{
+  "source": "NASA STI / NTRS",
+  "generated_on": "2026-12-09",
+  "records": [
+    {
+      "id": "20260001809",
+      "title": "Turbofan Engine Power Extraction Demonstration — Final Report",
+      "url": "https://ntrs.nasa.gov/citations/20260001809",
+      "topics": [
+        "turbofan",
+        "hybrid electric propulsion",
+        "megawatt power extraction",
+        "engine controls"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "PUBLIC_USE_PERMITTED",
+      "download": "CR-20260001809.pdf",
+      "copy_status": "metadata permits; not downloaded"
+    },
+    {
+      "id": "20260001365",
+      "title": "Understanding and Controlling Hybrid Electric Gas Turbine Engine Transient Dynamics",
+      "url": "https://ntrs.nasa.gov/citations/20260001365",
+      "topics": [
+        "gas turbine",
+        "hybrid electric",
+        "engine control",
+        "compressor stall"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "US_GOVERNMENT_PUBLIC_USE_PERMITTED",
+      "download": "TP-20260001365.pdf",
+      "copy_status": "metadata permits; not downloaded"
+    },
+    {
+      "id": "20260006269",
+      "title": "Overview of a Ground Test of a Hybrid Electric Turbofan Engine",
+      "url": "https://ntrs.nasa.gov/citations/20260006269",
+      "topics": [
+        "turbofan",
+        "hybrid electric",
+        "engine testing"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "PUBLIC_USE_PERMITTED",
+      "download": "GE-NASA TETS 2026 Presentation - Dist A.pdf",
+      "copy_status": "metadata permits; not downloaded"
+    },
+    {
+      "id": "20260005704",
+      "title": "Preliminary Dynamic Modeling of the Quarter-Scale Distributed Electric Propulsion Aircraft",
+      "url": "https://ntrs.nasa.gov/citations/20260005704",
+      "topics": [
+        "distributed electric propulsion",
+        "aircraft dynamics",
+        "hybrid powertrain"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "PUBLIC_USE_PERMITTED",
+      "download": "TM-20260005704FinalDraft.pdf",
+      "copy_status": "metadata permits; not downloaded"
+    },
+    {
+      "id": "20260001562",
+      "title": "Center for High-Efficiency Electrical Technologies for Aircraft: Phase I Final Report",
+      "url": "https://ntrs.nasa.gov/citations/20260001562",
+      "topics": [
+        "hydrogen",
+        "superconducting machines",
+        "superconducting power transfer",
+        "cryogenic electrical systems"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "not verified in this pass",
+      "download": "CR-20260001562.pdf",
+      "copy_status": "link-only pending review"
+    },
+    {
+      "id": "20260004921",
+      "title": "Assessment of Aircraft Electric Engine Regulatory Special Conditions",
+      "url": "https://ntrs.nasa.gov/citations/20260004921",
+      "topics": [
+        "electric engines",
+        "aircraft certification"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "third-party portions may be present",
+      "download": "NASA-CR-20260004921.pdf",
+      "copy_status": "link-only pending review"
+    },
+    {
+      "id": "20250006578",
+      "title": "The Subsonic Single Aft Engine (SUSAN) Electrofan Project",
+      "url": "https://ntrs.nasa.gov/citations/20250006578",
+      "topics": [
+        "hybrid electric aircraft",
+        "distributed propulsion",
+        "boundary-layer ingestion"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "verify",
+      "copy_status": "link-only"
+    },
+    {
+      "id": "20250002048",
+      "title": "Flametube Testing of a Low-NOx Lean Direct Injection Combustor Design for Supersonic Cruise Aircraft",
+      "url": "https://ntrs.nasa.gov/citations/20250002048",
+      "topics": [
+        "combustion",
+        "low NOx",
+        "supersonic aircraft"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "verify",
+      "download": "lownox25b_nolinks.pdf",
+      "copy_status": "link-only pending document rights review"
+    },
+    {
+      "id": "20250002565",
+      "title": "Exploration of Lithium Metal Battery Nondestructive Evaluation at NASA Langley Research Center",
+      "url": "https://ntrs.nasa.gov/citations/20250002565",
+      "topics": [
+        "lithium metal batteries",
+        "ultrasound",
+        "guided waves",
+        "X-ray NDE"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "third-party portions may be present",
+      "download": "SPIE2025SPARRCI_Overview.pdf",
+      "copy_status": "link-only pending review"
+    },
+    {
+      "id": "20220001852",
+      "title": "Overview of Nondestructive Evaluation Capabilities at NASA MSFC",
+      "url": "https://ntrs.nasa.gov/citations/20220001852",
+      "topics": [
+        "ultrasonic",
+        "eddy current",
+        "magnetic particle",
+        "acoustic emission",
+        "microwave NDE"
+      ],
+      "distribution": "verify",
+      "copyright": "verify",
+      "copy_status": "link-only"
+    },
+    {
+      "id": "20240012884",
+      "title": "NASA research presentation containing EMAT for NDE illustration",
+      "url": "https://ntrs.nasa.gov/citations/20240012884",
+      "topics": [
+        "electromagnetic acoustic transduction",
+        "magnetic field",
+        "eddy currents",
+        "ultrasound"
+      ],
+      "distribution": "verify",
+      "copyright": "verify",
+      "copy_status": "link-only pending review"
+    },
+    {
+      "id": "20240011832",
+      "title": "Ceramic Matrix Composites: The Next Material Revolution?",
+      "url": "https://ntrs.nasa.gov/citations/20240011832",
+      "topics": [
+        "ceramic matrix composites",
+        "advanced materials"
+      ],
+      "distribution": "PUBLIC",
+      "copyright": "third-party portions may be present",
+      "download": "240927IMAST Workshop Capri David Glass.pdf",
+      "copy_status": "link-only pending review"
+    }
+  ]
+}

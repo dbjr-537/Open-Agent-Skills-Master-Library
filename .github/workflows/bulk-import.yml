@@ -40,5 +40,8 @@ jobs:
             echo "No eligible new repositories were imported."
           else
             git commit -m "Bulk import eligible upstream AI projects"
+            # Other commits may land while large upstream snapshots are cloning.
+            # Rebase the generated import commit onto the latest default branch.
+            git pull --rebase origin "${GITHUB_REF_NAME}"
             git push
           fi

@@ -75,7 +75,7 @@ def rights_ok(record):
         and cp.get("determinationType") == "PUBLIC_USE_PERMITTED"
         and (ec.get("ear") in (None, "NO"))
         and (ec.get("itar") in (None, "NO"))
-        and third_party in (None, "NOT_SET", "NO")
+        and third_party == "NO"
     )
 
 def clean(record):

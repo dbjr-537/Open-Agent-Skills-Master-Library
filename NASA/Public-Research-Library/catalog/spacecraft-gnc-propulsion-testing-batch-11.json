@@ -1,0 +1,112 @@
+{
+  "collection": "15_Spacecraft_Guidance_Control_and_Propulsion_Testing",
+  "batch": 11,
+  "source": "NASA Technical Reports Server",
+  "records": [
+    {
+      "ntrs_id": "20230005922",
+      "title": "Best Practices for the Design, Development, and Operation of Robust and Reliable Space Vehicle Guidance, Navigation, and Control Systems",
+      "url": "https://ntrs.nasa.gov/citations/20230005922",
+      "subject": "spacecraft GN&C",
+      "rights": "Work of US Government; Public Use Permitted"
+    },
+    {
+      "ntrs_id": "20200001421",
+      "title": "State of the Art: Small Spacecraft Technology (2020 edition)",
+      "url": "https://ntrs.nasa.gov/archive/nasa/casi.ntrs.nasa.gov/20200001421.pdf",
+      "subject": "spacecraft systems survey",
+      "rights": "Verify current record"
+    },
+    {
+      "ntrs_id": "20260003332",
+      "title": "Preliminary Findings of the Experimental Development Unit Cold Flow Test for a Generation Zero Nuclear Propulsion Engine",
+      "url": "https://ntrs.nasa.gov/citations/20260003332",
+      "subject": "nuclear propulsion cold-flow testing",
+      "rights": "Public Use Permitted"
+    },
+    {
+      "ntrs_id": "20030003786",
+      "title": "Experimental Evaluation of a Subscale Gaseous Hydrogen/Gaseous Oxygen Coaxial Rocket Injector",
+      "url": "https://ntrs.nasa.gov/citations/20030003786",
+      "subject": "rocket injector hot-fire testing",
+      "rights": "Public Use Permitted"
+    },
+    {
+      "ntrs_id": "20020050413",
+      "title": "Fastrac Gas Generator Testing",
+      "url": "https://ntrs.nasa.gov/archive/nasa/casi.ntrs.nasa.gov/20020050413.pdf",
+      "subject": "gas generator testing",
+      "rights": "Work of US Government; Public Use Permitted"
+    },
+    {
+      "ntrs_id": "19930017368",
+      "title": "Space transportation booster engine thrust chamber technology, large scale injector",
+      "url": "https://ntrs.nasa.gov/citations/19930017368",
+      "subject": "large rocket injector testing",
+      "rights": "Work of US Government; Public Use Permitted"
+    },
+    {
+      "ntrs_id": "19930018062",
+      "title": "Design verification test matrix development for the STME thrust chamber assembly",
+      "url": "https://ntrs.nasa.gov/citations/19930018062",
+      "subject": "thrust chamber qualification",
+      "rights": "Check detailed rights"
+    },
+    {
+      "ntrs_id": "19750012398",
+      "title": "Turbopump systems for liquid rocket engines",
+      "url": "https://ntrs.nasa.gov/citations/19750012398",
+      "subject": "liquid rocket turbopumps",
+      "rights": "Work of US Government; Public Use Permitted"
+    },
+    {
+      "ntrs_id": "20110014618",
+      "title": "Ares I-X Separation and Reentry Trajectory Analyses",
+      "url": "https://ntrs.nasa.gov/archive/nasa/casi.ntrs.nasa.gov/20110014618.pdf",
+      "subject": "launch vehicle flight test and stage separation",
+      "rights": "Check citation record"
+    },
+    {
+      "ntrs_id": "20090032825",
+      "title": "Application of CFE/POST2 for Simulation of Launch Vehicle Stage Separation",
+      "url": "https://ntrs.nasa.gov/citations/20090032825",
+      "subject": "stage separation simulation and flight correlation",
+      "rights": "Public Use Permitted"
+    },
+    {
+      "ntrs_id": "19750012374",
+      "title": "Space shuttle launch vehicle performance trajectory, exchange ratios, and dispersion analysis",
+      "url": "https://ntrs.nasa.gov/citations/19750012374",
+      "subject": "launch vehicle trajectory/performance",
+      "rights": "Work of US Government; Public Use Permitted"
+    },
+    {
+      "ntrs_id": "20240003999",
+      "title": "NASA Marshall Space Flight Center In-Space Cryogenic Propulsion Capabilities and Applications to Human Exploration",
+      "url": "https://ntrs.nasa.gov/citations/20240003999",
+      "subject": "cryogenic propulsion facilities and testing",
+      "rights": "Portions may include third-party copyright"
+    },
+    {
+      "ntrs_id": "20250008918",
+      "title": "Green Propulsion Dual Mode (GPDM) Path to Flight",
+      "url": "https://ntrs.nasa.gov/citations/20250008918",
+      "subject": "small spacecraft propulsion flight demonstration",
+      "rights": "Verify current record"
+    },
+    {
+      "ntrs_id": "19950009913",
+      "title": "Test results from a simple, low-cost, pressure-fed liquid hydrogen/liquid oxygen rocket combustor",
+      "url": "https://ntrs.nasa.gov/citations/19950009913",
+      "subject": "rocket combustor hot-fire testing",
+      "rights": "Verify full record"
+    },
+    {
+      "ntrs_id": "19770055696",
+      "title": "Update on development of the Space Shuttle main engine",
+      "url": "https://ntrs.nasa.gov/citations/19770055696",
+      "subject": "rocket engine development/testing",
+      "rights": "No download listed"
+    }
+  ]
+}

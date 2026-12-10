@@ -17,6 +17,9 @@ HEADERS = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "202
 if TOKEN:
     HEADERS["Authorization"] = "Bearer " + TOKEN
 LFS_VERSION = b"version https://git-lfs.github.com/spec/v1"
+# Repositories blocked by GitHub push protection or manual security review.
+# Do not bypass secret scanning to import them.
+QUARANTINED_REPOS = {"huginn/huginn"}
 
 def api(repo):
     req = urllib.request.Request("https://api.github.com/repos/" + repo, headers=HEADERS)
@@ -56,6 +59,9 @@ def main():
         if len(imported) >= batch_limit:
             break
         repo = item["repository"]
+        if repo in QUARANTINED_REPOS:
+            skipped.append({"repository": repo, "reason": "quarantined: secret-scanning/push-protection review required"})
+            continue
         folder = DEST / repo.replace("/", "--")
         if folder.exists() and (folder / "SOURCE-METADATA.json").is_file():
             skipped.append({"repository": repo, "reason": "already imported with source metadata"})

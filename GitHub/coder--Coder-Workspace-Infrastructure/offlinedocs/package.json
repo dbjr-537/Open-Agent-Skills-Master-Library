@@ -1,0 +1,51 @@
+{
+  "name": "coder-docs-generator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "DOCS_ROOT=\"${DOCS_ROOT:-$PWD/../docs}\" node --import tsx scripts/sync-docs.mjs && fumadocs-mdx",
+    "dev": "pnpm sync && next dev",
+    "build": "pnpm sync && next build && node scripts/vendor/relocate-twins.mjs out",
+    "export": "pnpm build",
+    "typecheck": "pnpm sync && tsc -p tsconfig.json --noEmit",
+    "lint": "node scripts/engine-release.mjs && pnpm typecheck",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "node --test scripts/*.test.mjs",
+    "engine:update": "node scripts/engine-release.mjs --write"
+  },
+  "dependencies": {
+    "@coder/docs-build": "https://github.com/coder/docs-engine/releases/download/v0.1.2/coder-docs-build-0.1.2.tgz",
+    "@coder/docs-config": "https://github.com/coder/docs-engine/releases/download/v0.1.2/coder-docs-config-0.1.2.tgz",
+    "@coder/docs-manifest": "https://github.com/coder/docs-engine/releases/download/v0.1.2/coder-docs-manifest-0.1.2.tgz",
+    "@coder/docs-next": "https://github.com/coder/docs-engine/releases/download/v0.1.2/coder-docs-next-0.1.2.tgz",
+    "@coder/docs-sources": "https://github.com/coder/docs-engine/releases/download/v0.1.2/coder-docs-sources-0.1.2.tgz",
+    "@coder/docs-theme": "https://github.com/coder/docs-engine/releases/download/v0.1.2/coder-docs-theme-0.1.2.tgz",
+    "@coder/docs-transforms": "https://github.com/coder/docs-engine/releases/download/v0.1.2/coder-docs-transforms-0.1.2.tgz",
+    "@coder/docs-ui": "https://github.com/coder/docs-engine/releases/download/v0.1.2/coder-docs-ui-0.1.2.tgz",
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "fumadocs-core": "16.19.0",
+    "fumadocs-mdx": "15.6.0",
+    "fumadocs-openapi": "12.6.1",
+    "fumadocs-ui": "16.19.0",
+    "next": "16.4.5",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/mdx": "2.0.14",
+    "@types/node": "24.19.2",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "oxfmt": "0.70.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.12",
+    "typescript": "5.9.3"
+  },
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=22"
+  }
+}

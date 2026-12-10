@@ -1,0 +1,82 @@
+[default]
+extend-ignore-identifiers-re = ["gho_.*"]
+extend-ignore-re = [
+	"(#|//)\\s*spellchecker:ignore-next-line\\n.*",
+	# A version of a build between two releases ends in a commit hash,
+	# such as v0.17.0-266-g2abd884, and a hash is not a word.
+	"v\\d+\\.\\d+\\.\\d+-\\d+-g[0-9a-f]+",
+]
+
+[default.extend-identifiers]
+alog = "alog"
+Jetbrains = "JetBrains"
+IST = "IST"
+MacOS = "macOS"
+AKS = "AKS"
+O_WRONLY = "O_WRONLY"
+AIBridge = "AI Bridge"
+# plural of SIEM, as in security information and event management
+SIEMs = "SIEMs"
+
+[default.extend-words]
+AKS = "AKS"
+# do as sudo replacement
+doas = "doas"
+darcula = "darcula"
+Hashi = "Hashi"
+trialer = "trialer"
+encrypter = "encrypter"
+# as in helsinki
+hel = "hel"
+# this is used as proto node
+pn = "pn"
+# typos doesn't like the EDE in TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA
+EDE = "EDE"
+# HELO is an SMTP command
+HELO = "HELO"
+LKE = "LKE"
+byt = "byt"
+cpy = "cpy"
+Cpy = "Cpy"
+typ = "typ"
+# file extensions used in seti icon theme
+styl = "styl"
+edn = "edn"
+Inferrable = "Inferrable"
+# Go standard library uses American English single-l spelling throughout encoding/json etc.
+unmarshaling = "unmarshaling"
+marshaling = "marshaling"
+IIF = "IIF"
+
+[files]
+extend-exclude = [
+	"**.svg",
+	"**.png",
+	"**.lock",
+	"go.sum",
+	"go.mod",
+	# These files contain base64 strings that confuse the detector
+	"**XService**.ts",
+	"**identity.go",
+	"**/*_test.go",
+	"**/*.test.tsx",
+	"**/pnpm-lock.yaml",
+	# pnpm patches of minified bundles contain short identifiers that look like typos
+	"site/patches/**",
+	"tailnet/testdata/**",
+	"site/src/pages/SetupPage/countries.tsx",
+	# Generated upstream emoji names and Unicode code points are not authored prose.
+	"site/src/theme/emojiDescriptionsGenerated.json",
+	"provisioner/terraform/testdata/**",
+	"coderd/azureidentity/roots_darwin.go",
+	"coderd/azureidentity/azureidentity.go",
+	# notifications' golden files confuse the detector because of quoted-printable encoding
+	"coderd/notifications/testdata/**",
+	# migration reporter golden files contain sloghuman's [erro] level label
+	"coderd/database/migrations/testdata/reporter/**",
+	"agent/agentcontainers/testdata/devcontainercli/**",
+	# aibridge fixtures contain truncated streaming chunks that look like typos
+	"aibridge/fixtures/**",
+	# go-vcr cassettes contain real API responses with 3rd-party content
+	"coderd/externalauth/gitprovider/testdata/**",
+]

@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+#
+# Pre-push hook that tests and vets Go packages changed by this push.
+# Set CODERDEV_HOOK_SKIP_PACKAGE_TESTS=1 to compile and vet without running
+# package tests. CI always runs the full Go and JavaScript suites.
+# Set CODERDEV_HOOK_RUN_ALL=1 to run make pre-push regardless of the skip flag.
+#
+# Opt in/out without modifying this file:
+#
+#   git config coder.pre-push true    # opt in
+#   git config coder.pre-push false   # opt out (overrides allowlist)
+#   git config --unset coder.pre-push # default (allowlist decides)
+#
+# Installation (worktree-compatible):
+#
+#   git config core.hooksPath scripts/githooks
+#
+# Bypass: git push --no-verify
+
+set -euo pipefail
+
+# Allowlist of developers who opt in to pre-push checks by default.
+# Matched against CODER_WORKSPACE_OWNER_NAME.
+ALLOWLIST=(
+	mafredri
+	johnstcn
+)
+
+cd "$(git rev-parse --show-toplevel)"
+
+# Unset all repo-local Git env vars, not just GIT_DIR. In linked
+# worktrees the hook inherits variables like GIT_COMMON_DIR and
+# GIT_INDEX_FILE that confuse child processes (notably Go's VCS
+# stamping, which shells out to git and gets exit status 128).
+# Process substitution (not a pipe) so unset runs in the current shell.
+while IFS= read -r var; do
+	unset "$var"
+done < <(git rev-parse --local-env-vars)
+
+# In linked worktrees, set worktree-scoped hooksPath to override shared config.
+if [[ "$(git rev-parse --git-dir)" != "$(git rev-parse --git-common-dir)" ]]; then
+	git config --worktree core.hooksPath scripts/githooks
+fi
+
+# Drain stdin before any early exits so git doesn't see a
+# broken pipe. The push refs are used later for classification.
+push_refs=()
+while read -r local_ref local_oid remote_ref remote_oid; do
+	push_refs+=("$local_ref $local_oid $remote_ref $remote_oid")
+done
+
+# Explicit opt-in/opt-out via git config (overrides allowlist).
+run=false
+opt_in=$(git config --type=bool coder.pre-push 2>/dev/null || true)
+if [[ $opt_in == true ]]; then
+	run=true
+elif [[ $opt_in == false ]]; then
+	# Explicit opt-out, skip everything including hint.
+	exit 0
+fi
+
+# Check allowlist.
+if ! $run; then
+	owner=${CODER_WORKSPACE_OWNER_NAME:-}
+	for allowed in "${ALLOWLIST[@]}"; do
+		if [[ $owner == "$allowed" ]]; then
+			run=true
+			break
+		fi
+	done
+fi
+
+rc=0
+if $run; then
+	zero="0000000000000000000000000000000000000000"
+	head=$(git rev-parse --verify HEAD 2>/dev/null || true)
+	for entry in "${push_refs[@]}"; do
+		read -r _local_ref local_oid remote_ref _remote_oid <<<"$entry"
+		if [[ $remote_ref == refs/heads/* && $local_oid != "$zero" && $local_oid != "$head" ]]; then
+			printf 'pre-push: warning: the commit being pushed to %s is not checked out; local checks run against the current checkout.\n' "$remote_ref" >&2
+		fi
+	done
+	if [[ ${CODERDEV_HOOK_RUN_ALL:-} == 1 || ${CODER_HOOK_RUN_ALL:-} == 1 ]]; then
+		make pre-push || rc=$?
+	else
+		declare -A seen_packages=()
+		packages=()
+		fallback=false
+		for entry in "${push_refs[@]}"; do
+			read -r _local_ref local_oid _remote_ref remote_oid <<<"$entry"
+			if [[ $local_oid == "$zero" ]]; then
+				continue
+			fi
+			if [[ $remote_oid == "$zero" ]]; then
+				base=$(git merge-base "$local_oid" origin/main 2>/dev/null || true)
+				if [[ -z $base ]]; then
+					fallback=true
+					break
+				fi
+			else
+				base="$remote_oid"
+			fi
+			if ! git cat-file -e "$base^{commit}" 2>/dev/null || ! git cat-file -e "$local_oid^{commit}" 2>/dev/null; then
+				fallback=true
+				break
+			fi
+			# Treat a move as deletion plus addition so both packages are checked.
+			mapfile -d '' -t files < <(git diff --no-renames --name-only --diff-filter=ACMD -z "$base" "$local_oid")
+			for file in "${files[@]}"; do
+				case "$file" in
+				go.mod | go.sum)
+					fallback=true
+					break
+					;;
+				*.go)
+					if [[ $file == */testdata/* || $file == testdata/* ]]; then
+						continue
+					fi
+					pkg_dir=$(dirname "$file")
+					if [[ ! -d $pkg_dir ]] || ! compgen -G "$pkg_dir/*.go" >/dev/null; then
+						continue
+					fi
+					# make test interpolates TEST_PACKAGES into its recipe. Pass only Go import path characters.
+					if [[ ! $pkg_dir =~ ^[a-zA-Z0-9._/+~-]+$ ]]; then
+						printf 'pre-push: invalid Go package directory: %q\n' "$pkg_dir" >&2
+						exit 1
+					fi
+					pkg="./$pkg_dir"
+					if [[ -z ${seen_packages[$pkg]+x} ]]; then
+						seen_packages[$pkg]=1
+						packages+=("$pkg")
+					fi
+					;;
+				esac
+			done
+			if $fallback; then
+				break
+			fi
+		done
+		if $fallback; then
+			echo "pre-push: shared dependencies or unknown diff; running the full check"
+			make pre-push || rc=$?
+		elif [[ ${#packages[@]} -gt 0 ]]; then
+			test_args=(test "TEST_PACKAGES=${packages[*]}")
+			if [[ ${CODERDEV_HOOK_SKIP_PACKAGE_TESTS:-} == 1 ]]; then
+				echo "pre-push: compiling and vetting ${packages[*]} (package tests skipped)"
+				test_args+=('RUN=^$')
+			else
+				echo "pre-push: testing and vetting ${packages[*]}"
+			fi
+			make "${test_args[@]}" || rc=$?
+			if [[ $rc -eq 0 ]]; then
+				go vet -tags=testsmallbatch "${packages[@]}" || rc=$?
+			fi
+		else
+			echo "pre-push: no Go packages changed; full tests run in CI"
+		fi
+	fi
+fi
+
+# CI runs the exhaustive checks; remind agents to follow up on failures.
+echo "Hint: If you're an AI agent creating a PR, monitor CI and iterate on failures until all checks pass."
+
+exit "$rc"

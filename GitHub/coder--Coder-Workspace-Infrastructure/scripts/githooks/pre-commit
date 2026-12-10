@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+#
+# Pre-commit hook that formats staged files and checks their syntax.
+# Full generation, lint, and builds run in CI or on demand with
+# CODERDEV_HOOK_RUN_ALL=1.
+#
+# Opt in/out without modifying this file:
+#
+#   git config coder.pre-commit true    # opt in
+#   git config coder.pre-commit false   # opt out (overrides allowlist)
+#   git config --unset coder.pre-commit # default (allowlist decides)
+#
+# Installation (worktree-compatible):
+#
+#   git config core.hooksPath scripts/githooks
+#
+# Bypass: git commit --no-verify
+
+set -euo pipefail
+
+# Allowlist of developers who opt in to pre-commit checks by default.
+# Matched against CODER_WORKSPACE_OWNER_NAME.
+ALLOWLIST=(
+	mafredri
+	johnstcn
+)
+
+cd "$(git rev-parse --show-toplevel)"
+
+# Unset all repo-local Git env vars, not just GIT_DIR. In linked
+# worktrees the hook inherits variables like GIT_COMMON_DIR and
+# GIT_INDEX_FILE that confuse child processes (notably Go's VCS
+# stamping, which shells out to git and gets exit status 128).
+# Process substitution (not a pipe) so unset runs in the current shell.
+while IFS= read -r var; do
+	unset "$var"
+done < <(git rev-parse --local-env-vars)
+
+# In linked worktrees, set worktree-scoped hooksPath to override shared config.
+if [[ "$(git rev-parse --git-dir)" != "$(git rev-parse --git-common-dir)" ]]; then
+	git config --worktree core.hooksPath scripts/githooks
+fi
+
+# Explicit opt-in/opt-out via git config (overrides allowlist).
+run=false
+opt_in=$(git config --type=bool coder.pre-commit 2>/dev/null || true)
+if [[ $opt_in == true ]]; then
+	run=true
+elif [[ $opt_in == false ]]; then
+	# Explicit opt-out, skip everything including hint.
+	exit 0
+fi
+
+# Check allowlist.
+if ! $run; then
+	owner=${CODER_WORKSPACE_OWNER_NAME:-}
+	for allowed in "${ALLOWLIST[@]}"; do
+		if [[ $owner == "$allowed" ]]; then
+			run=true
+			break
+		fi
+	done
+fi
+
+if ! $run; then
+	echo "pre-commit: checks disabled, opt in with: git config coder.pre-commit true"
+	exit 0
+fi
+
+if [[ ${CODERDEV_HOOK_RUN_ALL:-} == 1 || ${CODER_HOOK_RUN_ALL:-} == 1 ]]; then
+	exec make pre-commit
+fi
+
+mapfile -d '' -t staged < <(git diff --cached --name-only --diff-filter=ACMR -z)
+if [[ ${#staged[@]} -eq 0 ]]; then
+	echo "pre-commit: no staged changes, skipping"
+	exit 0
+fi
+
+./scripts/format_files.sh --hook "${staged[@]}"
+generate=false
+for file in "${staged[@]}"; do
+	case "$file" in
+	*.sql | *.proto) generate=true ;;
+	esac
+done
+if $generate; then
+	make gen
+fi
+
+make lint/emdash
+git diff --cached --check
+untracked=$(git ls-files --others --exclude-standard)
+if [[ -n $untracked ]]; then
+	printf 'pre-commit: warning: untracked files will not be committed:\n%s\n' "$untracked" >&2
+fi
+if ! git diff --quiet; then
+	echo 'pre-commit: review unstaged changes with git diff and stage the intended edits before retrying.' >&2
+	exit 1
+fi
+
+echo "pre-commit: fast checks passed (run make pre-commit for the full local check)"

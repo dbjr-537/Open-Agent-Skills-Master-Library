@@ -1,0 +1,16 @@
+{
+  "coderd_insights_applications_usage_seconds[connection_method=ssh,display_name=Cursor,organization_name=coder,slug=cursor,template_name=golden-template]": 60,
+  "coderd_insights_applications_usage_seconds[connection_method=ssh,display_name=future_ide,organization_name=coder,slug=future_ide,template_name=golden-template]": 60,
+  "coderd_insights_applications_usage_seconds[connection_method=ssh,display_name=JetBrains,organization_name=coder,slug=jetbrains,template_name=golden-template]": 60,
+  "coderd_insights_applications_usage_seconds[connection_method=port_forwarding,display_name=Port Forwarding,organization_name=coder,slug=port_forwarding,template_name=golden-template]": 60,
+  "coderd_insights_applications_usage_seconds[connection_method=ssh,display_name=SSH,organization_name=coder,slug=ssh,template_name=golden-template]": 60,
+  "coderd_insights_applications_usage_seconds[connection_method=ssh,display_name=VS Code,organization_name=coder,slug=vscode,template_name=golden-template]": 60,
+  "coderd_insights_applications_usage_seconds[connection_method=ssh,display_name=Zed,organization_name=coder,slug=zed,template_name=golden-template]": 60,
+  "coderd_insights_applications_usage_seconds[connection_method=workspace_app,display_name=Golden Slug,organization_name=coder,slug=golden-slug,template_name=golden-template]": 180,
+  "coderd_insights_parameters[organization_name=coder,parameter_name=first_parameter,parameter_type=string,parameter_value=Foobar,template_name=golden-template]": 1,
+  "coderd_insights_parameters[organization_name=coder,parameter_name=first_parameter,parameter_type=string,parameter_value=Baz,template_name=golden-template]": 1,
+  "coderd_insights_parameters[organization_name=coder,parameter_name=second_parameter,parameter_type=bool,parameter_value=true,template_name=golden-template]": 2,
+  "coderd_insights_parameters[organization_name=coder,parameter_name=third_parameter,parameter_type=number,parameter_value=789,template_name=golden-template]": 1,
+  "coderd_insights_parameters[organization_name=coder,parameter_name=third_parameter,parameter_type=number,parameter_value=999,template_name=golden-template]": 1,
+  "coderd_insights_templates_active_users[organization_name=coder,template_name=golden-template]": 1
+}

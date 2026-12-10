@@ -1,0 +1,32 @@
+coder v0.0.0-devel
+
+USAGE:
+  coder ping [flags] <workspace>
+
+  Ping a workspace
+
+OPTIONS:
+  -c, --column [workspace|total|successful|min|avg|max|variance] (default: workspace,total,successful,min,avg,max,variance)
+          Columns to display in table output.
+
+  -n, --num int
+          Specifies the number of pings to perform. By default, pings will
+          continue until interrupted. Required with --output json.
+
+  -o, --output table|json (default: table)
+          Output format.
+
+      --time bool
+          Show the response time of each pong in local time.
+
+  -t, --timeout duration (default: 5s)
+          Specifies how long to wait for a ping to complete.
+
+      --utc bool
+          Show the response time of each pong in UTC (implies --time).
+
+      --wait duration (default: 1s)
+          Specifies how long to wait between pings.
+
+———
+Run `coder --help` for a list of global options.

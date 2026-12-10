@@ -1,0 +1,136 @@
+import { MoonIcon, RefreshCwOffIcon } from "lucide-react";
+import { templates } from "#/api/queries/templates";
+import type { WorkspaceStatus } from "#/api/typesGenerated";
+import { Avatar } from "#/components/Avatar/Avatar";
+import type { FilterOption } from "#/components/Filter/FilterCombobox/types";
+import { StatusIndicatorDot } from "#/components/StatusIndicator/StatusIndicator";
+import { variantByStatusType } from "#/modules/workspaces/WorkspaceStatusIndicator/WorkspaceStatusIndicator";
+import type { OptionsQueryClient } from "#/utils/filters";
+import { getDisplayWorkspaceStatus } from "#/utils/workspace";
+
+const STATUS_OPTIONS: WorkspaceStatus[] = [
+	"running",
+	"stopped",
+	"failed",
+	"pending",
+];
+
+export const getStatusFilterOptions = async (
+	query: string,
+): Promise<FilterOption[]> => {
+	const normalized = query.trim().toLowerCase();
+	const options = STATUS_OPTIONS.map((status) => {
+		const display = getDisplayWorkspaceStatus(status);
+		return {
+			label: display.text,
+			value: status,
+			startIcon: (
+				<StatusIndicatorDot
+					variant={variantByStatusType[display.type]}
+					size="md"
+				/>
+			),
+		} satisfies FilterOption;
+	});
+
+	if (normalized.length === 0) {
+		return options;
+	}
+
+	return options.filter(
+		(option) =>
+			option.label.toLowerCase().includes(normalized) ||
+			option.value.toLowerCase().includes(normalized),
+	);
+};
+
+export const getTemplateFilterOptions = async (
+	query: string,
+	queryClient: OptionsQueryClient,
+): Promise<FilterOption[]> => {
+	// Fetch through the shared `templates` query so the dropdown and the page's
+	// own template list read from one cache instead of diverging.
+	const allTemplates = await queryClient.fetchQuery(templates());
+	const normalized = query.trim().toLowerCase();
+	const filtered =
+		normalized.length === 0
+			? allTemplates
+			: allTemplates.filter(
+					(template) =>
+						template.name.toLowerCase().includes(normalized) ||
+						template.display_name.toLowerCase().includes(normalized),
+				);
+
+	return filtered.map((template) => ({
+		label: template.display_name || template.name,
+		value: template.name,
+		startIcon: (
+			<Avatar
+				size="sm"
+				variant="icon"
+				src={template.icon}
+				fallback={template.display_name || template.name}
+			/>
+		),
+	}));
+};
+
+type AttributeDefinition = {
+	label: string;
+	value: string;
+	icon: React.ReactNode;
+	/** Hidden when the deployment lacks the entitlement gating this attribute. */
+	requiresDormantEntitlement: boolean;
+};
+
+const ATTRIBUTE_DEFINITIONS: readonly AttributeDefinition[] = [
+	{
+		label: "Outdated",
+		value: "outdated",
+		icon: <RefreshCwOffIcon />,
+		requiresDormantEntitlement: false,
+	},
+	{
+		label: "Dormant",
+		value: "dormant",
+		icon: <MoonIcon />,
+		requiresDormantEntitlement: true,
+	},
+];
+
+/**
+ * Query keys the Attributes category owns, derived from its option definitions
+ * so a new attribute cannot commit a chip token the parser silently drops.
+ */
+export const ATTRIBUTE_CHIP_KEYS: readonly string[] = ATTRIBUTE_DEFINITIONS.map(
+	(attribute) => attribute.value,
+);
+
+/**
+ * Boolean workspace attributes exposed as a single "Attributes" category. Each
+ * option commits its own `key:true` chip (e.g. `outdated:true`) rather than a
+ * shared `attribute:` key, matching the backend workspace search filters.
+ */
+export const getAttributeFilterOptions = async (
+	query: string,
+	options: Readonly<{ canFilterDormant: boolean }>,
+): Promise<FilterOption[]> => {
+	const normalized = query.trim().toLowerCase();
+
+	return ATTRIBUTE_DEFINITIONS.filter(
+		(attribute) =>
+			!attribute.requiresDormantEntitlement || options.canFilterDormant,
+	)
+		.filter(
+			(attribute) =>
+				normalized.length === 0 ||
+				attribute.label.toLowerCase().includes(normalized) ||
+				attribute.value.toLowerCase().includes(normalized),
+		)
+		.map((attribute) => ({
+			label: attribute.label,
+			value: attribute.value,
+			token: `${attribute.value}:true`,
+			startIcon: attribute.icon,
+		}));
+};

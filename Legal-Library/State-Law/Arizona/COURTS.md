@@ -1,31 +1,34 @@
-# Arizona Courts and Litigation Sources
+# Arizona Courts, Opinions, and Litigation Materials
 
-## Judicial system
+## Official judicial portal
 - Arizona Judicial Branch: https://www.azcourts.gov/
-- Arizona Supreme Court: https://www.azcourts.gov/azsupremecourt
-- Arizona Court of Appeals, Division One: https://www.azcourts.gov/coa1
-- Arizona Court of Appeals, Division Two: https://www.azcourts.gov/coa2
-- Superior Courts: county-level general-jurisdiction trial courts; directory through the Judicial Branch.
-- Justice Courts and Municipal Courts: limited-jurisdiction courts; check enabling statutes, local rules, and venue.
-- Federal courts: District of Arizona, https://www.azd.uscourts.gov/; Ninth Circuit, https://www.ca9.uscourts.gov/.
+- Opinions: https://www.azcourts.gov/opinions/
+- Legal references and court rules: https://www.azcourts.gov/selfservicecenter/Resources/Understanding-Legal-References/Sources-of-Law
+- Court of Appeals Division One: https://www.azcourts.gov/coa1
+- Court of Appeals Division Two: https://www.azcourts.gov/coa2
 
-## Opinions and case research
-Use official court opinion repositories first. Capture court, docket number, decision date, publication status, subsequent history, mandate, rehearing, review/certiorari history, and cited authorities. Distinguish precedential published opinions from memorandum decisions and other nonprecedential dispositions under applicable rules.
-- Arizona Supreme Court and Court of Appeals opinions: https://www.azcourts.gov/
-- Arizona State Library legal resources: https://azlibrary.gov/starl/legal-resources
-- Maricopa County Law Library Resource Center: https://superiorcourt.maricopa.gov/llrc/arizona-laws-and-regulations/
+## State court structure
+Arizona's statewide court system includes the Arizona Supreme Court, Court of Appeals (Divisions One and Two), Superior Courts in each county, Justice Courts, and Municipal Courts. Use the Judicial Branch's current directory and court-specific pages to confirm jurisdiction, venue, local rules, filing procedures, calendars, and available records.
 
-## Court rules and procedure
-Collect current and historical versions of Arizona Rules of Civil Procedure, Criminal Procedure, Evidence, Family Law Procedure, Probate Procedure, Protective Order Procedure, Justice Court rules, appellate procedure, juvenile procedure, special actions, and attorney conduct rules. Official statewide rules are published through the Arizona Judicial Branch: https://www.azcourts.gov/
+## Materials to collect
+1. Supreme Court opinions, orders, and administrative orders.
+2. Published and unpublished Court of Appeals decisions, with precedential status clearly marked.
+3. Superior Court local rules, administrative orders, forms, and available decisions.
+4. Justice and municipal court rules, ordinances, procedures, and forms.
+5. Arizona Rules of Civil Procedure, Criminal Procedure, Evidence, Family Law Procedure, Probate Procedure, Juvenile Procedure, Appellate Procedure, and applicable specialty rules.
+6. Judicial conduct, attorney discipline, admission, and professional responsibility materials.
+7. Dockets, minute entries, case records, and filing-system documentation where publicly accessible.
 
-## Trial-court materials
-For each county, index superior court local rules, administrative orders, forms, fee schedules, calendars, clerk procedures, e-filing instructions, and public access portals. Municipal and justice court materials may be locally maintained and should be versioned independently.
+## Federal courts with Arizona jurisdiction
+- U.S. District Court for the District of Arizona: https://www.azd.uscourts.gov/
+- U.S. Bankruptcy Court for the District of Arizona: https://www.azb.uscourts.gov/
+- U.S. Court of Appeals for the Ninth Circuit: https://www.ca9.uscourts.gov/
 
-## Administrative adjudication
-Index Office of Administrative Hearings decisions and agency-specific contested-case decisions separately from judicial opinions. Record appeal deadlines, exhaustion requirements, review standard, record custodian, and confidentiality restrictions.
+Federal jurisdiction may overlap state law through federal statutes, regulations, constitutional claims, diversity jurisdiction, bankruptcy, immigration, and federal agency review.
 
-## Research cautions
-- Arizona is within the Ninth Circuit; federal decisions and federal statutes may govern issues alongside state law.
-- Check whether an appellate disposition is published and precedential before treating it as binding.
-- A docket entry or trial-court ruling is not equivalent to a published appellate holding.
-- Verify current rule text and amendments; do not rely on old forms or cached procedural instructions.
+## Research controls
+- Capture citation, docket number, court, decision date, publication status, subsequent history, and controlling jurisdiction.
+- Do not treat unpublished decisions as binding precedent unless applicable rules provide otherwise.
+- Check whether an opinion has been amended, withdrawn, depublished, vacated, or superseded.
+- Preserve court rules and local rules by effective date; filing rules can change independently of statutes.
+- Public access to case information is not equivalent to unrestricted access to every document or sealed record.

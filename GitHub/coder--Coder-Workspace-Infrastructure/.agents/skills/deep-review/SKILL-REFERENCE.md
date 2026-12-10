@@ -1,0 +1,5 @@
+# Deep Review Skill
+
+This reference records the purpose of Coder's upstream multi-reviewer code-review skill. It coordinates independent domain reviewers, cross-checks evidence and severity, identifies contradictions and convergent findings, and prepares a structured GitHub review with inline comments. It is intended for substantial multi-subsystem changes and requires an agent runtime capable of parallel subagents. The upstream methodology emphasizes evidence integrity, proportionality, prior-review tracking, and monitoring author responses.
+
+This is a short reference, not a full verbatim copy of the upstream skill or its supporting role prompts. Consult https://github.com/coder/coder/tree/main/.agents/skills/deep-review for the full source. Preserve Coder's attribution and AGPL-3.0 license when redistributing covered source.

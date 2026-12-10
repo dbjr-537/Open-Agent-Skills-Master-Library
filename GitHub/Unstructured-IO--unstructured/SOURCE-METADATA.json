@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/Unstructured-IO/unstructured",
+  "repository": "Unstructured-IO/unstructured",
+  "source_commit": "8bb649934823cc1f131aa12f34d54012a10f79d6",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "document-ai",
+  "import_method": "shallow-clone git-archive snapshot; upstream files retained",
+  "source_default_branch": "main"
+}\n

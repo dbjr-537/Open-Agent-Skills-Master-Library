@@ -27,7 +27,7 @@ These documents establish the collection structure and discovery starting points
 
 ## Current status
 
-The public repository is created and the initial source register and catalog files are in place. **Candidate sources listed in the register have not yet been imported.** Import status must reflect actual files present in this repository.
+The repository contains original catalog material and staged upstream imports. Most candidate sources remain catalogued only; the first robotics source import is recorded in [the import log](MASTER-CATALOG/IMPORT-LOG.md). Import status must reflect files actually present in this repository.
 
 See [MASTER-CATALOG/SOURCE-REGISTER.md](MASTER-CATALOG/SOURCE-REGISTER.md) and [MASTER-CATALOG/IMPORT-LOG.md](MASTER-CATALOG/IMPORT-LOG.md).
 
@@ -64,3 +64,11 @@ The new catalog and templates are local documentation and original starter mater
 - [AI skill evaluation framework](Research-and-Science/AI-SKILL-EVALUATION/README.md)
 - [Agentic RAG workflow template](Automation/Templates/AGENTIC-RAG-WORKFLOW.md)
 - [OCR benchmark and test plan](Research-and-Science/Document-Processing-OCR/BENCHMARK-AND-TEST-PLAN.md)
+
+
+## First robotics source import
+
+- [Gazebo ROS 2 project template — imported upstream source](GitHub/gazebosim--ros_gz_project_template/README.md)
+- [Import record, pinned revision and Apache-2.0 notice](GitHub/gazebosim--ros_gz_project_template/UPSTREAM-IMPORT-RECORD.md)
+
+The 30 text/configuration files from the pinned upstream tree were imported into a dedicated source folder. Their Git blob hashes match the upstream tree. This is a source transfer, not a build or safety validation.

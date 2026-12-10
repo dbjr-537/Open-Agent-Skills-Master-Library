@@ -1,0 +1,82 @@
+name: Sync Coder upstream into master library
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-coder-upstream.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-coder-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out master library
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Clone Coder upstream
+        run: |
+          git clone --depth 1 https://github.com/coder/coder.git /tmp/coder-upstream
+
+      - name: Sync source tree and identify oversized files
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="GitHub/coder--Coder-Workspace-Infrastructure"
+          mkdir -p "$target"
+          : > /tmp/coder-oversized-files.txt
+          while IFS= read -r -d '' file; do
+            size=$(stat -c '%s' "$file")
+            if (( size > 95000000 )); then
+              rel="${file#/tmp/coder-upstream/}"
+              printf '%s (%s bytes)\n' "$rel" "$size" >> /tmp/coder-oversized-files.txt
+              printf '%s\n' "$rel" >> /tmp/coder-excludes.txt
+            fi
+          done < <(find /tmp/coder-upstream -type f -not -path '*/.git/*' -print0)
+          touch /tmp/coder-excludes.txt
+          rsync -a --delete-delay \
+            --exclude='.git/' \
+            --exclude='SOURCE-METADATA.md' \
+            --exclude='.agents/skills/coder-agents-review/SKILL-REFERENCE.md' \
+            --exclude='.agents/skills/deep-review/SKILL-REFERENCE.md' \
+            --exclude-from=/tmp/coder-excludes.txt \
+            /tmp/coder-upstream/ "$target/"
+          cp /tmp/coder-oversized-files.txt "$target/OVERSIZED-FILES-REQUIRING-SEPARATE-TRANSFER.txt"
+          {
+            echo "# Coder upstream sync report"
+            echo
+            echo "- Source: https://github.com/coder/coder"
+            echo "- Branch: main (shallow snapshot; upstream Git history is not copied)"
+            echo "- Imported at: $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+            echo "- Files above the 95 MB safety threshold are listed in `OVERSIZED-FILES-REQUIRING-SEPARATE-TRANSFER.txt` and excluded from the Git commit."
+            echo "- Local master-library metadata and skill-reference notes are preserved."
+          } > "$target/UPSTREAM-SYNC-REPORT.md"
+
+      - name: Commit imported source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GitHub/coder--Coder-Workspace-Infrastructure
+          if git diff --cached --quiet; then
+            echo "No upstream changes to commit."
+          else
+            git commit -m "Import Coder upstream source snapshot"
+            git push
+          fi
+
+      - name: Preserve oversized files as a workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coder-oversized-upstream-files
+          path: /tmp/coder-oversized-files.txt
+          if-no-files-found: ignore

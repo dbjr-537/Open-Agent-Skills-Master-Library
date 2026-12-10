@@ -13,7 +13,7 @@ Expand the library beyond generative model repositories into complete, agent-ope
 | Project | Candidate role | Upstream / discovery reference | License and import status |
 |---|---|---|---|
 | HyperFrames | HTML/CSS/JS to deterministic MP4; agent skills, CLI and Studio | https://github.com/heygen-com/hyperframes | Upstream README identifies Apache-2.0. Candidate for source snapshot; verify current commit and preserve LICENSE. |
-| OpenMontage | Agentic end-to-end video production pipelines, tools and skills | https://github.com/onlinedigitalproject/openmontage | License not confirmed in this review. Inspect exact upstream repository, LICENSE, dependencies and asset policy before import. |
+| OpenMontage | Agentic end-to-end video production pipelines, tools and skills; README describes 12 pipelines, 100+ tools and 700+ skills/knowledge files | https://github.com/OpenMontageInc/OpenMontage | Upstream GitHub page identifies AGPL-3.0. License verified; review copyleft obligations and all third-party provider/assets before redistribution or deployment. Candidate for source snapshot after compliance review. |
 | Concat | Local-first multitrack editor; subtitles, TTS, effects and export | Discovery index: https://github.com/ZanePoe/awesome_ai_video_creation | Candidate only. Resolve canonical upstream repository and independently verify license. |
 | EffectCraft | Rust motion-design/compositing editor with effects, keyframes and render queue | Discovery index: https://github.com/ZanePoe/awesome_ai_video_creation | Index reports MIT OR Apache-2.0; upstream license and repository identity still require verification. |
 | Jellyfish | AI short-drama production workbench; script, storyboard, assets and shots | Discovery index: https://github.com/ZanePoe/awesome_ai_video_creation | Candidate only; resolve upstream and verify code, model and asset terms separately. |
@@ -70,6 +70,7 @@ This document adds research candidates only. HyperFrames is independently identi
 ## Source references
 
 - HyperFrames upstream: https://github.com/heygen-com/hyperframes
+- OpenMontage upstream: https://github.com/OpenMontageInc/OpenMontage (AGPL-3.0; includes multiple agent instructions, skills, pipeline definitions, tools, schemas and tests)
 - Video ecosystem index: https://github.com/ZanePoe/awesome_ai_video_creation
 - Task-indexed toolkit: https://github.com/romanticamaj/awesome-video-toolkit
 - Video skills index: https://github.com/AaronAust1n/awesome-video-skills

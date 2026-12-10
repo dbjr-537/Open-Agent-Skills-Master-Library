@@ -135,3 +135,12 @@ See [Nanotechnology, Superconductivity, AI Materials Discovery & Robotics Simula
 ## Battery systems, semiconductor design, humanoid control & scientific agents — December 9, 2026
 
 See [Battery Systems, Semiconductor Design, Humanoid Control & Scientific Agents — Research Pass 11](BATTERY-SEMICONDUCTOR-HUMANOID-CONTROL-SCIENTIFIC-AGENTS-PASS-11.md). Adds BattMo, PyBOP and liionpack battery simulation; OpenROAD and OpenLane semiconductor design; ROS 2 control, OCS2, Pinocchio and Drake robotics; and scientific-agent discovery leads. Exact upstream licenses fetched for PyBOP (BSD-3-Clause), liionpack (MIT), OpenROAD (BSD-3-Clause), OpenLane (Apache-2.0), OCS2 (BSD-3-Clause), Pinocchio (BSD-2-Clause), Drake (BSD-3-Clause), and BattMo's GitHub listing (GPL-3.0). ROS 2 control README advertises Apache-2.0. PDKs, model weights, datasets, robot assets and third-party dependencies remain separate rights checks. No third-party source trees, PDKs, datasets, weights or robot assets imported.
+
+
+## Verified robotics source import — December 10, 2026
+
+| Source project | Upstream revision | License observed | Import status | Local location |
+|---|---|---|---|---|
+| Gazebo ROS 2 project template | https://github.com/gazebosim/ros_gz_project_template @ `535ed4b365dadacc4bfedfa2260ad253feea91bd` | Apache-2.0; upstream LICENSE retained | **Imported** — 30/30 upstream text/configuration files from the recursive tree; file blob hashes match upstream | `GitHub/gazebosim--ros_gz_project_template/` |
+
+This import is a source-tree transfer only. It has not been built, tested, security-reviewed or validated against physical hardware. See the in-folder import record. The next robotics candidates remain catalogued only.

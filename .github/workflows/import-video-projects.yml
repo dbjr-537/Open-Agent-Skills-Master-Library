@@ -1,0 +1,73 @@
+name: Import eligible video production projects
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-video-projects.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-video-projects
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out library
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Fetch public upstream source snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="GenAI-Media/Video/AI-VIDEO-CREATION-MASTER-LIBRARY/Projects"
+          mkdir -p "$root"
+          import_project() {
+            local repo="$1"
+            local dest="$2"
+            local upstream="/tmp/upstream"
+            rm -rf "$upstream"
+            GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 --filter=blob:none "https://github.com/$repo.git" "$upstream"
+            local sha
+            sha="$(git -C "$upstream" rev-parse HEAD)"
+            local branch
+            branch="$(git -C "$upstream" branch --show-current || true)"
+            mkdir -p "$root/$dest"
+            rsync -a --delete-delay               --exclude='.git/'               --exclude='node_modules/'               --exclude='venv/'               --exclude='.venv/'               --exclude='__pycache__/'               --exclude='.env'               --exclude='.env.*'               --exclude='*.pem'               --exclude='*.key'               "$upstream/" "$root/$dest/"
+            cat > "$root/$dest/MASTER-LIBRARY-SOURCE-METADATA.md" <<EOF
+          # Upstream source snapshot
+
+          - Upstream: https://github.com/$repo
+          - Source commit: $sha
+          - Source branch: $branch
+          - Imported date: $(date -u +'%Y-%m-%d')
+          - Method: shallow public Git clone; upstream Git history is not included.
+          - Git LFS: smudge disabled; large media/model payloads may remain as LFS pointer files.
+          - Security: source was copied, not executed or tested by this workflow.
+          - License: consult the upstream LICENSE and all model/data/asset terms before reuse.
+          EOF
+          }
+          import_project "heygen-com/hyperframes" "heygen-com--hyperframes"
+          import_project "ManimCommunity/manim" "ManimCommunity--manim"
+          import_project "motion-canvas/motion-canvas" "motion-canvas--motion-canvas"
+
+      - name: Commit imported source snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GenAI-Media/Video/AI-VIDEO-CREATION-MASTER-LIBRARY/Projects
+          if git diff --cached --quiet; then
+            echo "No upstream changes to commit."
+          else
+            git commit -m "Import eligible video production source snapshots"
+            git push
+          fi

@@ -17,6 +17,7 @@ permissions:
 concurrency:
   group: rights-aware-bulk-import-${{ github.ref }}
   cancel-in-progress: false
+  queue: max
 jobs:
   import:
     if: ${{ github.event_name == 'push' || inputs.confirm_import == 'IMPORT' }}

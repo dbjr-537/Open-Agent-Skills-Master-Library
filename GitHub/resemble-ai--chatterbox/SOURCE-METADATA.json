@@ -1,0 +1,12 @@
+{
+  "upstream": "https://github.com/resemble-ai/chatterbox",
+  "repository": "resemble-ai/chatterbox",
+  "source_commit": "ab55923c27757c90cfcc407baa57dc25a7d25217",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "speech-generation",
+  "import_method": "shallow-clone git-archive snapshot; upstream text and source files retained",
+  "source_default_branch": "master",
+  "omitted_lfs_assets": [],
+  "omitted_lfs_asset_count": 0
+}

@@ -1,0 +1,12 @@
+{
+  "upstream": "https://github.com/node-red/node-red",
+  "repository": "node-red/node-red",
+  "source_commit": "74e5baae25d17a706f1b0220304e8d2915ef07c6",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "category": "workflow-automation",
+  "import_method": "shallow-clone git-archive snapshot; upstream text and source files retained",
+  "source_default_branch": "main",
+  "omitted_lfs_assets": [],
+  "omitted_lfs_asset_count": 0
+}

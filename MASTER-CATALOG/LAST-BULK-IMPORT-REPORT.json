@@ -5,6 +5,18 @@
       "license": "MIT",
       "commit": "8e6a1c11b8f869f066a8331f6c53975480946aee",
       "omitted_lfs_assets": 0
+    },
+    {
+      "repository": "node-red/node-red",
+      "license": "Apache-2.0",
+      "commit": "74e5baae25d17a706f1b0220304e8d2915ef07c6",
+      "omitted_lfs_assets": 0
+    },
+    {
+      "repository": "resemble-ai/chatterbox",
+      "license": "MIT",
+      "commit": "ab55923c27757c90cfcc407baa57dc25a7d25217",
+      "omitted_lfs_assets": 0
     }
   ],
   "skipped": [
@@ -119,6 +131,394 @@
     {
       "repository": "n8n-io/n8n",
       "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "microsoft/playwright",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "chroma-core/chroma",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "qdrant/qdrant",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "milvus-io/milvus",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "weaviate/weaviate",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "facebookresearch/faiss",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "Unstructured-IO/unstructured",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "docling-project/docling",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "comfyanonymous/ComfyUI",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "openai/whisper",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "ggml-org/whisper.cpp",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "Aider-AI/aider",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "continuedev/continue",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "cline/cline",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "RooVetGit/Roo-Code",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "TabbyML/tabby",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "SWE-agent/SWE-agent",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "All-Hands-AI/OpenHands",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "anomalyco/opencode",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "modelcontextprotocol/servers",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "langfuse/langfuse",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "Arize-ai/phoenix",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "comet-ml/opik",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "openlit/openlit",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "agno-agi/agno",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "pydantic/pydantic-ai",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "stanfordnlp/dspy",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "deepset-ai/haystack",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "run-llama/llama_deploy",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "microsoft/graphrag",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "instructor-ai/instructor",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "guidance-ai/guidance",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "dottxt-ai/outlines",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "vercel/ai",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "mastra-ai/mastra",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "mlflow/mlflow",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "wandb/wandb",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "ray-project/ray",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "astral-sh/uv",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "astral-sh/ruff",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "pytest-dev/pytest",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "jupyter/notebook",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "ipython/ipython",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "pallets/flask",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "encode/httpx",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "psf/requests",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "huggingface/datasets",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "huggingface/tokenizers",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "huggingface/accelerate",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "huggingface/evaluate",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "openai/openai-agents-python",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "google/adk-python",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "microsoft/markitdown",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "microsoft/TypeChat",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "Significant-Gravitas/AutoGPT",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "geekan/MetaGPT",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "mindsdb/mindsdb",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "block/goose",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "plandex-ai/plandex",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "langchain-ai/open-swe",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "VoltAgent/voltagent",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "TEN-framework/ten-framework",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "bytedance/UI-TARS-desktop",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "nanobrowser/nanobrowser",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "danny-avila/LibreChat",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "eosphoros-ai/DB-GPT",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "botpress/botpress",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "nomic-ai/gpt4all",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "InternLM/lmdeploy",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "NVIDIA/TensorRT-LLM",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "huggingface/text-generation-inference",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "OpenBMB/MiniCPM",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "OpenGVLab/InternVL",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "QwenLM/Qwen3",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "deepseek-ai/DeepSeek-R1",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "microsoft/onnxruntime",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "NVIDIA/NeMo",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "bitsandbytes-foundation/bitsandbytes",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "AutoGPTQ/AutoGPTQ",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "Dao-AILab/flash-attention",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "Lightning-AI/pytorch-lightning",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "pytorch/pytorch",
+      "reason": "license not on allowlist: NOASSERTION"
+    },
+    {
+      "repository": "tensorflow/tensorflow",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "keras-team/keras",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "scikit-learn/scikit-learn",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "opencv/opencv",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "ultralytics/ultralytics",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "PaddlePaddle/PaddleOCR",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "JaidedAI/EasyOCR",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "SYSTRAN/faster-whisper",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "coqui-ai/TTS",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "myshell-ai/OpenVoice",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "RVC-Project/Retrieval-based-Voice-Conversion-WebUI",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "facebookresearch/audiocraft",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "RVC-Boss/GPT-SoVITS",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "invoke-ai/InvokeAI",
+      "reason": "already imported with source metadata"
+    },
+    {
+      "repository": "huginn/huginn",
+      "reason": "quarantined: secret-scanning/push-protection review required"
     }
   ],
   "failed": []

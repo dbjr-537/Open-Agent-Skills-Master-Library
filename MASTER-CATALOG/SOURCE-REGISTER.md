@@ -135,3 +135,8 @@ See [Nanotechnology, Superconductivity, AI Materials Discovery & Robotics Simula
 ## Battery systems, semiconductor design, humanoid control & scientific agents — December 9, 2026
 
 See [Battery Systems, Semiconductor Design, Humanoid Control & Scientific Agents — Research Pass 11](BATTERY-SEMICONDUCTOR-HUMANOID-CONTROL-SCIENTIFIC-AGENTS-PASS-11.md). Adds BattMo, PyBOP and liionpack battery simulation; OpenROAD and OpenLane semiconductor design; ROS 2 control, OCS2, Pinocchio and Drake robotics; and scientific-agent discovery leads. Exact upstream licenses fetched for PyBOP (BSD-3-Clause), liionpack (MIT), OpenROAD (BSD-3-Clause), OpenLane (Apache-2.0), OCS2 (BSD-3-Clause), Pinocchio (BSD-2-Clause), Drake (BSD-3-Clause), and BattMo's GitHub listing (GPL-3.0). ROS 2 control README advertises Apache-2.0. PDKs, model weights, datasets, robot assets and third-party dependencies remain separate rights checks. No third-party source trees, PDKs, datasets, weights or robot assets imported.
+
+
+## Humanoid open hardware, embodied AI & autonomous scientific research — December 10, 2026
+
+See [Humanoid Open Hardware, Embodied AI & Autonomous Scientific Research — Research Pass 12](HUMANOID-OPEN-HARDWARE-EMBODIED-AI-SCIENTIFIC-RESEARCH-PASS-12.md). Adds RP1 full-stack humanoid hardware/software/learning platform (root GPL-3.0), HoloMotion whole-body humanoid motion research (root Apache-2.0; checkpoints/data separate), OpenLoong dynamics control (README inspected; no root LICENSE found, metadata-only), CMBAgent autonomous research harness (root MIT), and IHP Open PDK (root Apache-2.0; README says early-access/preview and not production-intended). No upstream source trees, CAD, electronics, robot assets, datasets, model weights or binaries imported.

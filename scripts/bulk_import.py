@@ -56,7 +56,7 @@ def main():
                 with tarfile.open(archive,"r:") as tf:
                     tf.extractall(path=staging,filter="data")
             provenance={"upstream":meta.get("html_url"),"repository":repo,"source_commit":rev,"license_spdx":lic,"license_name":(meta.get("license") or {}).get("name"),"category":item.get("category"),"import_method":"shallow-clone git-archive snapshot; upstream files retained","source_default_branch":meta.get("default_branch")}
-            (staging/"SOURCE-METADATA.json").write_text(json.dumps(provenance,indent=2)+"\\n")
+            (staging/"SOURCE-METADATA.json").write_text(json.dumps(provenance,indent=2)+chr(10))
             os.replace(staging,folder)
             imported.append({"repository":repo,"license":lic,"commit":rev})
         except Exception as e:

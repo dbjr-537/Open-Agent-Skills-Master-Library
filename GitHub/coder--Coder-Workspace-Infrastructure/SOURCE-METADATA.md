@@ -2,31 +2,45 @@
 
 - **Upstream project:** Coder
 - **Upstream repository:** https://github.com/coder/coder
-- **Official website:** https://coder.com/solutions/workspaces
-- **Default branch:** main
-- **Upstream license:** GNU Affero General Public License v3.0 (AGPL-3.0), as shown by the upstream repository.
-- **Local folder name:** Coder-Workspace-Infrastructure
-- **Source-preserving folder convention:** GitHub/coder--Coder-Workspace-Infrastructure/
+- **Official workspace page:** https://coder.com/solutions/workspaces
+- **Upstream default branch:** main
+- **Upstream snapshot tree:** `5805dc0d61e031c1093bb1e6d3225d8cf487067a`
+- **Upstream license:** AGPL-3.0 for the main project; preserve `LICENSE.enterprise` and verify its separate terms before use.
+- **Local folder:** `GitHub/coder--Coder-Workspace-Infrastructure/`
 
-## Project scope
+## Import status: partial
 
-Coder is a self-hosted platform for cloud development environments and AI coding-agent workspaces. Its upstream repository includes the platform source and related development, deployment, documentation, and integration assets.
+Eight upstream root files have been copied into this folder, preserving their original names and contents:
 
-## Planned intake scope
+- `README.md`
+- `LICENSE`
+- `LICENSE.enterprise`
+- `CONTRIBUTING.md`
+- `SECURITY.md`
+- `CODE_OF_CONDUCT.md`
+- `AGENTS.md`
+- `CLAUDE.md`
 
-Where covered by the upstream license and any applicable component-specific terms, the intended import scope is the complete upstream repository tree, including source code, scripts, docs, examples, workspace templates, configuration, tests, build/deployment assets, and notices. Preserve the upstream directory structure and all license/copyright/NOTICE files. Review Git LFS objects, submodules, generated/binary assets, bundled dependencies, and separately licensed components individually.
+A complete upstream tree inventory is recorded in `UPSTREAM-TREE-INVENTORY.csv`.
 
-## Import status
+The upstream snapshot contains 14,915 tree entries: 13,652 files and 1,263 directories, with approximately 188,660,874 bytes of file content. The inventory is complete for the captured tree and is not a substitute for the file contents.
 
-**Catalogued only — full source tree has not been copied.** This metadata record is not evidence that source files, models, binaries, templates, or dependencies have been imported. The current GitHub connection exposes individual-file and Git-object operations but no repository-wide clone/mirror operation in this workflow; therefore the bulk source transfer remains pending.
+## Not yet copied
 
-## License and compliance notes
+The remaining source tree has not been transferred. This includes Go/TypeScript source, documentation subtrees, templates, tests, scripts, assets, generated files, binaries, Git LFS content and any submodule content. The connected GitHub transfer tools support text blobs and Git tree commits, but do not provide a repository archive/clone transfer or binary download/upload path in this workflow. Therefore, no claim is made that the full project has been mirrored.
 
-AGPL-3.0 permits redistribution subject to its conditions. Preserve the complete license and notices. If distributing modified covered source, mark modifications and dates and comply with AGPL source-availability and network-interaction requirements where applicable. Treat third-party dependencies, extensions, bundled assets, and premium/enterprise components separately; do not assume they share the root repository license.
+## Rights and preservation
+
+The main repository advertises AGPL-3.0. Keep its full license and attribution with the copied source. The repository also contains a separate `LICENSE.enterprise`; do not assume enterprise files or separately licensed dependencies share the root AGPL terms. Check all subdirectories, bundled assets, dependencies, model files, submodules and generated artifacts individually. Do not copy assets whose redistribution rights are unclear.
+
+## Integration relevance
+
+Coder provides self-hosted cloud development workspaces and infrastructure for AI coding agents. It supports Terraform-defined workspaces, IDE/SSH access, agent isolation, centralized governance and self-hosted model configurations. It can be evaluated as a workspace execution layer for AgentForge, not as a replacement for AgentForge's model gateway or agent orchestration.
 
 ## References
 
 - https://github.com/coder/coder
 - https://github.com/coder/coder/blob/main/LICENSE
+- https://github.com/coder/coder/blob/main/LICENSE.enterprise
 - https://coder.com/docs
 - https://coder.com/solutions/workspaces

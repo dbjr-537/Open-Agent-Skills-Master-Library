@@ -76,4 +76,12 @@ The new catalog and templates are local documentation and original starter mater
 - [Simulation benchmark and reproducibility](Research-and-Science/ROBOTICS-SIMULATION-BENCHMARK-AND-REPRODUCIBILITY.md)
 - [Research pass 12: robotics simulation and engineering](MASTER-CATALOG/ROBOTICS-SIMULATION-ENGINEERING-PASS-12.md)
 
-These are original local research documents and templates. Upstream simulators, middleware, robot models, firmware, weights, datasets and assets are catalogued only; none were copied in this expansion.
+Foundational robotics architecture documents are also included:
+- [Humanoid simulation and digital-twin architecture](AI-Robotics/HUMANOID-SIMULATION-AND-DIGITAL-TWIN-ARCHITECTURE.md)
+- [ROS 2 control and hardware integration playbook](AI-Robotics/ROS2-CONTROL-AND-HARDWARE-INTEGRATION-PLAYBOOK.md)
+- [Robot learning and locomotion R&D](AI-Robotics/ROBOT-LEARNING-AND-LOCOMOTION-RD.md)
+- [Actuator, sensor and power-system modeling](AI-Robotics/ACTUATOR-SENSOR-AND-POWER-SYSTEM-MODELING.md)
+- [Robotics simulator and middleware catalog](AI-Robotics/ROBOTICS-SIMULATOR-AND-MIDDLEWARE-CATALOG.md)
+- [Robotics simulation benchmark and validation plan](Research-and-Science/ROBOTICS-SIMULATION-BENCHMARK-AND-VALIDATION-PLAN.md)
+
+The new documents above add reusable model, pipeline, HIL, engineering and reproducibility templates. Upstream simulators, middleware, robot models, firmware, weights, datasets and assets are catalogued only; none were copied in this expansion.

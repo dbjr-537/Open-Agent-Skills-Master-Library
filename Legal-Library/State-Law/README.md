@@ -101,3 +101,5 @@ Do not assume that a code website is official merely because it looks government
 
 - [Alaska](Alaska/README.md) — initial source map, agency directory, courts, session-law history, administrative law, and statutory subject map.
 - [Arizona](Arizona/README.md)
+
+- [Arkansas](Arkansas/README.md)

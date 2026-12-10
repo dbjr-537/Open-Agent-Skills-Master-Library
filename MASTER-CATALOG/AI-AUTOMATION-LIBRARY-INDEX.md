@@ -138,3 +138,17 @@ These are original starter templates, not imported or production-validated third
 - [Kestra](https://github.com/kestra-io/kestra)
 - [Microsoft MarkItDown](https://github.com/microsoft/markitdown)
 - [Stirling-PDF](https://github.com/Stirling-Tools/Stirling-PDF)
+
+
+## Robotics source imports
+
+### Imported source tree
+- [gazebosim/ros_gz_project_template](../GitHub/gazebosim--ros_gz_project_template/README.md) — 30 upstream text/configuration files imported, preserving upstream paths and LICENSE. Apache-2.0 declared at repository level; exact source revision and integrity notes: [import record](../GitHub/gazebosim--ros_gz_project_template/UPSTREAM-IMPORT-RECORD.md).
+
+### Next candidates — catalogued only
+- [ros-controls/ros2_control](https://github.com/ros-controls/ros2_control) — Apache-2.0; core hardware/controller framework.
+- [ros-controls/ros2_control_demos](https://github.com/ros-controls/ros2_control_demos) — Apache-2.0; examples and integration patterns.
+- [ros-controls/gz_ros2_control](https://github.com/ros-controls/gz_ros2_control) — Apache-2.0; Gazebo and ros2_control bridge.
+- [moveit/moveit2](https://github.com/moveit/moveit2) — BSD-3-Clause; motion planning.
+
+These next candidates have not been copied. Check each exact revision, dependencies, assets and license before import.

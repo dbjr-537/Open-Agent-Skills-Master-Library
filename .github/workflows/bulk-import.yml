@@ -52,15 +52,25 @@ jobs:
             if ! git rebase "origin/${GITHUB_REF_NAME}"; then
               # Concurrent batches can both update the rolling report. Keep this
               # batch's report while preserving the other batch's imported files.
-              if git diff --name-only --diff-filter=U | grep -Fxq "MASTER-CATALOG/LAST-BULK-IMPORT-REPORT.json"; then
-                git checkout --theirs MASTER-CATALOG/LAST-BULK-IMPORT-REPORT.json
-                git add MASTER-CATALOG/LAST-BULK-IMPORT-REPORT.json
-                GIT_EDITOR=true git rebase --continue
-              else
+              conflicted="$(git diff --name-only --diff-filter=U)"
+              if [ -z "$conflicted" ]; then
+                echo "Rebase stopped without a resolvable file conflict."
                 git rebase --abort
-                echo "Rebase conflict outside the rolling report; stopping for review."
                 exit 1
               fi
+              while IFS= read -r path; do
+                if [ "$path" = "MASTER-CATALOG/LAST-BULK-IMPORT-REPORT.json" ]; then
+                  # Prefer this run's fresher report.
+                  git checkout --theirs -- "$path"
+                else
+                  # A parallel run may already have imported the same upstream
+                  # snapshot. Keep the version already on main to avoid duplicate
+                  # add/add conflicts and never overwrite completed imports.
+                  git checkout --ours -- "$path"
+                fi
+                git add -- "$path"
+              done <<< "$conflicted"
+              GIT_EDITOR=true git rebase --continue
             fi
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               echo "Import snapshot pushed successfully on attempt ${attempt}."

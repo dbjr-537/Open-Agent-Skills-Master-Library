@@ -19,4 +19,6 @@
 
 | 2026-12-09 | Coder / coder/coder | Added renamed project folder metadata and import scope | Catalogued only; AGPL-3.0 root license recorded; full upstream repository tree not copied yet |
 
-| 2026-12-10 | Coder / coder/coder | Imported 8 upstream root documentation/license files; recorded full upstream tree inventory (14,915 entries) | Partial import only; 13,644 remaining file contents not copied; binary/large archive transfer unavailable through current connector workflow |
+| 2026-12-10 | Coder / coder/coder | Imported 8 upstream root documentation/license files; enumerated upstream tree (14,915 entries; inventory file not committed) | Partial import only; 13,644 remaining file contents not copied; binary/large archive transfer unavailable through current connector workflow |
+
+| 2026-12-10 | Coder agent-review skills | Added two short local skill-reference files for coder-agents-review and deep-review | Reference summaries only; full upstream skill files and supporting role assets remain upstream and are not claimed copied |

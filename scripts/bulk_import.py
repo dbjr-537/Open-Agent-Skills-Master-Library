@@ -24,8 +24,7 @@ def main():
     data=json.loads(CATALOG.read_text())
     imported=[]; skipped=[]; failed=[]
     DEST.mkdir(parents=True,exist_ok=True)
-    for item in data["sources"]:
-        repo=item["repository"]
+    batch_limit=3  # Keep each GitHub push comfortably below the 2 GiB push ceiling.\n    for item in data["sources"]:\n        if len(imported) >= batch_limit:\n            break\n        repo=item["repository"]
         folder=DEST/(repo.replace("/","--"))
         # A prior interrupted copy can leave a directory without provenance.
         # Only treat a folder as complete when the importer wrote its metadata.

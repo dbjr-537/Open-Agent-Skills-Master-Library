@@ -749,6 +749,42 @@
       "category": "image-generation",
       "platform": "GitHub",
       "import_status": "pending_license_check"
+    },
+    {
+      "repository": "node-red/node-red",
+      "category": "workflow-automation",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "huginn/huginn",
+      "category": "event-driven-agents",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "resemble-ai/chatterbox",
+      "category": "speech-generation",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "OpenBMB/VoxCPM",
+      "category": "speech-generation",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "QwenLM/Qwen3-TTS",
+      "category": "text-to-speech",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "QwenLM/Qwen3-ASR",
+      "category": "speech-recognition",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
     }
   ]
 }

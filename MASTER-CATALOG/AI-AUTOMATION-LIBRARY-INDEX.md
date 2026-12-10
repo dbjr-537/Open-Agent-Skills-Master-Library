@@ -152,3 +152,6 @@ These are original starter templates, not imported or production-validated third
 - [moveit/moveit2](https://github.com/moveit/moveit2) — BSD-3-Clause; motion planning.
 
 These next candidates have not been copied. Check each exact revision, dependencies, assets and license before import.
+
+
+- [Robotics source import — Research Pass 13](ROBOTICS-SOURCE-IMPORT-PASS-13.md) — first pinned Gazebo/ROS 2 starter project copied with its original Apache-2.0 license.

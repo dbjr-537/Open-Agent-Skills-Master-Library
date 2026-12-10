@@ -41,7 +41,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git add GitHub MASTER-CATALOG/LAST-BULK-IMPORT-REPORT.json
+          # Stage only this run's successful imports. Never sweep the whole GitHub/
+          # directory: stale staging folders from old runs could contain secrets.
+          git add MASTER-CATALOG/LAST-BULK-IMPORT-REPORT.json
+          while IFS= read -r source_path; do
+            [ -z "$source_path" ] || git add -- "$source_path"
+          done < <(python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("MASTER-CATALOG/LAST-BULK-IMPORT-REPORT.json").read_text())
+          for item in report.get("imported", []):
+              print("GitHub/" + item["repository"].replace("/", "--"))
+          PY
+          )
           if git diff --cached --quiet; then
             echo "No eligible new repositories were imported."
             exit 0

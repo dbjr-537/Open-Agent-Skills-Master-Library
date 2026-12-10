@@ -785,6 +785,150 @@
       "category": "speech-recognition",
       "platform": "GitHub",
       "import_status": "pending_license_check"
+    },
+    {
+      "repository": "lm-sys/FastChat",
+      "category": "local-model-serving",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "xorbitsai/inference",
+      "category": "local-model-serving",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "langgenius/dify",
+      "category": "agent-platform",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "FlowiseAI/Flowise",
+      "category": "visual-agent-builder",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "langflow-ai/langflow",
+      "category": "visual-agent-builder",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "RAGFlow/ragflow",
+      "category": "rag-document-ai",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "camel-ai/camel",
+      "category": "multi-agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "ag2ai/ag2",
+      "category": "multi-agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "microsoft/TaskWeaver",
+      "category": "python-agent-framework",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "OpenBMB/ChatDev",
+      "category": "software-development-agent",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "llama-factory/LLaMA-Factory",
+      "category": "llm-fine-tuning",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "axolotl-ai-cloud/axolotl",
+      "category": "llm-fine-tuning",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "numpy/numpy",
+      "category": "python-scientific-computing",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "pandas-dev/pandas",
+      "category": "python-data",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "scipy/scipy",
+      "category": "python-scientific-computing",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "sympy/sympy",
+      "category": "python-symbolic-math",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "huggingface/lerobot",
+      "category": "robotics-ai",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "tesseract-ocr/tesseract",
+      "category": "ocr-document-ai",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "ocrmypdf/OCRmyPDF",
+      "category": "ocr-document-ai",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "firecrawl/firecrawl",
+      "category": "web-data-api",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "triggerdotdev/trigger.dev",
+      "category": "workflow-automation",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "PrefectHQ/prefect",
+      "category": "workflow-automation",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "dagster-io/dagster",
+      "category": "workflow-automation",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
+    },
+    {
+      "repository": "temporalio/temporal",
+      "category": "workflow-orchestration",
+      "platform": "GitHub",
+      "import_status": "pending_license_check"
     }
   ]
 }

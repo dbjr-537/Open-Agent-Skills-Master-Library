@@ -165,7 +165,15 @@ These are original starter templates, not imported or production-validated third
 - ManiSkill: https://github.com/haosulab/ManiSkill
 - Gymnasium Robotics: https://github.com/Farama-Foundation/Gymnasium-Robotics
 
-### Local engineering documents
+### Foundational robotics architecture documents
+- [Simulator and middleware catalog](../AI-Robotics/ROBOTICS-SIMULATOR-AND-MIDDLEWARE-CATALOG.md)
+- [Humanoid simulation and digital-twin architecture](../AI-Robotics/HUMANOID-SIMULATION-AND-DIGITAL-TWIN-ARCHITECTURE.md)
+- [ROS 2 control and hardware integration playbook](../AI-Robotics/ROS2-CONTROL-AND-HARDWARE-INTEGRATION-PLAYBOOK.md)
+- [Robot learning and locomotion R&D](../AI-Robotics/ROBOT-LEARNING-AND-LOCOMOTION-RD.md)
+- [Actuator, sensor and power-system modeling](../AI-Robotics/ACTUATOR-SENSOR-AND-POWER-SYSTEM-MODELING.md)
+- [Simulation benchmark and validation plan](../Research-and-Science/ROBOTICS-SIMULATION-BENCHMARK-AND-VALIDATION-PLAN.md)
+
+### Additional reusable engineering templates
 - [Robotics simulation and middleware catalog](../AI-Robotics/ROBOTICS-SIMULATION-AND-MIDDLEWARE-CATALOG.md)
 - [Humanoid digital twin and URDF/MJCF template](../AI-Robotics/HUMANOID-DIGITAL-TWIN-AND-URDF-MJCF-TEMPLATE.md)
 - [Robot learning and locomotion pipeline](../AI-Robotics/ROBOT-LEARNING-AND-LOCOMOTION-PIPELINE.md)

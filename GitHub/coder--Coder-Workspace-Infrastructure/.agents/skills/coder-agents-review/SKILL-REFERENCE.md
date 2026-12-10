@@ -1,0 +1,5 @@
+# Coder Agents Review Skill
+
+This reference records the purpose and operating principles of the upstream Coder Agents Review skill. It describes an iterative pull-request review loop: inspect existing PR activity, request review with `/coder-agents-review` only when needed, wait for explicit app feedback, fix actionable issues with minimal diffs, validate, push, and request another review. Silence is never approval. Completion requires explicit approval for the current work, no unresolved actionable app threads, validation after the final changes, and a pushed branch.
+
+This is a short reference, not a full verbatim copy of the upstream skill. Consult the complete source at https://github.com/coder/coder/blob/main/.agents/skills/coder-agents-review/SKILL.md. Preserve Coder's attribution and AGPL-3.0 license when redistributing covered source.

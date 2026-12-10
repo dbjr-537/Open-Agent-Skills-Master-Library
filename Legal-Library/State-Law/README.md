@@ -110,3 +110,5 @@ Do not assume that a code website is official merely because it looks government
 - [Delaware](Delaware/README.md) — source map, agency directory, courts, session-law history, administrative law, and statutory subject map.
 
 - [Hawaiʻi](Hawaii/README.md) — source map, agency directory, courts, session-law history, administrative law, and statutory subject map.
+
+- [Idaho](Idaho/README.md) — source map, agency directory, courts, session-law history, administrative law, and statutory subject map.

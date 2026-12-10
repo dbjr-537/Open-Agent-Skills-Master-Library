@@ -115,3 +115,4 @@ Do not assume that a code website is official merely because it looks government
 - [Illinois](Illinois/README.md) — source map, agency directory, courts, Public Acts and legal history, administrative law, and statutory subject map.
 - [Indiana](Indiana/README.md) — initial source map, agency directory, courts, session-law history, administrative law, and statutory subject map.
 - [Iowa](Iowa/README.md) — initial official-source map, agency directory, courts, session-law history, administrative law, and statutory subject map.
+- [Kansas](Kansas/README.md) — initial official-source map, agency directory, courts, session-law history, administrative law, and statutory subject map.

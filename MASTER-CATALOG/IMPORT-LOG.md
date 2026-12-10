@@ -18,3 +18,5 @@
 | 2026-12-09 | Second expansion pass | Added skill-ingestion pipeline, skill evaluation framework, agentic RAG workflow, OCR benchmark plan, and inspected additional upstream skill/workflow/document projects | Templates committed; upstream sources catalogued with observed license notes; no third-party source trees copied in this pass |
 
 | 2026-12-09 | Coder / coder/coder | Added renamed project folder metadata and import scope | Catalogued only; AGPL-3.0 root license recorded; full upstream repository tree not copied yet |
+
+| 2026-12-10 | Coder / coder/coder | Imported 8 upstream root documentation/license files; recorded full upstream tree inventory (14,915 entries) | Partial import only; 13,644 remaining file contents not copied; binary/large archive transfer unavailable through current connector workflow |

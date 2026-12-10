@@ -5,7 +5,8 @@
 ## Official primary-source portals
 - Kentucky General Assembly — legislation and statutory resources: https://legislature.ky.gov/
 - Legislative Research Commission (LRC): https://legislature.ky.gov/LRC/Pages/default.aspx
-- Kentucky Revised Statutes (KRS): https://legislature.ky.gov/Law/Statutes/Pages/default.aspx
+- Kentucky Revised Statutes online database: https://apps.legislature.ky.gov/LAW/STATUTES/index.aspx
+- LRC KRS status and certified-version information: https://legislature.ky.gov/Law/Statutes/Pages/StatRevInfo.aspx
 - Kentucky Acts / session laws and bill information: https://legislature.ky.gov/Legislation/Pages/default.aspx
 - Kentucky Administrative Regulations: https://apps.legislature.ky.gov/law/kar/
 - Kentucky Administrative Register: https://apps.legislature.ky.gov/law/kar/
@@ -25,7 +26,7 @@
 ## Source control and legal versioning
 Record citation, source publisher, URL, access date, version/revision date, effective date, and status (current, proposed, enacted-not-effective, historical, repealed, or superseded). Prefer the General Assembly/LRC, Administrative Regulations compiler, Court of Justice, and issuing agency. Treat commercial and nonprofit legal sites as discovery aids unless their official status is independently established.
 
-For each KRS section, follow statutory history notes to the relevant enacted Act and confirm the text against the enrolled act and current official compilation. For regulations, distinguish proposed text, adopted text, filed text, and currently effective KAR text.
+**Critical KRS status warning:** The LRC's public-facing KRS web pages describe the online KRS text as an unofficial posting for informational purposes; they direct users to certified versions when reliance on statutory text is required. KRS 7.131 provides for an official electronic database, and KRS 7.138 governs reliance in proceedings. Record the exact source status; do not label the ordinary public web display as a certified text. See https://legislature.ky.gov/Law/Statutes/Pages/default.aspx, https://legislature.ky.gov/Law/Statutes/Pages/KRSEDS.aspx, and KRS 7.131/KRS 7.138. For each KRS section, follow statutory history notes to the relevant enacted Act and compare the text with an applicable certified version when legal reliance requires it. For regulations, distinguish proposed text, adopted text, filed text, and currently effective KAR text.
 
 ## Ingestion boundary
 This collection links and organizes official sources. It does not assert that all Kentucky statutes, regulations, session laws, case opinions, or local codes have been copied into this repository. Ingest source files in documented batches, preserving original filenames, publisher, retrieval date, coverage, and integrity metadata.

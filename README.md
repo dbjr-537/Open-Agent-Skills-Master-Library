@@ -68,11 +68,12 @@ The new catalog and templates are local documentation and original starter mater
 
 ## AI robotics and engineering simulation
 
-- [Robotics simulator and middleware catalog](AI-Robotics/ROBOTICS-SIMULATOR-AND-MIDDLEWARE-CATALOG.md)
-- [Humanoid simulation and digital-twin architecture](AI-Robotics/HUMANOID-SIMULATION-AND-DIGITAL-TWIN-ARCHITECTURE.md)
-- [ROS 2 control and hardware integration playbook](AI-Robotics/ROS2-CONTROL-AND-HARDWARE-INTEGRATION-PLAYBOOK.md)
-- [Robot learning and locomotion R&D](AI-Robotics/ROBOT-LEARNING-AND-LOCOMOTION-RD.md)
-- [Actuator, sensor and power-system modeling](AI-Robotics/ACTUATOR-SENSOR-AND-POWER-SYSTEM-MODELING.md)
-- [Robotics simulation benchmark and validation plan](Research-and-Science/ROBOTICS-SIMULATION-BENCHMARK-AND-VALIDATION-PLAN.md)
+- [Robotics simulation and middleware catalog](AI-Robotics/ROBOTICS-SIMULATION-AND-MIDDLEWARE-CATALOG.md)
+- [Humanoid digital twin and URDF/MJCF template](AI-Robotics/HUMANOID-DIGITAL-TWIN-AND-URDF-MJCF-TEMPLATE.md)
+- [Robot learning and locomotion pipeline](AI-Robotics/ROBOT-LEARNING-AND-LOCOMOTION-PIPELINE.md)
+- [Hardware-in-the-loop and safety validation](AI-Robotics/HARDWARE-IN-THE-LOOP-AND-SAFETY-VALIDATION.md)
+- [CAD, actuation and sensor engineering](AI-Robotics/ROBOTICS-CAD-ACTUATION-AND-SENSOR-ENGINEERING.md)
+- [Simulation benchmark and reproducibility](Research-and-Science/ROBOTICS-SIMULATION-BENCHMARK-AND-REPRODUCIBILITY.md)
+- [Research pass 12: robotics simulation and engineering](MASTER-CATALOG/ROBOTICS-SIMULATION-ENGINEERING-PASS-12.md)
 
-The robotics collection is original research documentation and test planning. Upstream simulators, middleware, robot models, firmware, weights and datasets remain catalogued only; none were copied in this expansion.
+These are original local research documents and templates. Upstream simulators, middleware, robot models, firmware, weights, datasets and assets are catalogued only; none were copied in this expansion.

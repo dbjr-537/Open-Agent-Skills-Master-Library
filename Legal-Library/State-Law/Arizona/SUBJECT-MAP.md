@@ -1,73 +1,26 @@
-# Arizona Subject and Statutory Title Map
+# Arizona Statutory and Regulatory Subject Map
 
-Use this map to route research. Confirm exact title, chapter, section, amendments, and effective dates in the current A.R.S. and session laws. The Legislature's online title list is a discovery aid, not a substitute for checking current enactments.
+Use the current ARS title index at https://www.azleg.gov/arstitle/ and verify title/chapter numbering against the current source. This is a topical navigation aid, not a substitute for checking current statutory text.
 
-## A.R.S. title discovery
-- Title 1 — General Provisions
-- Title 3 — Agriculture
-- Title 4 — Alcoholic Beverages and Alternative Nicotine Products
-- Title 5 — Amusements and Sports
-- Title 6 — Banks and Financial Institutions
-- Title 7 — Bonds
-- Title 8 — Child Safety
-- Title 9 — Cities and Towns
-- Title 10 — Corporations and Associations
-- Title 11 — Counties
-- Title 12 — Courts and Civil Proceedings
-- Title 13 — Criminal Code
-- Title 14 — Trusts, Estates and Protective Proceedings
-- Title 15 — Education
-- Title 16 — Elections and Electors
-- Title 17 — Game and Fish
-- Title 18 — Information Technology
-- Title 19 — Initiative, Referendum and Recall
-- Title 20 — Insurance
-- Title 21 — Juries
-- Title 22 — Justice and Municipal Courts
-- Title 23 — Labor
-- Title 25 — Marital and Domestic Relations
-- Title 26 — Military Affairs and Emergency Management
-- Title 27 — Minerals, Oil and Gas
-- Title 28 — Transportation
-- Title 29 — Partnerships
-- Title 30 — Power and Energy
-- Title 31 — Prisons and Prisoners
-- Title 32 — Professions and Occupations
-- Title 33 — Property
-- Title 34 — Public Buildings and Improvements
-- Title 35 — Public Finances
-- Title 36 — Public Health and Safety
-- Title 37 — Public Lands
-- Title 38 — Public Officers and Employees
-- Title 39 — Public Records, Printing and Notices
-- Title 40 — Public Utilities and Carriers
-- Title 41 — State Government
-- Title 42 — Taxation
-- Title 43 — Taxation of Income
-- Title 44 — Trade and Commerce
-- Title 45 — Waters
-- Title 46 — Welfare
-- Title 47 — Uniform Commercial Code
-- Title 48 — Special Taxing Districts
-- Title 49 — The Environment
-- Title 50 — Federal and State Relations
-- Title 51 — Workers' Compensation
-- Title 52 — Railroads
+## Major subject clusters
+- **Government and public administration:** Constitution; state government; legislature; elections; public officers; public records; administrative procedure; procurement; ethics.
+- **Business and commerce:** Corporations and associations; partnerships; limited liability companies; trade and commerce; consumer protection; contracts; commercial transactions; Uniform Commercial Code.
+- **Banking, finance, and insurance:** Financial institutions; lending; securities; insurance; guaranty and regulatory programs; financial consumer protection.
+- **Civil law and courts:** Civil procedure; evidence; jurisdiction; remedies; limitations; liens; judgments; arbitration; appeals.
+- **Criminal law:** Offenses; criminal procedure; sentencing; corrections; law enforcement; victim rights; forfeiture.
+- **Health and medical institutions:** Public health; hospitals and other licensed facilities; health professionals; pharmacy; behavioral health; Medicaid; patient and public-health regulation.
+- **Education:** K-12 schools; teachers; school districts; higher education; student administration; special education.
+- **Housing and property:** Real property; landlord-tenant; manufactured housing; condominiums; planned communities; building and safety regulation; land use.
+- **Employment and workplace:** Wages; workers' compensation; occupational safety; unemployment; labor relations; civil rights.
+- **Transportation:** Motor vehicles; highways; commercial carriers; aviation; public transit; traffic and licensing.
+- **Environment and natural resources:** Air and water quality; waste; mining; public lands; water rights; wildlife; energy.
+- **Taxation and public finance:** Income, transaction privilege, property-related tax administration, revenue, public debt, and appropriations.
+- **Family, probate, and social services:** Domestic relations; child welfare; guardianship; estates; trusts; benefits and social services.
+- **Technology and privacy:** Data security, breach notification, electronic transactions, public records, consumer privacy, cybersecurity, and sector-specific requirements.
+- **Local and tribal law:** County and municipal charters, codes, ordinances, zoning, and federally recognized tribal constitutions, codes, and court materials.
 
-Verify the live Legislature title index for reserved, repealed, renumbered, and newly enacted titles before treating this list as exhaustive.
+## Sector-specific institutional research
+For every institution, connect governing statutes to implementing rules, licensing, inspections, contracts, policies, enforcement, appeal rights, and applicable federal requirements. Examples include hospitals, insurers, banks, schools, landlords, property managers, transportation operators, utilities, and public contractors.
 
-## Cross-sector subject clusters
-- Corporate formation, governance, fiduciary duties, securities, licensing, and commercial transactions.
-- Banking, lending, credit, debt collection, payments, and financial consumer protection.
-- Insurance, claims, producer licensing, health coverage, and insurance market conduct.
-- Hospitals, clinics, long-term care, public health, Medicaid, behavioral health, professional licensing, and patient privacy.
-- K-12, charter schools, higher education, student records, special education, and school governance.
-- Employment, wage and hour, discrimination, workplace safety, unemployment, and workers' compensation.
-- Housing, landlord-tenant, real estate, construction, contractors, planned communities, and property.
-- Transportation, motor vehicles, commercial carriers, aviation, rail, and public transit.
-- Environment, water rights, groundwater, air quality, waste, mining, energy, and public lands.
-- Public records, open meetings, elections, privacy, cybersecurity, procurement, taxation, and local government.
-- Criminal law, civil procedure, family law, probate, juvenile law, and court administration.
-
-## Cross-reference fields
-For each subject record: A.R.S. title/chapter/section; constitutional provision; session-law chapter; A.A.C. chapter; responsible agency; appellate opinions; federal overlay; county/municipal/tribal overlay; and relevant institutional policies or contracts.
+## Required metadata
+Jurisdiction; ARS title/section; AAC chapter/section; session-law history; agency; subject tags; effective date; source URL; official status; version/retrieval date; legal force; incorporated standard; and licensing/reuse notes.

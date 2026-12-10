@@ -34,6 +34,7 @@ jobs:
           target="GitHub/coder--Coder-Workspace-Infrastructure"
           mkdir -p "$target"
           : > /tmp/coder-oversized-files.txt
+          : > /tmp/coder-excludes.txt
           while IFS= read -r -d '' file; do
             size=$(stat -c '%s' "$file")
             if (( size > 95000000 )); then
@@ -42,7 +43,6 @@ jobs:
               printf '%s\n' "$rel" >> /tmp/coder-excludes.txt
             fi
           done < <(find /tmp/coder-upstream -type f -not -path '*/.git/*' -print0)
-          touch /tmp/coder-excludes.txt
           rsync -a --delete-delay \
             --exclude='.git/' \
             --exclude='SOURCE-METADATA.md' \
@@ -63,15 +63,31 @@ jobs:
 
       - name: Commit imported source
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add GitHub/coder--Coder-Workspace-Infrastructure
           if git diff --cached --quiet; then
             echo "No upstream changes to commit."
-          else
-            git commit -m "Import Coder upstream source snapshot"
-            git push
+            exit 0
           fi
+          git commit -m "Import Coder upstream source snapshot"
+
+          # Rebase the generated snapshot onto the latest main before pushing.
+          # Retry briefly if another commit lands between fetch and push.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; refreshing main and retrying."
+            git rebase --abort || true
+            if [ "$attempt" -eq 3 ]; then
+              echo "Unable to push after 3 attempts."
+              exit 1
+            fi
+          done
 
       - name: Preserve oversized files as a workflow artifact
         if: always()

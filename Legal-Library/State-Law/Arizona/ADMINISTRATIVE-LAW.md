@@ -1,33 +1,23 @@
 # Arizona Administrative Law and Regulations
 
-## Primary sources
-- Secretary of State — Administrative Rules: https://azsos.gov/business/administrative-rules
-- Arizona Administrative Code (A.A.C.): https://apps.azsos.gov/public_services/
-- Arizona Administrative Register (A.A.R.): https://azsos.gov/rules/arizona-administrative-register
-- Arizona Revised Statutes, Title 41, Chapter 6: https://www.azleg.gov/arstitle/
-- Governor's Regulatory Review Council: https://grrc.az.gov/
-- Office of Administrative Hearings: https://www.azoah.com/
+## Official regulatory publications
+- Arizona Administrative Code (AAC) and Arizona Administrative Register (AAR): https://azsos.gov/business/administrative-rules
+- Arizona Secretary of State: https://azsos.gov/
+- Arizona Revised Statutes, including Administrative Procedure Act provisions: https://www.azleg.gov/arstitle/
+- Arizona Office of Administrative Hearings: https://www.azoah.com/
 
-## Legal framework
-The Arizona Administrative Procedure Act is principally in A.R.S. Title 41, Chapter 6. Research must include rulemaking authority, notice and participation, proposed and final rule publications, emergency and expedited procedures, exemptions, rule review, petitions, agency guidance, contested cases, and judicial review. Confirm the current statutory text and the specific agency's enabling act.
+The AAC is the codified body of state agency rules; the AAR is the official publication of rulemaking notices and filed materials. The Arizona Administrative Procedure Act is principally located in A.R.S. Title 41, Chapter 6.
 
-## Register and Code
-The A.A.R. tracks rulemaking notices and related filings, including proposed, final, emergency, expedited, exempt, and terminated rules, as well as policy and guidance notices. The Secretary of State states that the authenticated electronic Register is the official version. The A.A.C. contains codified agency rules; capture chapter, article, section, filing history, effective date, amendments, expiration, and incorporated materials.
+## Rulemaking workflow
+Track each rule through agency notice and docket; proposed text and explanatory materials; public comment and hearings; required economic and small-business impact analyses; Governor's Regulatory Review Council review where applicable; filing, publication, and effective date; final AAC codification; and subsequent amendments or repeals.
 
-## Rule lifecycle ingestion
-1. Capture docket opening and notice of proposed rulemaking.
-2. Preserve proposed text, economic impact statement, public comments, hearing records, and agency responses where available.
-3. Capture final rule, filing information, and effective date.
-4. Link the final text to the current A.A.C. chapter and statutory authority.
-5. Track emergency, expedited, exempt, and temporary rules separately.
-6. Monitor expiration, renewal, repeal, correction, and later amendments.
-7. Preserve superseded text with start/end dates; never overwrite historical versions.
+Distinguish regular, expedited, emergency, exempt, and other rulemaking pathways. Verify the statute authorizing the procedure and applicable exceptions.
 
-## Agency adjudication and review
-Index contested-case decisions, hearing notices, orders, reconsideration, exhaustion, and judicial review. Record tribunal, docket, governing statutes/rules, decision date, disposition, appeal deadline, and subsequent court history. Office of Administrative Hearings materials are not interchangeable with agency final orders or appellate opinions.
+## Administrative adjudication
+Collect Office of Administrative Hearings procedures, forms, decisions, and case information; agency-specific hearing and appeal rules; final agency decisions, recommended decisions, and review orders; and judicial review provisions, filing deadlines, venue, exhaustion, and standards of review.
 
-## Guidance and nonbinding material
-Collect manuals, policy statements, bulletins, interpretive letters, FAQs, enforcement priorities, provider manuals, licensing handbooks, and forms, but label each as guidance or operational material unless a legal source establishes binding status. Record the issuing official, authority cited, intended audience, publication date, and disclaimer.
+## Agency policy versus binding law
+Keep regulations separate from policy manuals, provider handbooks, bulletins, interpretive statements, FAQs, guidance, procurement documents, and internal operating procedures. Determine whether a document is binding, interpretive, contractual, or informational before indexing it as law.
 
-## Quality controls
-Check for incorporation by reference, copyrighted technical standards, redacted records, confidentiality limits, and rule changes not yet reflected in a consolidated online view. For compliance research, verify both the rule text and the agency's current official implementation materials.
+## Versioning and validation
+For each regulatory provision, preserve chapter/article/section, agency, filing and effective dates, source version, amendment history, incorporated-by-reference standards, and retrieval date. Identify the publisher and licensing terms for incorporated technical standards. Check the AAR for pending changes not yet reflected in the AAC.

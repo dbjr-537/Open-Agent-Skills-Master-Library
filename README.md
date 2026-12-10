@@ -72,3 +72,5 @@ The new catalog and templates are local documentation and original starter mater
 - [Import record, pinned revision and Apache-2.0 notice](GitHub/gazebosim--ros_gz_project_template/UPSTREAM-IMPORT-RECORD.md)
 
 The 30 text/configuration files from the pinned upstream tree were imported into a dedicated source folder. Their Git blob hashes match the upstream tree. This is a source transfer, not a build or safety validation.
+
+- [Robotics source import — Research Pass 13](MASTER-CATALOG/ROBOTICS-SOURCE-IMPORT-PASS-13.md)

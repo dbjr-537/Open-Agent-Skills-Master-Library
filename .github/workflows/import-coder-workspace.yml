@@ -1,0 +1,88 @@
+name: Import Coder workspace source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-coder-workspace-source
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out master library
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Clone upstream Coder source
+        run: |
+          git clone --depth 1 https://github.com/coder/coder.git /tmp/coder-upstream
+          git -C /tmp/coder-upstream rev-parse HEAD > /tmp/coder-upstream-commit.txt
+
+      - name: Copy upstream files into renamed project folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEST="GitHub/coder--Coder-Workspace-Infrastructure"
+          mkdir -p "$DEST"
+          SKIP_FILE="/tmp/coder-skipped-large-files.txt"
+          : > "$SKIP_FILE"
+
+          # GitHub blocks ordinary Git objects >=100 MiB. Keep those files out
+          # of this commit and record every omission for a later LFS/manual pass.
+          while IFS= read -r -d '' file; do
+            size=$(stat -c '%s' "$file")
+            if [ "$size" -ge 95000000 ]; then
+              printf '%s (%s bytes)\n' "${file#/tmp/coder-upstream/}" "$size" >> "$SKIP_FILE"
+            fi
+          done < <(find /tmp/coder-upstream -type f -not -path '*/.git/*' -print0)
+
+          rsync -a --exclude='.git/' \
+            --exclude='SOURCE-METADATA.md' \
+            --exclude='.agents/skills/coder-agents-review/SKILL-REFERENCE.md' \
+            --exclude='.agents/skills/deep-review/SKILL-REFERENCE.md' \
+            --exclude-from=<(sed 's#^#/#' "$SKIP_FILE" | sed 's# (.*##') \
+            /tmp/coder-upstream/ "$DEST/"
+
+          UPSTREAM_SHA=$(cat /tmp/coder-upstream-commit.txt)
+          {
+            echo
+            echo "## Automated upstream snapshot"
+            echo
+            echo "- Upstream: https://github.com/coder/coder"
+            echo "- Branch: main"
+            echo "- Imported commit: `$UPSTREAM_SHA`"
+            echo "- Import method: shallow clone of upstream main, copied into this renamed project directory."
+            echo "- Files at or above 95,000,000 bytes are excluded from this Git commit because GitHub ordinary Git objects have a 100 MiB limit; see `LARGE-FILES-OMITTED.txt` if present."
+          } >> "$DEST/SOURCE-METADATA.md"
+
+          if [ -s "$SKIP_FILE" ]; then
+            {
+              echo "# Coder upstream files omitted from the Git snapshot"
+              echo
+              echo "These files were at least 95,000,000 bytes and were not added because ordinary GitHub Git objects are limited to 100 MiB."
+              echo
+              cat "$SKIP_FILE"
+            } > "$DEST/LARGE-FILES-OMITTED.txt"
+          else
+            rm -f "$DEST/LARGE-FILES-OMITTED.txt"
+          fi
+
+          echo "UPSTREAM_SHA=$UPSTREAM_SHA" >> "$GITHUB_ENV"
+
+      - name: Commit and push imported source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GitHub/coder--Coder-Workspace-Infrastructure
+          if git diff --cached --quiet; then
+            echo "No upstream changes to commit."
+            exit 0
+          fi
+          git commit -m "Import Coder upstream source snapshot"
+          git push

@@ -31,14 +31,18 @@ jobs:
           DEST="GitHub/coder--Coder-Workspace-Infrastructure"
           mkdir -p "$DEST"
           SKIP_FILE="/tmp/coder-skipped-large-files.txt"
+          SKIP_PATHS="/tmp/coder-skipped-paths.txt"
           : > "$SKIP_FILE"
+          : > "$SKIP_PATHS"
 
           # GitHub blocks ordinary Git objects >=100 MiB. Keep those files out
           # of this commit and record every omission for a later LFS/manual pass.
           while IFS= read -r -d '' file; do
             size=$(stat -c '%s' "$file")
             if [ "$size" -ge 95000000 ]; then
-              printf '%s (%s bytes)\n' "${file#/tmp/coder-upstream/}" "$size" >> "$SKIP_FILE"
+              rel="${file#/tmp/coder-upstream/}"
+              printf '%s (%s bytes)\n' "$rel" "$size" >> "$SKIP_FILE"
+              printf '/%s\n' "$rel" >> "$SKIP_PATHS"
             fi
           done < <(find /tmp/coder-upstream -type f -not -path '*/.git/*' -print0)
 
@@ -46,7 +50,7 @@ jobs:
             --exclude='SOURCE-METADATA.md' \
             --exclude='.agents/skills/coder-agents-review/SKILL-REFERENCE.md' \
             --exclude='.agents/skills/deep-review/SKILL-REFERENCE.md' \
-            --exclude-from=<(sed 's#^#/#' "$SKIP_FILE" | sed 's# (.*##') \
+            --exclude-from="$SKIP_PATHS" \
             /tmp/coder-upstream/ "$DEST/"
 
           UPSTREAM_SHA=$(cat /tmp/coder-upstream-commit.txt)

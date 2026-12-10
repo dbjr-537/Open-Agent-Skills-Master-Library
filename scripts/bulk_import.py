@@ -51,7 +51,7 @@ def main():
     data = json.loads(CATALOG.read_text())
     imported, skipped, failed = [], [], []
     DEST.mkdir(parents=True, exist_ok=True)
-    batch_limit = 1
+    batch_limit = 3
     for item in data["sources"]:
         if len(imported) >= batch_limit:
             break

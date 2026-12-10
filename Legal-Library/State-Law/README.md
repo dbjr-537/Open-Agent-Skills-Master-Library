@@ -108,3 +108,5 @@ Do not assume that a code website is official merely because it looks government
 - [Colorado](Colorado/README.md) — source map, agency directory, courts, session-law history, administrative law, and statutory subject map.
 - [Connecticut](Connecticut/README.md) — source map, agency directory, courts, Public and Special Acts history, administrative law, and statutory subject map.
 - [Delaware](Delaware/README.md) — source map, agency directory, courts, session-law history, administrative law, and statutory subject map.
+
+- [Hawaiʻi](Hawaii/README.md) — source map, agency directory, courts, session-law history, administrative law, and statutory subject map.

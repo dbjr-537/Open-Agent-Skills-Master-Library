@@ -171,4 +171,4 @@ No upstream source tree, robot model, firmware, model weight, dataset or simulat
 
 ## Robotics simulation and engineering intake — December 10, 2026
 
-See [Robotics Simulation and Engineering — Research Pass 12](ROBOTICS-SIMULATION-ENGINEERING-PASS-12.md) for middleware, simulators, robot learning, planning, CAD, actuation and sensor tooling. Candidate projects are catalogued only; no upstream code, robot assets, firmware, model weights or datasets were imported.
+See [Robotics Simulation and Engineering — Research Pass 12](ROBOTICS-SIMULATION-ENGINEERING-RESEARCH-PASS-12.md) and the [supplemental engineering pass](ROBOTICS-SIMULATION-ENGINEERING-PASS-12.md) for middleware, simulators, robot learning, planning, CAD, actuation, sensor tooling and validation. Candidate projects are catalogued only; no upstream code, robot assets, firmware, model weights or datasets were imported.

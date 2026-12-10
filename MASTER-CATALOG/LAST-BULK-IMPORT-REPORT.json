@@ -3,39 +3,30 @@
     {
       "repository": "browser-use/browser-use",
       "license": "MIT",
-      "commit": "8e6a1c11b8f869f066a8331f6c53975480946aee"
-    },
-    {
-      "repository": "Unstructured-IO/unstructured",
-      "license": "Apache-2.0",
-      "commit": "8bb649934823cc1f131aa12f34d54012a10f79d6"
-    },
-    {
-      "repository": "ray-project/ray",
-      "license": "Apache-2.0",
-      "commit": "66ae6c16c8370c3729f7da7078909c564a39b4d1"
+      "commit": "8e6a1c11b8f869f066a8331f6c53975480946aee",
+      "omitted_lfs_assets": 0
     }
   ],
   "skipped": [
     {
       "repository": "ollama/ollama",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "ggml-org/llama.cpp",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "vllm-project/vllm",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "sgl-project/sglang",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "mudler/LocalAI",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "open-webui/open-webui",
@@ -43,47 +34,47 @@
     },
     {
       "repository": "oobabooga/text-generation-webui",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "mlc-ai/mlc-llm",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "ml-explore/mlx",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "huggingface/transformers",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "huggingface/diffusers",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "huggingface/peft",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "huggingface/trl",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "langchain-ai/langchain",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "langchain-ai/langgraph",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "run-llama/llama_index",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "crewAIInc/crewAI",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "microsoft/autogen",
@@ -91,11 +82,11 @@
     },
     {
       "repository": "huggingface/smolagents",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "microsoft/semantic-kernel",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "BerriAI/litellm",
@@ -103,407 +94,31 @@
     },
     {
       "repository": "openai/openai-python",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "anthropics/anthropic-sdk-python",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "googleapis/python-genai",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "fastapi/fastapi",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "pydantic/pydantic",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "modelcontextprotocol/python-sdk",
-      "reason": "destination already exists and has source metadata"
+      "reason": "already imported with source metadata"
     },
     {
       "repository": "n8n-io/n8n",
       "reason": "license not on allowlist: NOASSERTION"
-    },
-    {
-      "repository": "microsoft/playwright",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "chroma-core/chroma",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "qdrant/qdrant",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "milvus-io/milvus",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "weaviate/weaviate",
-      "reason": "license not on allowlist: NOASSERTION"
-    },
-    {
-      "repository": "facebookresearch/faiss",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "docling-project/docling",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "comfyanonymous/ComfyUI",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "openai/whisper",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "ggml-org/whisper.cpp",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "Aider-AI/aider",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "continuedev/continue",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "cline/cline",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "RooVetGit/Roo-Code",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "TabbyML/tabby",
-      "reason": "license not on allowlist: NOASSERTION"
-    },
-    {
-      "repository": "SWE-agent/SWE-agent",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "All-Hands-AI/OpenHands",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "anomalyco/opencode",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "modelcontextprotocol/servers",
-      "reason": "license not on allowlist: NOASSERTION"
-    },
-    {
-      "repository": "langfuse/langfuse",
-      "reason": "license not on allowlist: NOASSERTION"
-    },
-    {
-      "repository": "Arize-ai/phoenix",
-      "reason": "license not on allowlist: NOASSERTION"
-    },
-    {
-      "repository": "comet-ml/opik",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "openlit/openlit",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "agno-agi/agno",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "pydantic/pydantic-ai",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "stanfordnlp/dspy",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "deepset-ai/haystack",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "run-llama/llama_deploy",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "microsoft/graphrag",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "instructor-ai/instructor",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "guidance-ai/guidance",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "dottxt-ai/outlines",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "vercel/ai",
-      "reason": "license not on allowlist: NOASSERTION"
-    },
-    {
-      "repository": "mastra-ai/mastra",
-      "reason": "license not on allowlist: NOASSERTION"
-    },
-    {
-      "repository": "mlflow/mlflow",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "wandb/wandb",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "astral-sh/uv",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "astral-sh/ruff",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "pytest-dev/pytest",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "jupyter/notebook",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "ipython/ipython",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "pallets/flask",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "encode/httpx",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "psf/requests",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "huggingface/datasets",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "huggingface/tokenizers",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "huggingface/accelerate",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "huggingface/evaluate",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "openai/openai-agents-python",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "google/adk-python",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "microsoft/markitdown",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "microsoft/TypeChat",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "Significant-Gravitas/AutoGPT",
-      "reason": "license not on allowlist: NOASSERTION"
-    },
-    {
-      "repository": "geekan/MetaGPT",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "mindsdb/mindsdb",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "block/goose",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "plandex-ai/plandex",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "langchain-ai/open-swe",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "VoltAgent/voltagent",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "TEN-framework/ten-framework",
-      "reason": "license not on allowlist: NOASSERTION"
-    },
-    {
-      "repository": "bytedance/UI-TARS-desktop",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "nanobrowser/nanobrowser",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "danny-avila/LibreChat",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "eosphoros-ai/DB-GPT",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "botpress/botpress",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "nomic-ai/gpt4all",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "InternLM/lmdeploy",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "NVIDIA/TensorRT-LLM",
-      "reason": "license not on allowlist: NOASSERTION"
-    },
-    {
-      "repository": "huggingface/text-generation-inference",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "OpenBMB/MiniCPM",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "OpenGVLab/InternVL",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "QwenLM/Qwen3",
-      "reason": "license not on allowlist: NOASSERTION"
-    },
-    {
-      "repository": "deepseek-ai/DeepSeek-R1",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "microsoft/onnxruntime",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "NVIDIA/NeMo",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "bitsandbytes-foundation/bitsandbytes",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "AutoGPTQ/AutoGPTQ",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "Dao-AILab/flash-attention",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "Lightning-AI/pytorch-lightning",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "pytorch/pytorch",
-      "reason": "license not on allowlist: NOASSERTION"
-    },
-    {
-      "repository": "tensorflow/tensorflow",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "keras-team/keras",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "scikit-learn/scikit-learn",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "opencv/opencv",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "ultralytics/ultralytics",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "PaddlePaddle/PaddleOCR",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "JaidedAI/EasyOCR",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "SYSTRAN/faster-whisper",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "coqui-ai/TTS",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "myshell-ai/OpenVoice",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "RVC-Project/Retrieval-based-Voice-Conversion-WebUI",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "facebookresearch/audiocraft",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "RVC-Boss/GPT-SoVITS",
-      "reason": "destination already exists and has source metadata"
-    },
-    {
-      "repository": "invoke-ai/InvokeAI",
-      "reason": "destination already exists and has source metadata"
     }
   ],
   "failed": []

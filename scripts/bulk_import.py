@@ -45,14 +45,17 @@ def main():
                 continue
             with tempfile.TemporaryDirectory() as tmp:
                 checkout=Path(tmp)/"src"
-                subprocess.run(["git","clone","--depth","1","https://github.com/"+repo+".git",str(checkout)],check=True,stdout=subprocess.DEVNULL)
+                subprocess.run(["git","clone","--depth","1","--no-checkout","https://github.com/"+repo+".git",str(checkout)],check=True,stdout=subprocess.DEVNULL)
                 rev=subprocess.check_output(["git","-C",str(checkout),"rev-parse","HEAD"],text=True).strip()
-                if (checkout/".git").exists():
-                    shutil.rmtree(checkout/".git")
-                # Stage beside the destination and publish atomically only after
-                # every upstream file has copied successfully.
-                shutil.copytree(checkout,staging,ignore=shutil.ignore_patterns(".git"))
-            provenance={"upstream":meta.get("html_url"),"repository":repo,"source_commit":rev,"license_spdx":lic,"license_name":(meta.get("license") or {}).get("name"),"category":item.get("category"),"import_method":"shallow-clone snapshot; upstream files retained","source_default_branch":meta.get("default_branch")}
+                # Export the committed tree directly instead of copying a mutable
+                # checkout; this avoids transient missing-file errors in large repos.
+                archive=Path(tmp)/"source.tar"
+                subprocess.run(["git","-C",str(checkout),"archive","--format=tar","--output",str(archive),"HEAD"],check=True)
+                import tarfile
+                staging.mkdir(parents=True,exist_ok=True)
+                with tarfile.open(archive,"r:") as tf:
+                    tf.extractall(path=staging,filter="data")
+            provenance={"upstream":meta.get("html_url"),"repository":repo,"source_commit":rev,"license_spdx":lic,"license_name":(meta.get("license") or {}).get("name"),"category":item.get("category"),"import_method":"shallow-clone git-archive snapshot; upstream files retained","source_default_branch":meta.get("default_branch")}
             (staging/"SOURCE-METADATA.json").write_text(json.dumps(provenance,indent=2)+"\\n")
             os.replace(staging,folder)
             imported.append({"repository":repo,"license":lic,"commit":rev})

@@ -167,3 +167,8 @@ See [Battery Systems, Semiconductor Design, Humanoid Control & Scientific Agents
 | Octo | https://github.com/octo-models/octo | Catalogued; not imported | Check checkpoint, training-data and code terms separately |
 
 No upstream source tree, robot model, firmware, model weight, dataset or simulator asset was imported in this pass. The local research documents are original materials. Exact tags and full dependency/asset licenses remain follow-up work before any redistribution.
+
+
+## Robotics simulation and engineering intake — December 10, 2026
+
+See [Robotics Simulation and Engineering — Research Pass 12](ROBOTICS-SIMULATION-ENGINEERING-PASS-12.md) for middleware, simulators, robot learning, planning, CAD, actuation and sensor tooling. Candidate projects are catalogued only; no upstream code, robot assets, firmware, model weights or datasets were imported.

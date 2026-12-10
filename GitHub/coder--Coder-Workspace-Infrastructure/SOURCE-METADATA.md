@@ -10,7 +10,7 @@
 
 ## Import status: partial
 
-Eight upstream root files have been copied into this folder, preserving their original names and contents:
+Eight upstream root files have been copied into this folder, preserving their original names and contents. Two additional local skill reference files summarize selected upstream agent-review skills (they are not full verbatim copies):
 
 - `README.md`
 - `LICENSE`
@@ -20,8 +20,10 @@ Eight upstream root files have been copied into this folder, preserving their or
 - `CODE_OF_CONDUCT.md`
 - `AGENTS.md`
 - `CLAUDE.md`
+- `.agents/skills/coder-agents-review/SKILL-REFERENCE.md`
+- `.agents/skills/deep-review/SKILL-REFERENCE.md`
 
-A complete upstream tree inventory is recorded in `UPSTREAM-TREE-INVENTORY.csv`.
+The upstream tree was enumerated during intake, but a full path-by-path inventory file could not be committed through the current connector workflow.
 
 The upstream snapshot contains 14,915 tree entries: 13,652 files and 1,263 directories, with approximately 188,660,874 bytes of file content. The inventory is complete for the captured tree and is not a substitute for the file contents.
 

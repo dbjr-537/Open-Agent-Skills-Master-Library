@@ -22,3 +22,6 @@
 | 2026-12-10 | Coder / coder/coder | Imported 8 upstream root documentation/license files; enumerated upstream tree (14,915 entries; inventory file not committed) | Partial import only; 13,644 remaining file contents not copied; binary/large archive transfer unavailable through current connector workflow |
 
 | 2026-12-10 | Coder agent-review skills | Added two short local skill-reference files for coder-agents-review and deep-review | Reference summaries only; full upstream skill files and supporting role assets remain upstream and are not claimed copied |
+
+
+| 2026-12-10 | gazebosim/ros_gz_project_template | Imported pinned upstream source tree into `GitHub/gazebosim--ros_gz_project_template/` | **Imported:** all 30 text/configuration blobs in the upstream recursive tree at `535ed4b365dadacc4bfedfa2260ad253feea91bd`; Apache-2.0 LICENSE and upstream README preserved; all imported Git blob hashes match upstream. Not build-tested or safety-validated. |

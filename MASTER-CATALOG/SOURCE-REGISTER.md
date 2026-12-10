@@ -140,3 +140,8 @@ See [Battery Systems, Semiconductor Design, Humanoid Control & Scientific Agents
 ## Humanoid open hardware, embodied AI & autonomous scientific research — December 10, 2026
 
 See [Humanoid Open Hardware, Embodied AI & Autonomous Scientific Research — Research Pass 12](HUMANOID-OPEN-HARDWARE-EMBODIED-AI-SCIENTIFIC-RESEARCH-PASS-12.md). Adds RP1 full-stack humanoid hardware/software/learning platform (root GPL-3.0), HoloMotion whole-body humanoid motion research (root Apache-2.0; checkpoints/data separate), OpenLoong dynamics control (README inspected; no root LICENSE found, metadata-only), CMBAgent autonomous research harness (root MIT), and IHP Open PDK (root Apache-2.0; README says early-access/preview and not production-intended). No upstream source trees, CAD, electronics, robot assets, datasets, model weights or binaries imported.
+
+
+## Robotic hands, motor control, battery management & hydrogen systems — December 10, 2026
+
+See [Robotic Hands, Motor Control, Battery Management & Hydrogen Systems — Research Pass 13](ROBOTIC-HANDS-MOTOR-CONTROL-BMS-HYDROGEN-FUEL-CELLS-PASS-13.md). Adds Tendra Hand (Apache-2.0 root license), SimpleFOC (MIT), Spectral Micro BLDC firmware (GPL-3.0), foxBMS 2 (README inspected; root LICENSE not found in this inspection, pending rights verification), OPEM (MIT), AlphaPEM (BSD-3-Clause), POSST (MIT), and OpenFCST (official project site states MIT; older release archive and development freshness need review). Additional gripper, BMS, actuator and hydrogen-system leads are marked discovery-only until exact upstream/license verification. No upstream source trees, CAD, PCB layouts, hardware, firmware binaries, datasets or model weights imported.

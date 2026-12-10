@@ -1,37 +1,37 @@
-# Arizona State Law Collection
-
-Research map for Arizona primary legal materials. This folder is a source directory and research framework; it is not a bulk copy of the complete statutes, regulations, opinions, or historical records.
-
-## Core official sources
-- Arizona Legislature: https://www.azleg.gov/
-- Arizona Revised Statutes (A.R.S.): https://www.azleg.gov/arstitle/
-- Arizona Constitution: https://www.azleg.gov/const/
-- Secretary of State, Administrative Rules: https://azsos.gov/business/administrative-rules
-- Arizona Administrative Register: https://azsos.gov/rules/arizona-administrative-register
-- Arizona courts: https://www.azcourts.gov/
-- Arizona State Library legal resources: https://azlibrary.gov/starl/legal-resources
-- Arizona government portal: https://az.gov/
-
-## Research order
-1. Identify governing jurisdiction: federal, Arizona, county, municipality, tribal nation, or a combination.
-2. Read the Arizona Constitution and current A.R.S. provisions.
-3. Check session laws for amendments, uncodified provisions, effective dates, delayed implementation, and transition clauses.
-4. Check the Arizona Administrative Code (A.A.C.), Register notices, agency orders, and adjudications.
-5. Locate controlling Arizona appellate opinions and applicable federal authority.
-6. Confirm local ordinances, court rules, contracts, licenses, and institutional policies where relevant.
-
-## Currency and authority cautions
-The Legislature's online A.R.S. compilation is a useful public research source, but its disclaimer identifies Thomson Reuters as publisher of the official version and notes that the online compilation is updated on a legislative-session cycle. Verify recent enactments and effective dates against session laws. The Secretary of State states that its authenticated electronic Arizona Administrative Register is the official Register version. Confirm current A.A.C. text and filing history before relying on a rule.
-
-## Folder contents
-- [AGENCIES.md](AGENCIES.md) — agency and regulator directory.
-- [COURTS.md](COURTS.md) — courts, opinions, rules, and litigation materials.
-- [SESSION-LAWS-AND-HISTORY.md](SESSION-LAWS-AND-HISTORY.md) — session laws and historical research.
-- [ADMINISTRATIVE-LAW.md](ADMINISTRATIVE-LAW.md) — rulemaking, code, register, and agency adjudication.
-- [SUBJECT-MAP.md](SUBJECT-MAP.md) — subject-area and statutory-title discovery map.
-
-## Metadata standard
-For every ingested item record: jurisdiction; issuing body; material type; formal citation; title/section or docket; official source URL; publication and effective dates; retrieval date; amendment/repeal status; version/hash; official-status caveat; license/reuse terms; and notes. Preserve source PDFs/HTML and provenance separately from normalized searchable text.
+# Arizona State Law Library
 
 ## Scope
-Include Arizona statewide law, relevant local and tribal law discovery links, federal overlays, agency guidance, and institutional materials. Label statutes, regulations, judicial decisions, executive orders, guidance, forms, contracts, and private policies as distinct material types.
+This is the Arizona state-law research map within the U.S. Legal Library. It identifies primary sources and research paths for statutes, session laws, regulations, courts, agency materials, and local law. It is a source framework—not a complete downloaded copy of every Arizona legal publication.
+
+## Primary sources
+- Arizona Constitution: https://www.azleg.gov/constitution/
+- Arizona Revised Statutes (ARS): https://www.azleg.gov/arstitle/
+- Arizona Legislature and bills: https://www.azleg.gov/
+- Arizona Administrative Code (AAC) and Arizona Administrative Register (AAR): https://azsos.gov/business/administrative-rules
+- Arizona Judicial Branch: https://www.azcourts.gov/
+- Opinions: https://www.azcourts.gov/opinions/
+- Arizona State Library legal resources: https://azlibrary.gov/starl/legal-resources
+- State agency directory: https://az.gov/
+
+## Research method
+1. Start with the Constitution, current ARS text, and applicable session law.
+2. Check effective dates, delayed provisions, amendments, repeals, and uncodified provisions.
+3. For agency implementation, check current AAC text and AAR rulemaking history.
+4. Search controlling Arizona appellate opinions and applicable court rules.
+5. Identify county, municipal, tribal, federal, and contractual layers where relevant.
+6. Record source version, retrieval date, legal status, and reuse limits.
+
+## Important distinctions
+Statutes, regulations, court decisions, executive orders, agency guidance, local ordinances, tribal law, and private institutional policies are different source types. The Arizona Judicial Branch explains the relationship between ARS, AAC, court rules, case law, and local ordinances: https://www.azcourts.gov/selfservicecenter/Resources/Understanding-Legal-References/Sources-of-Law
+
+The Arizona State Library identifies holdings for current and historical annotated codes, official statutes, regulations, bills, session laws, opinions, cases, and treatises; some services are onsite or subscription-based.
+
+## Collection files
+- [Agencies](AGENCIES.md)
+- [Courts and litigation](COURTS.md)
+- [Session laws and history](SESSION-LAWS-AND-HISTORY.md)
+- [Administrative law](ADMINISTRATIVE-LAW.md)
+- [Subject map](SUBJECT-MAP.md)
+
+## Coverage status
+This directory is a curated research map and ingestion specification. It does not claim that all statutes, historical volumes, regulations, opinions, agency manuals, or institutional policies have been copied into this repository. Verify controlling text and current status at the issuing source before relying on it.

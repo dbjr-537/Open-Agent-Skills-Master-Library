@@ -4,11 +4,11 @@
 - Kentucky Administrative Regulations (KAR): https://apps.legislature.ky.gov/law/kar/
 - Kentucky Administrative Register and KAR filing materials: https://apps.legislature.ky.gov/law/kar/
 - Kentucky General Assembly / LRC: https://legislature.ky.gov/
-- Kentucky Office of Administrative Hearings: https://personnel.ky.gov/Pages/Office-of-Administrative-Hearings.aspx
+- KRS Chapter 13B (administrative hearings): https://apps.legislature.ky.gov/law/Statutes/chapter.aspx?id=37085
 - Kentucky Revised Statutes, including KRS Chapter 13A: https://legislature.ky.gov/Law/Statutes/Pages/default.aspx
 
 ## Governing framework
-Kentucky's administrative rulemaking framework is principally governed by KRS Chapter 13A. Agencies must act within their statutory authority and comply with applicable filing, review, publication, and effectiveness requirements. Verify the current Chapter 13A text and any agency-specific statute before relying on a rulemaking requirement.
+Kentucky's administrative rulemaking framework is principally governed by KRS Chapter 13A. KRS 13A.050 directs the LRC to maintain the official version of administrative regulations in an electronic database and to publish the Administrative Register monthly. The LRC's official KAR portal distinguishes current regulations, proposed regulations, and emergency regulations. See https://apps.legislature.ky.gov/law/kar/ and KRS 13A.050. Agencies must act within their statutory authority and comply with applicable filing, review, publication, and effectiveness requirements. Verify the current Chapter 13A text and any agency-specific statute before relying on a rulemaking requirement.
 
 ## Rulemaking research sequence
 1. Identify the agency's enabling statute and the specific delegation supporting the regulation.

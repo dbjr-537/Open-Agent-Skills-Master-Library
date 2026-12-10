@@ -145,31 +145,33 @@ These are original starter templates, not imported or production-validated third
 ### Middleware and control
 - ROS 2: https://github.com/ros2/ros2
 - ros2_control: https://github.com/ros-controls/ros2_control
+- micro-ROS: https://github.com/micro-ROS
 - MoveIt 2: https://github.com/moveit/moveit2
 - Navigation2: https://github.com/ros-navigation/navigation2
-- micro-ROS: https://github.com/micro-ROS
+- Open-RMF: https://github.com/open-rmf/rmf
 
 ### Physics, digital twins and robot learning
-- Gazebo: https://github.com/gazebosim/gz-sim
+- Gazebo Sim: https://github.com/gazebosim/gz-sim
 - MuJoCo: https://github.com/google-deepmind/mujoco
-- MuJoCo Menagerie: https://github.com/google-deepmind/mujoco_menagerie
 - Isaac Lab: https://github.com/isaac-sim/IsaacLab
+- Isaac Sim: https://github.com/isaac-sim/IsaacSim
+- Webots: https://github.com/cyberbotics/webots
+- PyBullet: https://github.com/bulletphysics/bullet3
+- Drake: https://github.com/RobotLocomotion/drake
 - Genesis: https://github.com/Genesis-Embodied-AI/Genesis
 - Newton: https://github.com/newton-physics/newton
-- Webots: https://github.com/cyberbotics/webots
-- Drake: https://github.com/RobotLocomotion/drake
-- Gymnasium Robotics: https://github.com/Farama-Foundation/Gymnasium-Robotics
-- robosuite: https://github.com/ARISE-Initiative/robosuite
+- LeRobot: https://github.com/huggingface/lerobot
 - robomimic: https://github.com/ARISE-Initiative/robomimic
 - ManiSkill: https://github.com/haosulab/ManiSkill
-- LeRobot: https://github.com/huggingface/lerobot
+- Gymnasium Robotics: https://github.com/Farama-Foundation/Gymnasium-Robotics
 
 ### Local engineering documents
-- [Simulator and middleware catalog](../AI-Robotics/ROBOTICS-SIMULATOR-AND-MIDDLEWARE-CATALOG.md)
-- [Humanoid digital-twin architecture](../AI-Robotics/HUMANOID-SIMULATION-AND-DIGITAL-TWIN-ARCHITECTURE.md)
-- [ROS 2 control and hardware integration](../AI-Robotics/ROS2-CONTROL-AND-HARDWARE-INTEGRATION-PLAYBOOK.md)
-- [Robot learning and locomotion R&D](../AI-Robotics/ROBOT-LEARNING-AND-LOCOMOTION-RD.md)
-- [Actuator, sensor and power modeling](../AI-Robotics/ACTUATOR-SENSOR-AND-POWER-SYSTEM-MODELING.md)
-- [Simulation benchmark and validation plan](../Research-and-Science/ROBOTICS-SIMULATION-BENCHMARK-AND-VALIDATION-PLAN.md)
+- [Robotics simulation and middleware catalog](../AI-Robotics/ROBOTICS-SIMULATION-AND-MIDDLEWARE-CATALOG.md)
+- [Humanoid digital twin and URDF/MJCF template](../AI-Robotics/HUMANOID-DIGITAL-TWIN-AND-URDF-MJCF-TEMPLATE.md)
+- [Robot learning and locomotion pipeline](../AI-Robotics/ROBOT-LEARNING-AND-LOCOMOTION-PIPELINE.md)
+- [Hardware-in-the-loop and safety validation](../AI-Robotics/HARDWARE-IN-THE-LOOP-AND-SAFETY-VALIDATION.md)
+- [CAD, actuation and sensor engineering](../AI-Robotics/ROBOTICS-CAD-ACTUATION-AND-SENSOR-ENGINEERING.md)
+- [Simulation benchmark and reproducibility](../Research-and-Science/ROBOTICS-SIMULATION-BENCHMARK-AND-REPRODUCIBILITY.md)
+- [Research pass 12](ROBOTICS-SIMULATION-ENGINEERING-PASS-12.md)
 
-For robot-learning code, checkpoints, datasets, CAD and robot assets, check each license independently. Simulator compatibility and hardware requirements must be pinned to exact releases. These links are catalogued leads, not imported source trees.
+Candidate links are not imported source trees. Check code, dependencies, robot assets, model weights and datasets independently before redistribution or commercial use.

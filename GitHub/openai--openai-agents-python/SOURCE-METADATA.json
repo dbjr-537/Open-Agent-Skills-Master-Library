@@ -7,4 +7,4 @@
   "category": "agent-framework",
   "import_method": "shallow-clone snapshot; upstream files retained",
   "source_default_branch": "main"
-}\n
+}

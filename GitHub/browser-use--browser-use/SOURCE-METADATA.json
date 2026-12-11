@@ -1,0 +1,13 @@
+{
+  "upstream": "https://github.com/browser-use/browser-use",
+  "repository": "browser-use/browser-use",
+  "source_commit": "8e6a1c11b8f869f066a8331f6c53975480946aee",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "category": "browser-automation",
+  "import_method": "shallow-clone git-archive snapshot; upstream text and source files retained",
+  "source_default_branch": "main",
+  "omitted_lfs_assets": [],
+  "omitted_lfs_asset_count": 0,
+  "metadata_repair": "Added after post-commit verification found the importer report listed this source but the expected metadata manifest was absent."
+}
